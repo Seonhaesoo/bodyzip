@@ -2,6 +2,7 @@
 
 매주 월요일 아침 자동으로 한 편씩 생깁니다. 파일을 열어 네이버 블로그에 붙여 넣고 제목·첫 문단만 다듬으세요.
 
+- [2026-12-07-bmr-diet](2026-12-07-bmr-diet.md)
 - [2026-11-30-baby-percentile](2026-11-30-baby-percentile.md)
 - [2026-11-23-dog-age-food](2026-11-23-dog-age-food.md)
 - [2026-11-16-sleep-cycle](2026-11-16-sleep-cycle.md)
