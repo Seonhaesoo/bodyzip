@@ -149,12 +149,25 @@
     });
   });
 
+  /* /kcal-need/ — 계산기에 넣은 나이·성별 칸을 표에서 칠한다 */
+  function markKcalRow(age, sex) {
+    var wrap = document.querySelector('[data-kcal-table]'); if (!wrap) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll('tbody tr, tr'), function (tr) {
+      var c = tr.cells; if (!c || c.length < 3) return;
+      var m = (c[0].textContent || '').match(/(\d+)(?:~(\d+))?/); if (!m) return;
+      var lo = +m[1], hi = m[2] ? +m[2] : 200, hit = age >= lo && age <= hi;
+      tr.classList.toggle('on', hit);
+      c[1].classList.toggle('me', hit && sex === 'm'); c[2].classList.toggle('me', hit && sex === 'f');
+    });
+  }
+
   /* 목표 체중까지 — /kcal-need/ (기초대사량·하한선을 지키는 결손만) */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="goal"]'), function (box) {
     bind(box, function () {
       var sex = sel(box, 'sex') || 'f', cm = val(box, 'h') || 162, kg = val(box, 'w') || 65, age = val(box, 'age') || 30, to = val(box, 'to') || 58, def = val(box, 'def') || 500, act = sel(box, 'act') || 'light';
       var p = M.goalPlan(sex, cm, kg, age, to, def, act);
       out(box, 'tdee', num(p.tdee) + 'kcal'); out(box, 'bmr', num(p.bmr) + 'kcal');
+      out(box, 'tdeeN', num(p.tdee)); markKcalRow(age, sex);
       var hint = box.querySelector('[data-out="hint"]'); if (hint) hint.className = 'sub';
       if (p.dir !== 'lose') {
         out(box, 'diff', p.dir === 'same' ? '지금 몸무게 유지' : (-p.diff) + 'kg 늘리기'); out(box, 'intake', num(p.tdee) + 'kcal'); out(box, 'weeks', '—'); out(box, 'date', '—'); out(box, 'perweek', '—');
@@ -256,6 +269,7 @@
         else { out(box, 'per', p.per + 'ml'); out(box, 'feeds', p.feeds + '회'); out(box, 'daily', num(p.daily) + 'ml'); out(box, 'interval', '평균 ' + p.hours + '시간'); out(box, 'note', (p.capped ? '몸무게로는 ' + num(p.raw) + 'ml지만 하루 960ml를 넘기지 않게 잡았습니다. ' : '') + (kg < 2.5 ? '2.5kg 미만이면 병원에서 정한 양을 먼저 따르세요. ' : '') + (fe || !p.range ? '' : '이 개월에는 보통 하루 ' + p.range.feeds[0] + '~' + p.range.feeds[1] + '회 먹고, 그렇게 나누면 1회 ' + p.range.per[0] + '~' + p.range.per[1] + 'ml 범위입니다. ') + '1kg당 하루 165ml 기준입니다. 아기가 덜 먹거나 더 찾으면 아기에게 맞춰 주세요.'); }
       } else if (p.stage === 'solids') { out(box, 'per', '180~240ml'); out(box, 'feeds', p.feeds[0] === p.feeds[1] ? p.feeds[0] + '회' : p.feeds[0] + '~' + p.feeds[1] + '회'); out(box, 'daily', num(p.daily[0]) + '~' + num(p.daily[1]) + 'ml'); out(box, 'interval', '이유식 사이'); out(box, 'note', p.solids + '와 함께 먹는 시기입니다. 이유식을 잘 먹을수록 분유는 줄어듭니다.'); }
       else { out(box, 'per', '—'); out(box, 'feeds', '—'); out(box, 'daily', '우유 ' + p.milk[0] + '~' + p.milk[1] + 'ml'); out(box, 'interval', '끼니 사이'); out(box, 'note', '돌이 지나면 분유 대신 생우유와 밥(하루 3끼 + 간식 2회)으로 바꿉니다.'); }
+      var rx = box.querySelector('.res-x'), fo = box.querySelector('[data-out="feeds"]'); if (rx && fo) rx.hidden = fo.textContent === '—';
       if (link) { link.href = '/baby/formula/' + mm + '/'; link.textContent = mm === 12 ? '돌 아기 우유량 →' : (mm ? '생후 ' + mm + '개월' : '신생아') + ' 분유량 표 →'; }
     });
   });

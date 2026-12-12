@@ -211,4 +211,24 @@
   /* 큰 숫자 타일 2열 */
   function wideTiles() { Array.prototype.forEach.call(document.querySelectorAll('.tiles:not(.tiles-wide)'), function (t) { var nums = t.querySelectorAll('.num'); for (var i = 0; i < nums.length; i++) { if (nums[i].textContent.trim().length >= 11) { t.classList.add('tiles-wide'); break; } } }); }
   wideTiles(); setTimeout(wideTiles, 0); document.addEventListener('input', function () { setTimeout(wideTiles, 0); });
+
+  /* 2026-12-13 큰 버튼 선택 — select[data-seg] 옆에 버튼 줄을 만들고 select 는 숨긴다(값·change 이벤트는 select 그대로라 계산 코드는 안 바뀜) */
+  Array.prototype.forEach.call(document.querySelectorAll('select[data-seg]'), function (sel) {
+    var g = document.createElement('div'); g.className = 'segs' + (sel.getAttribute('data-seg') === 'tight' ? ' tight' : ''); g.setAttribute('role', 'group'); if (sel.getAttribute('aria-label')) g.setAttribute('aria-label', sel.getAttribute('aria-label'));
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o.text; b.setAttribute('aria-pressed', o.selected ? 'true' : 'false'); if (o.selected) b.className = 'on';
+      b.addEventListener('click', function () { sel.value = o.value; Array.prototype.forEach.call(g.children, function (x) { x.className = x === b ? 'on' : ''; x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); sel.dispatchEvent(new Event('change', { bubbles: true })); });
+      g.appendChild(b);
+    });
+    sel.hidden = true; sel.parentNode.insertBefore(g, sel.nextSibling);
+  });
+  /* −/+ 버튼 — .stepper 안의 입력칸을 data-step 만큼 */
+  Array.prototype.forEach.call(document.querySelectorAll('.stepper [data-step]'), function (b) {
+    b.addEventListener('click', function () {
+      var inp = b.parentNode.querySelector('input'), st = parseFloat(b.getAttribute('data-step')), cur = parseFloat(inp.value);
+      if (isNaN(cur)) cur = parseFloat(inp.placeholder) || 0;
+      inp.value = String(Math.max(0, Math.round((cur + st) * 10) / 10));
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
 })();
