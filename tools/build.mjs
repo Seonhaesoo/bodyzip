@@ -86,7 +86,11 @@ const UPDATES = [
  * 허브·서재·음식·운동처럼 항목이 다른 페이지와 철 페이지(/checkup/2026/)는 늘 색인 */
 const INDEX_KEEP = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'index-keep.json'), 'utf8')).keep);
 const NUM_LEAF = /^([\d.]+|\d+-(boy|girl)|[ehm]\d-(boy|girl)|\d{4}-\d{2}-\d{2}|\d+-\d+)$/;
-const thinPage = (u) => { const p = u.split('/').filter(Boolean); return p.length >= 2 && NUM_LEAF.test(p[p.length - 1]) && !INDEX_KEEP.has(u) && !/^\/checkup\/\d{4}\/$/.test(u); };
+/* 2026-12-12: 음식·운동 항목 페이지 308장 중 271장이 90일 조회 5회 미만 — 구글 노출이 0으로 떨어진 뒤라 얇은 페이지로 보고, 수요가 있던 주소
+ * (data/index-keep-items.json)만 구글 색인에 남긴다. 네이버(주 유입)·링크·계산은 그대로 */
+const ITEM_KEEP = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'index-keep-items.json'), 'utf8')).keep);
+const ITEM_LEAF = /^\/(food|exercise)\/[^/]+\/$/;
+const thinPage = (u) => { if (ITEM_LEAF.test(u)) return !ITEM_KEEP.has(u); const p = u.split('/').filter(Boolean); return p.length >= 2 && NUM_LEAF.test(p[p.length - 1]) && !INDEX_KEEP.has(u) && !/^\/checkup\/\d{4}\/$/.test(u); };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const n = (v, unit = '') => `<span class="num">${typeof v === 'number' ? num(v) : v}${unit}</span>`;
