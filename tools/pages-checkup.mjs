@@ -1,6 +1,7 @@
 /* 건강검진 수치 해석 — 혈압·공복혈당·콜레스테롤·LDL·HDL·중성지방·간수치·요산 + 종합 해석기 */
 import * as C from '../engine/checkup.mjs';
 import { num } from '../engine/fmt.mjs';
+import { checkupWidget, CHK27 } from './pages-season.mjs';
 
 const range = (a, b, s) => { const o = []; for (let v = a; v <= b + 1e-9; v += s) o.push(Math.round(v * 10) / 10); return o; };
 export const SYS = range(90, 180, 5);
@@ -56,11 +57,17 @@ export function buildCheckup(ctx) {
 <div class="tbl"><table><thead><tr><th>항목</th><th>내 수치</th><th>판정</th></tr></thead><tbody data-out="rows"></tbody></table></div>
 <p class="cal-how">입력값은 이 기기 안에서만 계산되며 어디에도 저장·전송되지 않습니다.</p>
 </form>`;
-  write('/checkup/', shell({ url: '/checkup/', og: 'checkup', title: '건강검진 결과 해석 — 혈압·혈당·콜레스테롤·간수치 한 번에 보기', desc: '건강검진 결과지의 혈압, 공복혈당, 당화혈색소, 총콜레스테롤·HDL·LDL·중성지방, AST·ALT·감마지티피, 요산 수치를 넣으면 학회 기준으로 정상·경계·이상을 판정해 드립니다.', nav: 'checkup', scripts: ['/js/engine.js', '/js/live.js'], body: `
-${crumb([['/', '홈'], [null, '건강검진 해석']])}
-<h1 class="title">건강검진 결과 해석</h1>
-<p class="meta">혈압 · 혈당 · 콜레스테롤 · 간수치 · 요산 · 대한고혈압학회·대한당뇨병학회·한국지질동맥경화학회 기준</p>
-${form}
+  write('/checkup/', shell({ url: '/checkup/', og: 'checkup', modified: '2026-12-26', title: '2027년 건강검진 대상자 확인 · 결과 해석 — 태어난 해로 보는 암검진까지', desc: '태어난 해를 넣으면 2027년 국가건강검진 대상인지, 위·대장·간·유방·자궁경부·폐암 검진 가운데 무엇을 받는지 바로 나옵니다. 결과지의 혈압·혈당·콜레스테롤·간수치도 넣으면 정상·경계·이상을 알려 드립니다.', nav: 'checkup', scripts: ['/js/engine.js', '/js/live.js', '/js/season.js'], body: `
+${crumb([['/', '홈'], [null, '건강검진']])}
+<h1 class="title">2027년 건강검진 대상자 확인 · 결과 해석</h1>
+<div class="ck-go"><a href="#target">나도 대상일까</a><a href="#result">결과지 숫자 읽기</a></div>
+<div id="target">${checkupWidget(CHK27, '<a href="/checkup/2027/">나이별 항목·과태료 →</a>')}</div>
+${section('사무직과 비사무직, 무엇이 다를까', null, table(['', '사무직', '비사무직'], [
+  { cells: ['일반검진', '2년에 한 번', '<b>해마다</b>'] },
+  { cells: ['2027년', '홀수년생만', '<b>모두</b>'] },
+  { cells: ['암검진', '암마다 정해진 주기', '사무직과 같음'] },
+]) + '<p class="sub" style="margin-top:8px">2027년부터 흉부 X선은 50세 이상만 찍습니다(20~49세는 고위험 직종만). 최근 5년 안에 대장내시경을 받았다면 대장암 검진은 쉬어 갑니다. 출처: 공단 <a href="https://www.nhis.or.kr/nhis/healthin/wbhaca04500m01.do" rel="nofollow">일반검진</a>·<a href="https://www.nhis.or.kr/nhis/healthin/wbhaca04600m01.do" rel="nofollow">암검진</a> 안내, 복지부 <a href="https://www.mohw.go.kr/board.es?mid=a10409020000&bid=0026&act=view&list_no=1493285" rel="nofollow">암검진 실시기준</a>(2027.1.1 시행)·<a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156737700" rel="nofollow">흉부 X선 대상 조정</a></p>')}
+<section class="section" id="result"><h2>건강검진 결과 해석</h2><p class="sub">대한고혈압학회·대한당뇨병학회·한국지질동맥경화학회 기준</p>${form}</section>
 ${lead('검진 결과지에는 숫자와 참고치만 적혀 있어 "그래서 어떤 상태인가"를 알기 어렵습니다. 수치를 넣으면 학회 기준으로 어느 구간인지, 무엇을 하면 되는지 한 줄씩 적어 드립니다. 항목별로 자세히 보려면 아래에서 수치를 누르세요.')}
 ${section('항목별로 자세히', null, list([
   { href: '/bp/120-80/', title: '혈압', sub: '정상 120/80 미만 · 고혈압 140/90 이상' },

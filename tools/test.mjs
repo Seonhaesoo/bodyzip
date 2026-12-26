@@ -81,6 +81,15 @@ ok(X.bacLevel(0.02).startsWith('단속 기준 미만') && X.bacLevel(0.05).start
   ok(X.bac(X.alcoholGrams(360, 0.165), 70, 'm', 4).nowSlow === 0.064 && X.bac(X.alcoholGrams(360, 0.165), 70, 'm', 4).now === 0.051, '4시간 뒤 농도 빠른 0.051 · 느린 0.064');
   ok(X.bac(X.alcoholGrams(50, 0.165), 90, 'm').driveHoursSlow === 0, '기준 미만이면 느린 쪽도 0');
   const c = X.bacClock(23 * 60, 7.4); ok(c.time === '06:24' && c.nextDay === true && X.bacClock(14 * 60, 5.4).time === '19:24' && X.bacClock(14 * 60, 5.4).nextDay === false, '마지막 잔 23:00 + 7.4h = 다음 날 06:24', JSON.stringify(c)); }
+/* /kcal-need/ 목표 고르기 */
+{ const G = (o) => X.kcalGoal({ sex: 'f', cm: 162, kg: 65, age: 30, act: 'light', goal: 'keep', ...o });
+  ok(G({}).intake === 1859 && G({ goal: 'slow' }).intake === 1559 && G({ goal: 'lose' }).intake === 1359 && G({ goal: 'gain' }).intake === 2159, '유지·천천히 감량·감량·증량');
+  const c = G({ cm: 155, kg: 52, age: 50, goal: 'slow' }); ok(c.intake === 1200 && c.capped && c.add === -282, '감량은 하한선 1,200 아래로 안 내려감', JSON.stringify(c));
+  ok(G({ kg: 45, goal: 'lose' }).status === 'under' && G({ kg: 45, goal: 'lose' }).intake === G({ kg: 45 }).intake, '저체중이면 감량 숫자 안 냄');
+  ok(G({ cm: 150, kg: 42, age: 25, act: 'sedentary', goal: 'lose' }).status === 'hard', '하한선에 붙으면 감량 숫자 안 냄');
+  ok(G({ age: 16, goal: 'lose' }).status === 'minor' && G({ age: 16, goal: 'lose' }).intake === 2000 && G({ age: 18, sex: 'm' }).intake === 2700, '만 18세까지는 나이별 표');
+  ok(G({ age: 0 }).status === 'input' && G({ cm: NaN }).bad[0] === 'h' && G({ kg: 900 }).bad[0] === 'w', '빈 칸·엉뚱한 값');
+  ok(G({ kg: 70, goal: 'gain' }).over && !G({ goal: 'gain' }).over, 'BMI 25 이상 증량이면 알림'); }
 /* 목표 체중까지 — 하한선 */
 { const p = X.goalPlan('f', 162, 65, 30, 58, 500, 'light'); ok(p.bmr === 1352 && p.tdee === 1859 && p.floor === 1352 && p.deficit === 500 && p.intake === 1359 && p.weeks === 15.4 && p.days === 108 && !p.capped && !p.unsafe && p.big === true, '여 30세 162/65→58 500kcal → 1,359kcal · 15.4주 · 10% 초과 안내', JSON.stringify(p));
   const q = X.goalPlan('f', 155, 52, 50, 47, 700, 'light'); ok(q.tdee === 1482 && q.floor === 1200 && q.capped && q.deficit === 282 && q.intake === 1200 && q.weeks === 19.5, '하한선 1,200kcal에 걸리면 결손 282로 제한', JSON.stringify(q));

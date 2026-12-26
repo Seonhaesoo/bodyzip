@@ -177,6 +177,8 @@
     var h = parseInt(hi.value, 10), w = parseInt(wi.value, 10), noW = !wi.value.trim();
     var badH = !(h >= hr[0] && h <= hr[1]), badW = !noW && !(w >= wr[0] && w <= wr[1]);
     if (m) { m.hidden = !(badH || badW); m.textContent = badH || badW ? (hi.type === 'hidden' ? '' : '키는 ' + hr.join('~') + 'cm, ') + '몸무게는 ' + wr.join('~') + 'kg 사이로 넣어 주세요.' : ''; }
+    var shown = hw.querySelector('[data-bmi-res]');
+    if ((badH || badW) && shown && !shown.hidden && !shown.querySelector('.bmi-scale').hidden) { m.hidden = true; return; }   /* 표에 없는 키·몸무게라도 그 자리 결과는 나와 있다 */
     if (badH || badW) { (badH && hi.type !== 'hidden' ? hi : wi).focus(); return; }
     location.href = noW ? '/bmi/' + h + '/' : '/bmi/' + h + '/' + w + '/';
   });

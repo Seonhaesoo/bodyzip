@@ -473,3 +473,28 @@ details.birth .ye-f { margin-top: 8px; }
 .fm-ask > a { display: inline-block; padding: 11px 0; font-weight: 700; font-size: 13px; }
 #doctor { scroll-margin-top: 80px; }
 @media (max-width: 560px) { .babycalc .segs.tight { flex-wrap: wrap; } .babycalc .segs.tight button { flex: 1 0 22%; } }
+
+/* 2026-12-26 건강검진 대상 확인 — /checkup/ 맨 위와 해마다 페이지 */
+.ck-go { display: flex; gap: 8px; margin-top: 12px; }
+.ck-go a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 700; }
+#target, #result { scroll-margin-top: 80px; }
+.ck .res.no { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.ck .res.no .res-big { color: var(--muted); }
+.ck { gap: 6px; }
+.ck .res-big .num { font-family: var(--sans); }
+.ck .tbl[hidden] { display: none; }
+.ck .tbl td { font-family: var(--sans); color: var(--muted); }
+.ck .tbl td.ck-nt { white-space: normal; font-weight: 400; color: var(--muted); font-size: 12px; min-width: 104px; }
+.ck .tbl tr.on td:first-child, .ck .tbl tr.on .ck-st { color: var(--green); font-weight: 700; }
+.ck .live-foot a { padding: 10px 0; }
+
+/* 2026-12-26 /bmi/ 그 자리 결과 — 눈금은 BMI 15~35 */
+.bmi-res[hidden], .bmi-res [hidden] { display: none; }
+.bmi-res .bmi-go { font-size: 16px; color: var(--ink); margin-top: 8px; } .bmi-res .bmi-go b { color: var(--green-deep); }
+.bmi-scale { margin: 8px 0 2px; }
+.bmi-scale div { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #A9C3D6 0 17.5%, #6FAE8F 17.5% 40%, #E3C77A 40% 50%, #E0A063 50% 75%, #CB7258 75%); }
+.bmi-scale i { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--card); border: 4px solid var(--ink); box-sizing: border-box; }
+.bmi-scale p { display: grid; grid-template-columns: 17.5fr 22.5fr 10fr 25fr 25fr; margin-top: 7px; }
+.bmi-scale p span { font-size: 11px; text-align: center; white-space: nowrap; color: var(--muted); overflow: visible; justify-self: center; }
+.bmi-next { display: flex; gap: 8px; margin-top: 12px; }
+.bmi-next a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 700; }

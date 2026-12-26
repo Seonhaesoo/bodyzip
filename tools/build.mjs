@@ -13,7 +13,7 @@ import * as P from '../engine/pet.mjs';
 import { num, pct } from '../engine/fmt.mjs';
 import { FOODS, FOOD_CATS, FOODS_ASOF, FOOD_ALIAS } from '../data/foods.mjs';
 import { EXERCISES, EX_ALIAS } from '../data/exercises.mjs';
-import { makeBundle } from './bundle.mjs';
+import { makeBundle, makeBmi } from './bundle.mjs';
 import { buildExtra, STEPS, WAKES, FATHERS, MOTHERS, DIET_KG, DRINK_PAGES, DRINK_COUNTS, BABY_MONTHS } from './pages-extra.mjs';
 import { buildPet, DOG_YEARS, CAT_YEARS, DOG_KG, CAT_KG } from './pages-pet.mjs';
 import { buildMore, PCT_MONTHS, CAFFEINE_PAGES, CAFFEINE_COUNTS, QUIT_DAYS } from './pages-more.mjs';
@@ -26,7 +26,7 @@ import * as PW from '../engine/pregweight.mjs';
 import { buildBpLog } from './pages-bplog.mjs';
 import { buildChuseok, CHUSEOK_SLUGS } from './pages-chuseok.mjs';
 import { buildSeollal, SEOLLAL_SLUGS } from './pages-seollal.mjs';
-import { buildSeason, FLU, CHK } from './pages-season.mjs';
+import { buildSeason, FLU, CHK, over } from './pages-season.mjs';
 import { buildFever } from './pages-fever.mjs';
 import { buildDiaper } from './pages-diaper.mjs';
 import { buildMacro } from './pages-macro.mjs';
@@ -317,7 +317,11 @@ function bmiIndex() {
 ${crumb([['/', '홈'], [null, 'BMI']])}
 <h1 class="title">BMI 계산표 — 키별 정상 체중과 표준체중</h1>
 <p class="meta">대한비만학회 2022 기준 · 키 140~200cm · 몸무게 ${WMIN}~${WMAX}kg</p>
-<form class="quick" data-quick="hw" data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="numeric" placeholder="65"><span>kg</span></div><button class="btn" type="submit">BMI 보기</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>${KEEP}</form>
+<form class="quick" data-quick="hw" data-bmi data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="decimal" placeholder="65"><span>kg</span></div><button class="btn" type="submit">자세히</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>
+<div class="res bmi-res" data-bmi-res aria-live="polite" hidden><small data-out="cap"></small><div class="res-big"><span class="num" data-out="big"></span><span class="unit" data-out="unit"></span></div>
+<div class="bmi-scale" aria-hidden="true" hidden><div><i></i></div><p><span>저체중</span><span>정상</span><span>전단계</span><span>1단계</span><span>2단계~</span></p></div>
+<p class="bmi-go" data-out="go"></p><p data-out="range"></p>
+<div class="bmi-next" hidden><a href="/diet/"></a><a href="/guide/waist-belly/">허리둘레도 보기</a></div></div>${KEEP}</form>
 ${lead('BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 한국 기준으로 18.5 미만은 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25 이상 비만입니다. 키를 누르면 몸무게별 BMI 표와 나이별 기초대사량이 나옵니다.')}
 ${section('키별 정상 체중', 'kg · 5cm 간격 (사이 키는 검색창에)', table(['키', '정상 체중', '표준체중 남', '표준체중 여'], rows))}
 ${ad()}
@@ -338,7 +342,7 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>어린이·청소년도 같은 기준인가요?</b> 아닙니다. 만 18세 이하는 성별·나이별 성장도표의 백분위수(95 이상 비만)를 씁니다. 이 표는 성인 기준입니다.</p>
 </div>`)}
 ${NOTE_BMI}`;
-  write('/bmi/', shell({ url: '/bmi/', title: `BMI 계산표 — 키별 정상 체중·표준체중과 몸무게별 판정 (${YEAR})`, desc: '키 140~200cm의 정상 체중 범위와 표준체중, 몸무게별 BMI 판정을 대한비만학회 기준으로 정리했습니다. 키와 몸무게만 넣으면 바로 나옵니다.', body, nav: 'bmi', scripts: ['/js/remember.js'] }));
+  write('/bmi/', shell({ url: '/bmi/', title: `BMI 계산표 — 키별 정상 체중·표준체중과 몸무게별 판정 (${YEAR})`, desc: '키 140~200cm의 정상 체중 범위와 표준체중, 몸무게별 BMI 판정을 대한비만학회 기준으로 정리했습니다. 키와 몸무게만 넣으면 바로 나옵니다.', body, nav: 'bmi', modified: '2026-12-26', scripts: ['/js/remember.js', '/js/bmi.js'] }));
 }
 
 /* ---------- 기초대사량 · 체지방 (그 자리 계산) ---------- */
@@ -734,7 +738,7 @@ ${section('임신과 아기', null, `<div class="dict">
 <a href="/baby/card/"><b>아기 100일·돌 카드</b><span>D+100 · 첫돌까지 D-30 · 카톡·인스타용 이미지</span></a>
 </div>`)}
 ${section('건강검진 결과', null, `<div class="dict">
-<a href="/checkup/${CHK.year}/"><b>${CHK.year}년 건강검진 12월 31일 마감</b><span>${CHK.parity}년생 + 비사무직 · 태어난 해 넣으면 <span class="num">내 나이 항목</span> · 놓치면 과태료·다음 해 추가 신청</span></a>
+${over(CHK.year) ? `<a href="/checkup/"><b>${CHK.otherYear}년 건강검진 대상자 확인</b><span>${CHK.other}년생 + 비사무직 · 태어난 해 넣으면 <span class="num">내 나이 항목</span>과 암검진</span></a>` : `<a href="/checkup/${CHK.year}/"><b>${CHK.year}년 건강검진 12월 31일 마감</b><span>${CHK.parity}년생 + 비사무직 · 태어난 해 넣으면 <span class="num">내 나이 항목</span> · 놓치면 과태료·다음 해 추가 신청</span></a>`}
 <a href="/flu/"><b>2026-2027 독감 예방접종</b><span>생후 6개월~14세·임신부 <span class="num">9/21</span> · 75세 이상 10/6부터 · 생년월일로 무료·횟수</span></a>
 <a href="/checkup/"><b>검진 결과 해석</b><span>혈압·혈당·콜레스테롤·간수치를 넣으면 <span class="num">한 번에</span> 판정</span></a>
 <a href="/bp/120-80/"><b>혈압</b><span>정상 <span class="num">120/80</span> 미만 · 고혈압 140/90 이상</span></a>
@@ -982,6 +986,7 @@ babyIndex(babyDates); babyDates.forEach(babyPage);
 const CTX = { KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
 buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
+fs.writeFileSync(path.join(OUT, 'js', 'bmi.js'), makeBmi());
 embedPages();
 toolPages();
 docs();

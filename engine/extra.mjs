@@ -81,6 +81,24 @@ export function dietPlan(from, to, deficit = 500) {
  * 하루 섭취 하한 = max(기초대사량, 여 1,200 · 남 1,500kcal). 하한을 지키면서 만들 수 있는 결손이 고른 결손보다 작으면 거기까지만 적용(capped).
  * 하한조차 100kcal 결손을 못 만들면(이미 적게 먹어야 하는 체격) 기간을 내지 않고 전문가 상담으로 안내(unsafe). 1kg ≈ 7,700kcal 은 근사치 */
 export const MIN_INTAKE = { m: 1500, f: 1200 }, GOAL_DEFICITS = [300, 500, 700];
+/* /kcal-need/ 목표 고르기 — 유지 칼로리에서 더하고 뺄 값. 감량은 아래 goalPlan·dietSchedule 의 하한선·나이·저체중 기준을 그대로 지킨다 */
+export const KCAL_GOALS = [{ key: 'keep', label: '유지', add: 0 }, { key: 'slow', label: '천천히 감량', add: -300 }, { key: 'lose', label: '감량', add: -500 }, { key: 'gain', label: '증량', add: 300 }];
+/* 나이별 권장표(KCAL_NEED) 줄 번호 — 만 18세까지는 어른 공식 대신 표를 쓴다 */
+export const needRow = (age) => { const from = [1, 3, 6, 9, 12, 15, 19, 30, 50, 65, 75]; let k = -1; from.forEach((a, i) => { if (age >= a) k = i; }); return k; };
+export function kcalGoal({ sex, cm, kg, age, act = 'light', goal = 'keep' }) {
+  const ok = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  const bad = [['age', ok(age, 1, 120)], ['h', ok(cm, 50, 230)], ['w', ok(kg, 5, 300)]].filter((x) => !x[1]).map((x) => x[0]);
+  if (bad.length) return { status: 'input', bad };
+  if (age < DIET_MIN_AGE) return { status: 'minor', intake: KCAL_NEED[needRow(age)][sex === 'm' ? 1 : 2] };
+  if (cm < 120) return { status: 'input', bad: ['h'] };
+  if (kg < 25) return { status: 'input', bad: ['w'] };
+  const b = bmr(sex, cm, kg, age), t = tdee(b, act), g = KCAL_GOALS.find((x) => x.key === goal) || KCAL_GOALS[0], m2 = Math.pow(cm / 100, 2);
+  const base = { status: 'ok', bmr: b, tdee: t, add: g.add, intake: t + g.add, minGoal: Math.ceil(DIET_MIN_BMI * m2 * 10 - 1e-9) / 10 };
+  if (g.add >= 0) return { ...base, over: g.add > 0 && kg / m2 >= 25 };
+  if (kg / m2 < DIET_MIN_BMI) return { ...base, status: 'under', intake: t };
+  const p = goalPlan(sex, cm, kg, age, 0, -g.add, act);
+  return p.unsafe ? { ...base, status: 'hard', intake: t, floor: p.floor } : { ...base, intake: p.intake, floor: p.floor, add: -p.deficit, capped: p.capped };
+}
 export function goalPlan(sex, cm, kg, age, target, deficit = 500, act = 'light') {
   const b = bmr(sex, cm, kg, age), t = tdee(b, act);
   const floor = Math.max(b, MIN_INTAKE[sex === 'f' ? 'f' : 'm']);

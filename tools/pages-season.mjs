@@ -21,13 +21,31 @@ export const FLU = {
 /* 2026년 국가건강검진 */
 export const CHK = { year: 2026, parity: '짝수', digits: '0·2·4·6·8', other: '홀수', otherYear: 2027, endWd: '목' };
 /* 2027년 국가건강검진 (2026-11-28) — 12~1월 '2027 건강검진 대상자' 검색용. 홀수년생. 2027년부터 흉부 방사선 검사는 50세 이상
- * (보건복지부 2025-12-31 국가건강검진 개선방안 — YTN·의협신문·전자신문 2025-12-31 보도, 20~49세는 고위험 직업군만 한시 지원, 1년 준비 뒤 2027년 시행).
- * 그 밖의 항목은 2026년과 같다고 보고 적되, 2027년 실시기준 고시가 나오면 다시 대조한다 */
+ * (보건복지부 보도자료 2025-12-31 원문 — 20~49세는 고위험 직업군 70개 직종만, 1년 준비 뒤 2027년 시행).
+ * 2026-12-26 암검진 실시기준 개정 고시(제2026-271호, 2027.1.1 시행) 원문 대조: 암검진 대상 나이·주기는 그대로.
+ * 일반검진의 그 밖의 항목은 2026년과 같다고 보고 적되, 2027년 건강검진 실시기준 고시(12-26까지 못 찾음)가 나오면 다시 대조한다 */
 export const CHK27 = { year: 2027, parity: '홀수', digits: '1·3·5·7·9', other: '짝수', otherYear: 2028, endWd: '금', upcoming: true, xrayFrom: 50 };
 
 const md = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
 const ymd = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
 const dot = (iso) => iso.replace(/-/g, '.');
+
+/* 태어난 해로 대상·암검진 확인 — /checkup/ 맨 위와 /checkup/2026·2027/ 이 같이 쓴다. 셈은 src/js/season.js */
+/* 그 해 검진이 끝났는지 — 해가 바뀐 뒤 첫 빌드(매일 0시대)부터 '마감' 문구를 지난 해 것으로 바꾼다(2026-12-26) */
+export const over = (y) => +new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 4) > y;
+export const checkupWidget = (CHK, foot = '') => `<form class="quick live calc ck" data-live="checkup2026" data-year="${CHK.year}" data-wd="${CHK.endWd}"${CHK.xrayFrom ? ` data-xray="${CHK.xrayFrom}"` : ''} style="margin-top:14px">
+<div class="live-head"><b>${CHK.year}년, 나도 대상일까</b><span>태어난 해만 넣으면</span></div>
+<div class="ye-grid g2">
+<label class="ye-f"><span>태어난 해</span><input data-k="by" type="text" inputmode="numeric" autocomplete="off" placeholder="1987" maxlength="4"></label>
+<div class="ye-f"><span>성별</span><select data-k="sex" data-seg aria-label="성별"><option value="f">여자</option><option value="m">남자</option></select></div>
+</div>
+<div class="calc-lab">건강보험</div><select data-k="type" data-seg aria-label="가입 구분"><option value="office">직장 사무직</option><option value="field">직장 비사무직</option><option value="local">지역</option><option value="dep">피부양자</option></select>
+<div class="res" aria-live="polite"><small>${CHK.year}년 일반건강검진</small><div class="res-big"><span class="num" data-out="yes">${CHK.parity}년생</span><span class="unit" data-out="age">이 받는 해</span></div><p data-out="msg">직장가입자 비사무직은 태어난 해와 관계없이 해마다 받습니다.</p></div>
+<div class="tbl" hidden><table><thead><tr><th>암검진</th><th>${CHK.year}년</th><th>주기 · 검사</th></tr></thead><tbody data-out="cancers"></tbody></table></div>
+<div class="doc" data-out="items" style="margin-top:10px;font-size:13.5px"></div>
+<p class="sub" data-out="dday" style="margin-top:10px">${CHK.year}년 검진 마감 <b>12월 31일(${CHK.endWd})</b></p>
+<div class="live-foot"><a href="https://www.nhis.or.kr/nhis/healthin/wbhaca04500m01.do" rel="nofollow">공단 안내 · 검진대상 조회 →</a>${foot}</div>
+</form>`;
 
 export function buildSeason(ctx) {
   const { write, shell, crumb, list, section, table, lead, ad } = ctx;
@@ -122,7 +140,7 @@ ${section('자주 묻는 것', null, faqHtml(qa))}
 ${section('이어서', null, list([
   { href: '/baby/temperature/', title: '아기 정상 체온과 열 기준', sub: '겨드랑이·귀·항문 · 열 몇 도부터 병원' },
   { href: '/fever-medicine/', title: '어린이 해열제 용량', sub: '몸무게로 몇 mL · 번갈아 먹이기' },
-  { href: '/checkup/2026/', title: `${CHK.year}년 건강검진 대상자 확인`, sub: `${CHK.parity}년생인지, 내 나이 항목은 무엇인지` },
+  { href: '/checkup/', title: '건강검진 대상자 확인', sub: '태어난 해로 보는 올해·내년 차례와 암검진' },
   { href: '/baby/', title: '아기 예방접종 일정', sub: '생일만 넣으면 접종 날짜 표와 캘린더 파일' },
 ]))}
 <p class="note">출처: 질병관리청 보도자료 「<a href="${R0825}" rel="nofollow">올겨울 인플루엔자 국가예방접종, 14세까지 확대해 9월 21일부터 순차 시행</a>」(2026.8.25), 「<a href="${R0916}" rel="nofollow">이른 인플루엔자 유행에 대응해 어린이와 어르신 국가예방접종 앞당긴다</a>」(2026.9.16), 「<a href="${R1002}" rel="nofollow">어르신 독감 예방접종 6일부터…코로나19 접종은 12일 시작</a>」(2026.10.2), 「<a href="${R1106}" rel="nofollow">인플루엔자 발생 다시 증가! 어린이·어르신 예방접종 서두르고, 의심증상 시 신속한 진료 당부</a>」(2026.11.6), 예방접종도우미 「<a href="${NIP}" rel="nofollow">인플루엔자 국가예방접종사업</a>」·「<a href="${NIP_COVID}" rel="nofollow">코로나19 국가예방접종 사업안내</a>」, 질병관리청 국가건강정보포털 「<a href="${KDCA_FLU}" rel="nofollow">인플루엔자</a>」(2025.12.11 업데이트), 서울대학교병원 N의학정보 「<a href="${SNUH_FLU}" rel="nofollow">인플루엔자</a>」. 2026년 11월 16일에 원문과 대조했습니다. 시작일은 국가 지원이 열리는 날이며, 접종 가능 여부와 횟수는 예진 의사가 판단합니다. 이 페이지는 참고용이며 진료를 대신하지 않습니다.</p>`;
@@ -134,11 +152,11 @@ ${section('이어서', null, list([
    * 공식 문구를 찾지 못한 것(검진 나이 계산법, 직장가입자 추가 신청 창구, 12월 예약 대기 기간)은 단정하지 않는다. */
   const checkupYear = (CHK, MOD, OG) => {
     const Y = CHK.year, END = `${Y}-12-31`;
-    const UP = !!CHK.upcoming, XR = CHK.xrayFrom ? `흉부 X선(${CHK.xrayFrom}세 이상 — ${Y}년부터)` : '흉부 X선';
+    const UP = !!CHK.upcoming, OVER = over(Y), XR = CHK.xrayFrom ? `흉부 X선(${CHK.xrayFrom}세 이상 — ${Y}년부터)` : '흉부 X선';
     const NHIS_GEN = 'https://www.nhis.or.kr/nhis/healthin/wbhaca04500m01.do', NHIS_CANCER = 'https://www.nhis.or.kr/nhis/healthin/wbhaca04600m01.do';
     const who = [
       { cells: ['직장가입자 · 사무직', '2년에 한 번', `${CHK.parity}년생`] },
-      { cells: ['직장가입자 · 비사무직', '매년', '출생연도와 관계없이 올해 대상'] },
+      { cells: ['직장가입자 · 비사무직', '매년', '출생연도와 관계없이 대상'] },
       { cells: ['지역가입자 세대주', '2년에 한 번', `${CHK.parity}년생`] },
       { cells: ['지역가입자 세대원 (20세 이상)', '2년에 한 번', `${CHK.parity}년생`] },
       { cells: ['피부양자 (20세 이상)', '2년에 한 번', `${CHK.parity}년생`] },
@@ -169,19 +187,7 @@ ${section('이어서', null, list([
       { cells: ['근로자 본인 (검진을 받지 않음)', '5만원', '10만원', '15만원'] },
       { cells: ['사업주 (검진을 하지 않음, 근로자 1명당)', '10만원', '20만원', '30만원'] },
     ];
-    const widget = `<form class="quick live" data-live="checkup2026" data-year="${Y}" data-wd="${CHK.endWd}"${CHK.xrayFrom ? ` data-xray="${CHK.xrayFrom}"` : ''} style="margin-top:14px">
-<div class="live-head"><b>태어난 해와 성별만 넣으면</b><span>올해 대상인지, 어떤 검사를 받는지</span></div>
-<p class="sub" data-out="dday" style="margin:2px 0 8px">${Y}년 검진 마감 <b>12월 31일(${CHK.endWd})</b></p>
-<div class="ye-grid">
-<label class="ye-f"><span>태어난 해</span><input data-k="by" type="text" inputmode="numeric" placeholder="1986" maxlength="4"></label>
-<label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label>
-<label class="ye-f"><span>가입 구분</span><select data-k="type"><option value="office">직장가입자 · 사무직</option><option value="field">직장가입자 · 비사무직</option><option value="local">지역가입자</option><option value="dep">피부양자</option></select></label>
-</div>
-<div class="tiles" style="margin-top:12px"><div class="tile"><small>${Y}년 대상</small><span class="num" data-out="yes">—</span></div><div class="tile"><small>검진 나이</small><span class="num" data-out="age">—</span></div><div class="tile"><small>암검진</small><span class="num" data-out="cancer">—</span></div></div>
-<p class="sub" data-out="msg" aria-live="polite" style="margin-top:10px">태어난 해를 넣어 보세요.</p>
-<div class="doc" data-out="items" style="margin-top:6px;font-size:13.5px"></div>
-<p class="cal-how">검진 나이는 "${Y} − 태어난 해"로 셉니다. 실제 대상 여부와 항목은 공단 대상 조회가 기준입니다.</p>
-</form>`;
+    const widget = checkupWidget(CHK);
     const qa = [
       [`${Y}년 건강검진 ${UP ? '기간은' : '마감은 언제인가요'}${UP ? ' 언제인가요?' : '?'}`, `<b>${Y}년 1월 1일부터 12월 31일</b>까지입니다. 검진에서 이상이 나와 받는 확진검사는 2026년부터 <b>다음 해 3월 31일</b>까지로 늘었고(전에는 1월 31일), 위암·대장암 검진의 2차 검사는 다음 해 1월 31일까지입니다.`],
       [`${Y}년 건강검진 대상자는 누구인가요?`, `${CHK.parity}년에 태어난 사람(출생연도 끝자리 ${CHK.digits})입니다. 공단은 출생연도 끝자리가 짝수면 짝수 해, 홀수면 홀수 해에 검진하도록 안내합니다. 직장가입자 가운데 비사무직은 출생연도와 관계없이 해마다 받습니다.`],
@@ -189,51 +195,54 @@ ${section('이어서', null, list([
       ['안 받으면 정말 과태료를 내나요?', '직장가입자만 해당합니다. 산업안전보건법 시행령에 따라 검진을 받지 않은 근로자는 5만·10만·15만원(1·2·3차 이상), 검진을 하지 않은 사업주는 근로자 1명당 10만·20만·30만원을 물 수 있고, 상시근로자 수가 적은 사업장은 금액이 줄어듭니다. 지역가입자·피부양자는 과태료가 없지만 2년에 한 번뿐인 무료 검진을 놓치는 셈입니다.'],
       ['올해 못 받고 해를 넘기면 어떻게 하나요?', '공단은 "전년도 미수검자는 공단에 신청하면 금년도 검진대상으로 추가 등록할 수 있다"고 안내합니다. 공단 누리집 건강모아 › 나의 건강 › 검진신청 › 전년도미수검자 추가신청, 또는 1577-1000·가까운 지사에서 신청합니다. 암검진도 추가 등록은 되지만 비용 부담이 달라질 수 있어 먼저 공단에 물어보라고 합니다.'],
       ['대상인지 어떻게 확인하나요?', '공단 누리집 건강모아 › 나의 건강 › 검진대상 조회에서 본인 인증 뒤 바로 보이고, 대상 확인서도 출력할 수 있습니다. The건강보험 앱이나 고객센터 1577-1000(평일 9~18시)으로도 됩니다.'],
-      UP ? [`${Y}년에 달라지는 것은?`, `흉부 방사선(X선) 검사가 20세 이상에서 <b>${CHK.xrayFrom}세 이상</b>으로 바뀝니다. 폐결핵 발견이 목적인데 유병률이 낮고 일반 진료에서도 많이 찍어, 20~49세는 결핵·감염병 취약 사업장이나 호흡기 유해인자를 다루는 고위험 직업군만 한시로 지원합니다(보건복지부 2025년 12월 31일 발표). 2026년에 생긴 56·66세 폐기능검사는 그대로입니다.`]
+      UP ? [`${Y}년에 달라지는 것은?`, `흉부 방사선(X선) 검사가 20세 이상에서 <b>${CHK.xrayFrom}세 이상</b>으로 바뀝니다. 폐결핵 발견이 목적인데 유병률이 낮고 일반 진료에서도 많이 찍어, 20~49세는 고위험 직업군 70개 직종만 받습니다(보건복지부 2025년 12월 31일 발표). 암검진의 나이와 주기는 그대로입니다.`]
         : [`${Y}년에 새로 생긴 검사는?`, '56세와 66세에 폐기능검사(폐활량 측정)가 들어갔고, 검진 뒤 받는 이상지질혈증 확진검사와 당뇨 확진용 당화혈색소 검사가 본인부담 면제 항목에 더해졌습니다.'],
     ];
-    const title = UP ? `${Y}년 건강검진 대상자 — ${CHK.parity}년생 확인·나이별 항목·흉부 X선 ${CHK.xrayFrom}세부터·과태료` : `${Y}년 건강검진 12월 31일 마감 — 대상자(${CHK.parity}년생) 확인·나이별 항목·과태료·놓치면 추가 신청`;
-    const desc = UP ? `${Y}년 국가건강검진은 ${CHK.parity}년생(끝자리 ${CHK.digits})과 비사무직 근로자가 대상이고 1월 1일부터 12월 31일까지입니다. 태어난 해와 성별을 넣으면 대상 여부와 내 나이의 검사 항목·암검진이 나오고, ${Y}년부터 흉부 X선이 ${CHK.xrayFrom}세 이상으로 바뀌는 것과 2026년에 못 받은 사람의 추가 신청까지 정리했습니다.` : `${Y}년 국가건강검진은 ${CHK.parity}년생과 비사무직 근로자가 대상이고 12월 31일에 마감합니다. 태어난 해와 성별을 넣으면 대상 여부와 내 나이의 검사 항목(이상지질혈증·간염·폐기능·골밀도·암검진)이 바로 나오고, 마감 전 할 일과 놓쳤을 때의 과태료·전년도 미수검자 추가 신청까지 정리했습니다.`;
+    const title0 = UP ? `${Y}년 건강검진 대상자 — ${CHK.parity}년생 확인·나이별 항목·흉부 X선 ${CHK.xrayFrom}세부터·과태료` : `${Y}년 건강검진 12월 31일 마감 — 대상자(${CHK.parity}년생) 확인·나이별 항목·과태료·놓치면 추가 신청`;
+    const title = OVER ? `${Y}년 건강검진 못 받았다면 — ${Y + 1}년에 추가 신청하는 법, 대상자(${CHK.parity}년생) 확인·과태료` : title0;
+    const desc = OVER ? `${Y}년 국가건강검진은 ${Y}년 12월 31일에 끝났습니다. ${CHK.parity}년생인데 못 받았다면 공단에 전년도 미수검자 추가 신청을 하면 ${Y + 1}년에 받을 수 있습니다. 신청하는 곳, ${Y}년 대상과 나이별 항목, 직장가입자 과태료까지 정리했습니다.` : UP ? `${Y}년 국가건강검진은 ${CHK.parity}년생(끝자리 ${CHK.digits})과 비사무직 근로자가 대상이고 1월 1일부터 12월 31일까지입니다. 태어난 해와 성별을 넣으면 대상 여부와 내 나이의 검사 항목·암검진이 나오고, ${Y}년부터 흉부 X선이 ${CHK.xrayFrom}세 이상으로 바뀌는 것과 2026년에 못 받은 사람의 추가 신청까지 정리했습니다.` : `${Y}년 국가건강검진은 ${CHK.parity}년생과 비사무직 근로자가 대상이고 12월 31일에 마감합니다. 태어난 해와 성별을 넣으면 대상 여부와 내 나이의 검사 항목(이상지질혈증·간염·폐기능·골밀도·암검진)이 바로 나오고, 마감 전 할 일과 놓쳤을 때의 과태료·전년도 미수검자 추가 신청까지 정리했습니다.`;
+    const LATE = section(OVER ? '지금 할 일' : '해를 넘겼다면', '전년도 미수검자 추가 신청', `<div class="doc"><p>공단은 전년도에 검진을 받지 못한 사람이 신청하면 그 해 검진대상으로 <b>추가 등록</b>해 줍니다. 공단 누리집 건강모아 › 나의 건강 › 검진신청 › 전년도미수검자 추가신청, 또는 1577-1000·가까운 지사에서 신청합니다. 암검진도 추가 등록은 되지만 비용 부담이 달라질 수 있으니 먼저 공단에 물어보세요. 다만 그 해 원래 대상자와 겹쳐 예약이 몰리니 ${OVER ? '일찍' : '해가 바뀌면 바로'} 신청하는 것이 좋습니다.</p></div>`);
     const body = `
 ${crumb([['/', '홈'], ['/checkup/', '검진'], [null, `${Y}년 대상자`]])}
-<h1 class="title">${UP ? `${Y}년 국가건강검진 대상자 — ${CHK.parity}년생` : `${Y}년 국가건강검진, 12월 31일 마감`}</h1>
+<h1 class="title">${OVER ? `${Y}년 국가건강검진, 못 받았다면` : UP ? `${Y}년 국가건강검진 대상자 — ${CHK.parity}년생` : `${Y}년 국가건강검진, 12월 31일 마감`}</h1>
 <p class="meta">국민건강보험공단 일반건강검진 · ${Y}년 1월 1일~12월 31일 · ${CHK.parity}년생 + 비사무직 · 본인 부담 없음</p>
 ${widget}
-${UP ? lead(`${Y}년은 <b>${CHK.parity}년에 태어난 사람</b>(출생연도 끝자리 ${CHK.digits})이 받는 해입니다. 1월 1일부터 받을 수 있고 12월 31일(${CHK.endWd})에 마감합니다. 직장에서 비사무직이면 해마다, 사무직·지역가입자·피부양자는 2년에 한 번이라 ${CHK.other}년생은 ${CHK.otherYear}년 차례입니다. <b>${Y}년부터 흉부 X선은 ${CHK.xrayFrom}세 이상만</b> 받습니다. 2026년(짝수년생 차례)에 못 받았다면 해가 바뀐 뒤 공단에 추가 신청할 수 있습니다. 연말에는 예약이 몰리니 상반기에 받는 편이 수월합니다.`) : ''}
-${UP ? '' : lead(`${Y}년은 <b>${CHK.parity}년에 태어난 사람</b>이 받는 해이고, <b>12월 31일에 마감</b>합니다. 직장에서 비사무직이면 해마다, 사무직·지역가입자·피부양자는 2년에 한 번이라 ${CHK.other}년생은 ${CHK.otherYear}년 차례입니다. 기본 검사에 나이마다 콜레스테롤·간염·골밀도·폐기능 같은 항목이 더해지고, 40세부터는 암검진이 붙습니다. 연말에는 검진기관 예약이 몰리니 아직이라면 지금 날짜부터 잡으세요.`)}
-${section(UP ? '검진 받는 순서' : '12월 마감 전에 할 일', `${Y}년 12월 31일(${CHK.endWd})까지`, `<div class="doc"><ol>
+${OVER ? lead(`${Y}년 검진은 <b>12월 31일에 끝났습니다</b>. 대상이었는데 못 받은 사람은 공단에 신청하면 <b>${Y + 1}년 검진대상으로 추가</b>됩니다. ${CHK.other}년생은 ${CHK.otherYear}년이 원래 차례입니다.`) : UP ? lead(`${Y}년은 <b>${CHK.parity}년에 태어난 사람</b>(출생연도 끝자리 ${CHK.digits})이 받는 해입니다. 1월 1일부터 받을 수 있고 12월 31일(${CHK.endWd})에 마감합니다. 직장 비사무직은 해마다 받고, ${CHK.other}년생은 ${CHK.otherYear}년 차례입니다. <b>${Y}년부터 흉부 X선은 ${CHK.xrayFrom}세 이상만</b> 찍습니다. 2026년에 못 받은 짝수년생은 공단에 추가 신청할 수 있습니다.`) : ''}
+${OVER || UP ? '' : lead(`${Y}년은 <b>${CHK.parity}년에 태어난 사람</b>이 받는 해이고, <b>12월 31일에 마감</b>합니다. 직장에서 비사무직이면 해마다, 사무직·지역가입자·피부양자는 2년에 한 번이라 ${CHK.other}년생은 ${CHK.otherYear}년 차례입니다. 기본 검사에 나이마다 콜레스테롤·간염·골밀도·폐기능 같은 항목이 더해지고, 40세부터는 암검진이 붙습니다. 연말에는 검진기관 예약이 몰리니 아직이라면 지금 날짜부터 잡으세요.`)}
+${OVER ? LATE : section(UP ? '검진 받는 순서' : '12월 마감 전에 할 일', `${Y}년 12월 31일(${CHK.endWd})까지`, `<div class="doc"><ol>
 <li><b>대상인지 확인</b> — 공단 누리집 건강모아 › 나의 건강 › 검진대상 조회, The건강보험 앱, 1577-1000. 위 계산기는 참고용이고 공단 조회가 기준입니다.</li>
 <li><b>암검진도 같이 대상인지 보기</b> — 위암·유방암(40세부터), 대장암(50세부터), 자궁경부암(여 20세부터)은 일반검진과 같은 날 받으면 한 번에 끝납니다.</li>
 <li><b>검진기관 예약</b> — 건강모아의 검진기관 찾기나 앱에서 찾습니다. 수면 위내시경은 보호자와 시간을 맞춰야 하니 더 일찍 잡으세요.</li>
 <li><b>전날 준비</b> — 금식 시간과 먹던 약은 예약한 검진기관의 안내를 따릅니다.</li>
 <li><b>결과 뒤 확진검사</b> — 혈압·혈당·콜레스테롤 등이 높게 나오면 확진검사를 다음 해 3월 31일까지 받을 수 있고, 최초 진료의 본인부담이 면제됩니다(C형간염은 제외, 결과표 지참).</li>
 </ol></div>`)}
-${section('누가 올해 대상인가', `${Y}년 · 출생연도 끝자리 ${CHK.digits}`, table(['구분', '주기', `${Y}년`], who))}
+${section(`${Y}년에 누가 받나`, `출생연도 끝자리 ${CHK.digits}`, table(['구분', '주기', `${Y}년`], who))}
 ${section('공통 검사', '모든 대상자', `<div class="doc"><p>문진·진찰, 키·몸무게·허리둘레·체질량지수(BMI), 시력·청력, 혈압, ${XR}, 혈액검사(공복혈당·혈색소·AST·ALT·감마지티피·크레아티닌·신사구체여과율), 소변검사(요단백), 구강검진. 결과지의 숫자가 무슨 뜻인지는 <a href="/checkup/">검진 결과 해석</a>에서 그대로 넣어 보면 됩니다.</p></div>`)}
 ${section('나이에 따라 더 받는 검사', `검진 나이 = ${Y} − 태어난 해`, table(['검사', '나이', '주기·비고'], items))}
 ${ad()}
 ${section('암검진 6종', '본인 부담 10% · 대장암·자궁경부암은 전액 공단 부담 · 건강보험료 하위 50%와 의료급여 수급권자는 부담 없음', table(['암', '대상', '주기', '검사'], cancer) + `<p class="sub" style="margin-top:8px"><b>폐암 고위험군</b>: 국가검진 문진으로 30갑년(하루 한 갑씩 30년) 이상 흡연이 확인된 현재 흡연자, 금연치료 문진으로 30갑년 이상이 확인된 사람, 국가폐암검진을 받은 뒤 금연한 지 15년이 안 된 사람(74세까지).</p>`)}
 ${UP ? section(`${Y}년에 달라지는 것`, '보건복지부 국가건강검진 개선방안(2025년 12월 31일 발표)', `<div class="doc">
-<p><b>흉부 방사선(X선) 검사는 ${CHK.xrayFrom}세 이상만</b>: 20세 이상 모두 찍던 것을 ${Y}년부터 ${CHK.xrayFrom}세 이상으로 바꿉니다. 주된 목적인 폐결핵 발견률이 낮고(유병률 약 0.04%), 일반 진료로 해마다 약 900만 명이 따로 찍어 겹친다는 이유입니다. 20~49세는 결핵·감염병 취약 사업장이나 호흡기 유해인자를 다루는 <b>고위험 직업군</b>만 한시로 지원하며, 대상 여부는 공단 조회에 나옵니다.</p>
-<p><b>그대로인 것</b>: 2026년에 생긴 56·66세 폐기능검사, 확진검사 기한(다음 해 3월 31일)과 본인부담 면제 항목은 이어집니다. 세부 항목은 ${Y}년 건강검진 실시기준 고시가 나오면 다시 확인해 고칩니다.</p>
+<p><b>흉부 방사선(X선) 검사는 ${CHK.xrayFrom}세 이상만</b>: 20세 이상 모두 찍던 것을 ${Y}년부터 ${CHK.xrayFrom}세 이상으로 바꿉니다. 주된 목적인 폐결핵 발견률이 낮고(유병률 약 0.04%), 일반 진료로 해마다 약 900만 명이 따로 찍어 겹친다는 이유입니다. 20~49세는 결핵 검사 의무 직종, 감염병 취약 사업장, 호흡기 유해인자를 다루는 일 등 <b>고위험 직업군 70개 직종</b>만 받습니다.</p>
+<p><b>암검진은 그대로</b>: 2027년 1월 1일부터 쓰는 새 암검진 실시기준에서도 대상 나이와 검사 방법은 바뀌지 않았습니다.</p>
+<p><b>아직 확인하지 못한 것</b>: 일반검진의 다른 항목은 2026년 기준으로 적었습니다. ${Y}년 건강검진 실시기준 고시가 나오면 다시 확인해 고칩니다.</p>
 </div>`) : section(`${Y}년에 달라진 것`, null, `<div class="doc">
 <p><b>폐기능검사 신설</b>: 56세와 66세에 폐활량을 재는 검사가 들어갔습니다. 만성폐쇄성폐질환(COPD)은 본인이 모르고 지내는 경우가 많아, 담배를 피웠거나 숨이 잘 차는 사람은 꼭 받으세요.</p>
 <p><b>확진검사 기한 연장·면제 항목 추가</b>: 검진 뒤 확진검사 기한이 다음 해 1월 31일에서 <b>3월 31일</b>로 늘었고, 이상지질혈증 확진검사와 당뇨 확진용 당화혈색소 검사가 본인부담 면제 항목에 더해졌습니다. 검진 결과표를 가져가야 합니다.</p>
 </div>`)}
 ${section('놓치면 — 직장가입자 과태료', '산업안전보건법 시행령 별표35 · 1차·2차·3차 이상', table(['누가', '1차', '2차', '3차'], fines) + `<p class="sub" style="margin-top:8px">상시근로자 50~100명 미만 사업장은 90%, 10~50명 미만 80%, 10명 미만 70%로 줄여 매깁니다. 지역가입자·피부양자는 과태료가 없습니다.</p>`)}
-${section('해를 넘겼다면', '전년도 미수검자 추가 신청', `<div class="doc"><p>공단은 전년도에 검진을 받지 못한 사람이 신청하면 그 해 검진대상으로 <b>추가 등록</b>해 줍니다. 공단 누리집 건강모아 › 나의 건강 › 검진신청 › 전년도미수검자 추가신청, 또는 1577-1000·가까운 지사에서 신청합니다. 암검진도 추가 등록은 되지만 비용 부담이 달라질 수 있으니 먼저 공단에 물어보세요. 다만 그 해 원래 대상자와 겹쳐 예약이 몰리니 해가 바뀌면 바로 신청하는 것이 좋습니다.</p></div>`)}
+${OVER ? '' : LATE}
 ${section('검진 전 준비', null, `<div class="doc"><p>전날 저녁부터 금식(물 한두 모금은 괜찮음)하고, 먹던 약은 검진기관에 미리 물어봅니다. 몸에 붙이는 금속·장신구는 빼고 갑니다. 여성은 생리 중이면 소변·자궁경부 검사를 미룹니다. 결과는 우편이나 앱으로 옵니다.</p></div>`)}
 ${section('자주 묻는 것', null, faqHtml(qa))}
 ${section('이어서', null, list([
   { href: '/checkup/', title: '검진 결과 해석', sub: '혈압·혈당·콜레스테롤·간수치를 넣으면 한 번에 판정' },
-  UP ? { href: '/checkup/2026/', title: '2026년 건강검진 (짝수년생)', sub: '12월 31일 마감 · 놓쳤다면 2027년 추가 신청' } : { href: '/checkup/2027/', title: '2027년 건강검진 대상자 (홀수년생)', sub: '흉부 X선 50세부터 · 나이별 항목' },
+  UP ? { href: '/checkup/2026/', title: '2026년 건강검진 (짝수년생)', sub: over(2026) ? '못 받았다면 2027년 추가 신청' : '12월 31일 마감 · 놓쳤다면 2027년 추가 신청' } : { href: '/checkup/2027/', title: '2027년 건강검진 대상자 (홀수년생)', sub: '흉부 X선 50세부터 · 나이별 항목' },
   { href: '/flu/', title: '2026-2027 독감 예방접종', sub: '생년월일 넣으면 무료 시작일' },
   { href: '/bp/log/', title: '혈압 기록', sub: '집에서 잰 혈압 7일 평균' },
   { href: '/bmi/', title: 'BMI · 정상 체중', sub: '검진 결과의 첫 줄' },
 ]))}
-<p class="note">출처: 국민건강보험공단 「<a href="${NHIS_GEN}" rel="nofollow">일반건강검진 안내</a>」·「<a href="${NHIS_CANCER}" rel="nofollow">국가암검진 안내</a>」, 국민건강보험법 시행령 제25조, 보건복지부 국가건강검진 개편 보도자료(2025), 국가암정보센터 국가암검진 안내, 산업안전보건법 시행령 별표35(과태료)${UP ? ', 보건복지부 국가건강검진 개선방안(2025.12.31, 흉부 방사선 검사 대상 조정 — 언론 보도로 확인)' : ''}. ${UP ? '2026년 11월 28일 기준으로 정리했고, 2027년 실시기준 고시가 나오면 다시 대조합니다' : '2026년 11월 16일 원문과 대조했습니다'}. 대상 여부는 공단 조회가 기준이며, 사업장·가입 상태에 따라 다를 수 있습니다.</p>`;
+<p class="note">출처: 국민건강보험공단 「<a href="${NHIS_GEN}" rel="nofollow">일반건강검진 안내</a>」·「<a href="${NHIS_CANCER}" rel="nofollow">국가암검진 안내</a>」, 국민건강보험법 시행령 제25조, 보건복지부 국가건강검진 개편 보도자료(2025), 국가암정보센터 국가암검진 안내, 산업안전보건법 시행령 별표35(과태료)${UP ? ', 보건복지부 「<a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156737700" rel="nofollow">흉부 방사선 검사 대상 50세 이상으로 조정</a>」(2025.12.31)·「<a href="https://www.mohw.go.kr/board.es?mid=a10409020000&bid=0026&act=view&list_no=1493285" rel="nofollow">암검진 실시기준</a>」(고시 제2026-271호, 2027.1.1 시행)' : ''}. ${UP ? '2026년 12월 26일 원문과 대조했고, 2027년 건강검진 실시기준 고시가 나오면 다시 대조합니다' : '2026년 11월 16일 원문과 대조했습니다'}. 대상 여부는 공단 조회가 기준이며, 사업장·가입 상태에 따라 다를 수 있습니다.</p>`;
     write(`/checkup/${Y}/`, shell({ url: `/checkup/${Y}/`, og: OG, nav: 'checkup', modified: MOD, title, desc, body, scripts: ['/js/season.js'], ld: [pageLd(`/checkup/${Y}/`, title, desc, MOD), faqLd(qa)] }));
   };
-  checkupYear(CHK, '2026-11-16', 'checkup2026');   /* 2026-11-28엔 '2027년 대상자' 링크만 더해 날짜는 그대로 */
-  checkupYear(CHK27, '2026-11-28', 'checkup');
+  checkupYear(CHK, '2026-12-26', 'checkup2026');   /* 2026-11-28엔 '2027년 대상자' 링크만 더해 날짜는 그대로 */
+  checkupYear(CHK27, '2026-12-26', 'checkup');
 }

@@ -195,33 +195,42 @@
     });
   }
 
-  /* 목표 체중까지 — /kcal-need/ (기초대사량·하한선을 지키는 결손만) */
+  /* /kcal-need/ — 유지·천천히 감량·감량·증량을 고르면 하루 칼로리가 바뀌고, 감량이면 목표 몸무게까지 날수도 낸다(2026-12-26).
+   * 하한선(기초대사량과 여 1,200·남 1,500kcal 중 큰 값), 만 19세 미만·저체중은 감량 숫자를 내지 않음 — 셈은 engine kcalGoal·goalPlan */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="goal"]'), function (box) {
+    var toEl = q(box, 'to'), sub = box.querySelector('[data-goal-sub]'), mine = false;
+    toEl.addEventListener('input', function () { mine = !!toEl.value.trim(); });
+    function say(k, t, warn) { var el = box.querySelector('[data-out="' + k + '"]'); el.textContent = t || ''; el.hidden = !t; el.className = warn ? 'sub warn' : 'sub'; }
     bind(box, function () {
-      var sex = sel(box, 'sex') || 'f', cm = val(box, 'h') || 162, kg = val(box, 'w') || 65, age = val(box, 'age') || 30, to = val(box, 'to') || 58, def = val(box, 'def') || 500, act = sel(box, 'act') || 'light';
-      var p = M.goalPlan(sex, cm, kg, age, to, def, act);
-      out(box, 'tdee', num(p.tdee) + 'kcal'); out(box, 'bmr', num(p.bmr) + 'kcal');
-      out(box, 'tdeeN', num(p.tdee)); markKcalRow(age, sex);
-      var hint = box.querySelector('[data-out="hint"]'); if (hint) hint.className = 'sub';
-      if (p.dir !== 'lose') {
-        out(box, 'diff', p.dir === 'same' ? '지금 몸무게 유지' : (-p.diff) + 'kg 늘리기'); out(box, 'intake', num(p.tdee) + 'kcal'); out(box, 'weeks', '—'); out(box, 'date', '—'); out(box, 'perweek', '—');
-        if (hint) hint.textContent = p.dir === 'same' ? '목표가 지금 몸무게와 같습니다. 유지하려면 하루 약 ' + num(p.tdee) + 'kcal입니다.' : '목표가 지금보다 큽니다. 체중을 늘리려면 유지 칼로리에 300kcal 정도를 더하고 근력 운동을 함께 하세요. 이 계산기는 감량 기간만 셈합니다.';
+      var sex = sel(box, 'sex') || 'f', cm = val(box, 'h'), kg = val(box, 'w'), age = val(box, 'age'), act = sel(box, 'act') || 'light', goal = sel(box, 'goal') || 'keep', lose = goal === 'slow' || goal === 'lose';
+      var r = M.kcalGoal({ sex: sex, cm: cm, kg: kg, age: age, act: act, goal: goal });
+      sub.hidden = true; say('hint', '');
+      if (r.status === 'input') {
+        out(box, 'cap', '하루 칼로리'); out(box, 'intake', '—'); out(box, 'why', { age: '나이', h: '키', w: '몸무게' }[r.bad[0]] + ' 칸을 다시 확인해 주세요.'); return;
+      }
+      markKcalRow(age, sex); out(box, 'intake', num(r.intake));
+      if (r.status === 'minor') {
+        out(box, 'cap', '이 나이 평균 권장량 하루'); out(box, 'why', '만 18세까지는 어른 공식 대신 나이별 표의 값을 보여 드려요.');
+        if (goal !== 'keep') say('hint', '자라는 나이에는 감량·증량 칼로리를 따로 셈하지 않아요. 몸무게가 걱정되면 소아청소년과에서 상의하세요.', true);
         return;
       }
-      out(box, 'diff', p.diff + 'kg');
-      if (p.unsafe) {
-        out(box, 'intake', num(p.floor) + 'kcal 아래로는 안 됨'); out(box, 'weeks', '계산 안 함'); out(box, 'date', '—'); out(box, 'perweek', '—');
-        if (hint) { hint.textContent = '하루 필요 칼로리(' + num(p.tdee) + 'kcal)가 섭취 하한선(' + num(p.floor) + 'kcal)과 거의 같아 식사만 줄여서는 안전한 결손을 만들 수 없습니다. 활동량을 늘리는 쪽을 먼저 생각하고, 감량이 꼭 필요하면 의사·영양사와 상의하세요.'; hint.className = 'sub warn'; }
-        return;
+      var keepIt = r.status === 'under' || r.status === 'hard';
+      out(box, 'cap', goal === 'keep' || keepIt ? '지금 몸무게를 유지하려면 하루' : lose ? '이만큼 먹으면 줄어요 · 하루' : '조금씩 늘리려면 하루');
+      out(box, 'why', goal === 'keep' || keepIt ? '기초대사량 ' + num(r.bmr) + 'kcal에 활동량을 더한 값' : '유지 칼로리 ' + num(r.tdee) + (r.add < 0 ? ' − ' : ' + ') + num(Math.abs(r.add)) + 'kcal' + (lose ? ' · 아무리 줄여도 ' + num(r.floor) + 'kcal까지' : ''));
+      if (r.status === 'under') { say('hint', '지금 몸무게가 저체중(BMI 18.5 미만)이라 감량 칼로리는 내지 않아요. 유지나 증량을 골라 보세요.', true); return; }
+      if (r.status === 'hard') { say('hint', '유지 칼로리가 하한선(' + num(r.floor) + 'kcal)과 거의 같아 덜 먹기만으로는 안전하게 줄이기 어려워요. 활동량을 늘리는 쪽을 먼저 해 보세요.', true); return; }
+      if (goal === 'gain') { say('hint', r.over ? '지금 BMI가 25 이상이에요. 늘리기보다 유지나 감량이 맞는지 먼저 살펴보세요.' : '근력 운동을 함께 해야 근육으로 가요. 단백질 양은 탄단지 계산기에서 볼 수 있어요.', r.over); return; }
+      if (goal === 'keep') return;
+      if (r.capped) say('hint', '하한선에 맞춰 ' + num(-r.add) + 'kcal만 줄였어요.', true);
+      sub.hidden = false;
+      if (!mine) { var nr = M.normalRange(cm); toEl.value = String(kg > nr.max ? Math.floor(nr.max) : Math.max(r.minGoal, Math.round((kg - 2) * 10) / 10)); }   /* 직접 넣기 전에는 정상 체중 위쪽, 이미 정상이면 2kg 아래(저체중 선까지) */
+      var to = val(box, 'to'), p = to > 0 ? M.goalPlan(sex, cm, kg, age, to, -r.add, act) : null;
+      if (!p || p.dir !== 'lose' || to < r.minGoal) {
+        ['diff', 'weeks', 'date', 'perweek'].forEach(function (k) { out(box, k, '—'); });
+        say('tohint', !p ? '목표 몸무게를 넣어 주세요.' : to < r.minGoal ? '이 키에서 정상 체중은 ' + r.minGoal + 'kg부터예요. 그 아래로는 날짜를 내지 않아요.' : '목표를 지금 몸무게보다 작게 넣어 주세요.', !!p); return;
       }
-      out(box, 'intake', num(p.intake) + 'kcal'); out(box, 'weeks', p.weeks + '주 (' + p.days + '일)'); out(box, 'date', M.fmt(M.addDays(today(), p.days))); out(box, 'perweek', p.perWeek);
-      if (hint) {
-        var msgs = [];
-        if (p.capped) msgs.push('하루 ' + num(def) + 'kcal을 줄이면 섭취가 하한선(' + num(p.floor) + 'kcal · 기초대사량과 ' + (sex === 'f' ? '1,200' : '1,500') + 'kcal 중 큰 값) 아래로 내려가서 ' + num(p.deficit) + 'kcal까지만 줄이는 것으로 계산했습니다.');
-        if (p.big) msgs.push('체중의 10%를 넘거나 반년 넘게 걸리는 감량입니다. 대한비만학회는 6개월에 5~10%를 먼저 권하니, 중간 목표를 두고 의사·영양사와 상의하세요.');
-        if (!msgs.length) msgs.push('한 주에 ' + p.perWeek + 'kg은 의학계가 권하는 주 0.5~1kg 안쪽입니다. 1kg ≈ 7,700kcal은 근사치라 실제 속도는 다를 수 있습니다.');
-        hint.textContent = msgs.join(' '); if (p.capped || p.big) hint.className = 'sub warn';
-      }
+      out(box, 'diff', p.diff + 'kg'); out(box, 'weeks', p.weeks + '주 (' + p.days + '일)'); out(box, 'date', M.fmt(M.addDays(today(), p.days))); out(box, 'perweek', p.perWeek);
+      say('tohint', p.big ? '체중의 10%를 넘거나 반년 넘게 걸려요. 6개월에 5~10%를 중간 목표로 두고 의사·영양사와 상의하세요.' : '', true);
     });
   });
 

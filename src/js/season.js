@@ -73,47 +73,68 @@
   /* ---------- 건강검진 ---------- */
   /* 2026-11-28 연도를 상자의 data-year 로 — /checkup/2026/ 과 /checkup/2027/ 이 같은 코드를 쓴다. data-xray: 흉부 X선 시작 나이(2027년부터 50세) */
   function daysTo(iso) { var t = todayIso(); return Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(t + 'T00:00:00Z')) / 864e5); }
+  /* 2026-12-26 암검진을 암마다 한 줄로 — 대상이 아닌 해에는 다음 차례를 적는다. 전에는 비사무직이면 2년마다인 암검진도 해마다로 세고,
+   * 차례가 아닌 사람의 대장암(매년)이 빠졌다. 나이·주기: 암검진 실시기준(복지부고시 2026-271호, 2027.1.1 시행)·공단 국가암검진 안내 */
+  function generalItems(age, sex, XR) {
+    var items = [XR && age < XR ? '공통 검사 (혈압·혈액·소변·구강 · 흉부 X선은 ' + XR + '세부터, 고위험 직업군 제외)' : '공통 검사 (혈압·혈액·소변·흉부 X선·구강)'];
+    if ((sex === 'm' && age >= 24 && (age - 24) % 4 === 0) || (sex === 'f' && age >= 40 && (age - 40) % 4 === 0)) items.push('이상지질혈증 (콜레스테롤·중성지방)');
+    if (age === 40) items.push('B형간염 항원·항체');
+    if (age === 40 || age === 50 || age === 60 || age === 70) items.push('생활습관평가');
+    if (age === 40) items.push('치면세균막검사');
+    if (age === 56) items.push('C형간염 항체');
+    if (age === 56 || age === 66) items.push('폐기능검사');
+    if (sex === 'f' && (age === 54 || age === 60 || age === 66)) items.push('골밀도');
+    if (age >= 66 && (age - 66) % 2 === 0) items.push('인지기능장애');
+    if (age >= 20 && age <= 34 && (age - 20) % 2 === 0) items.push('정신건강검사 (우울증·조기정신증)');
+    else if (age >= 35 && age <= 79) items.push('정신건강검사 (우울증 · 나이대에 한 번, 해당 여부는 공단 조회)');
+    if (age === 66 || age === 70 || age === 80) items.push('노인신체기능검사');
+    return items;
+  }
+  /* 암검진 여섯 가지 — [이름, 그해 상태, 덧붙임, 대상 여부(1 대상 · 2 고위험군만 · 0 아님)] */
+  function cancerRows(by, sex, Y) {
+    var age = Y - by, match = (by % 2) === (Y % 2), rows = [];
+    function row(name, from, to, every2, risk, note) {
+      if (age > to || (age === to && every2 && !match)) return rows.push([name, '대상 아님', to + '세까지', 0]);
+      if (age < from) return rows.push([name, from + '세부터', (by + from + (every2 && (from % 2) ? 1 : 0)) + '년부터', 0]);
+      if (every2 && !match) return rows.push([name, (Y + 1) + '년 차례', note, 0]);
+      rows.push([name, risk ? '고위험군만' : '대상', note, risk ? 2 : 1]);
+    }
+    row('위암', 40, 999, true, false, '2년마다 · 위내시경');
+    row('대장암', 50, 999, false, false, '해마다 · 분변잠혈검사');
+    row('간암', 40, 999, false, true, '6개월마다 · 간경변, B·C형 간염');
+    if (sex === 'f') { row('유방암', 40, 999, true, false, '2년마다 · 유방촬영'); row('자궁경부암', 20, 999, true, false, '2년마다 · 세포검사'); }
+    row('폐암', 54, 74, true, true, '2년마다 · 30갑년 이상 흡연');
+    return rows;
+  }
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="checkup2026"]'), function (box) {
     var Y = parseInt(box.getAttribute('data-year'), 10) || 2026, WD = box.getAttribute('data-wd') || '', XR = parseInt(box.getAttribute('data-xray'), 10) || 0;
     var left = daysTo(Y + '-12-31'), toStart = daysTo(Y + '-01-01');
-    out(box, 'dday', toStart > 0 ? Y + '년 검진은 <b>1월 1일</b>부터 · 오늘 기준 <b>' + toStart + '일</b> 뒤 시작 · 마감 12월 31일(' + WD + ')' : left > 0 ? Y + '년 검진 마감 <b>12월 31일(' + WD + ')</b> · 오늘 기준 <b>' + left + '일</b> 남았습니다' : left === 0 ? '<b>오늘(12월 31일)이 ' + Y + '년 검진 마감일</b>입니다' : Y + '년 검진은 12월 31일에 마감했습니다. 못 받았다면 ' + (Y + 1) + '년에 공단에 전년도 미수검자 추가 신청을 하세요.');
+    out(box, 'dday', toStart > 0 ? Y + '년 검진은 <b>1월 1일</b>부터 · <b>' + toStart + '일</b> 뒤 시작 · 마감 12월 31일(' + WD + ')' : left > 0 ? Y + '년 검진 마감 <b>12월 31일(' + WD + ')</b> · <b>' + left + '일</b> 남았습니다' : left === 0 ? '<b>오늘(12월 31일)이 ' + Y + '년 검진 마감일</b>입니다' : Y + '년 검진은 12월 31일에 마감했습니다. 못 받았다면 공단에 전년도 미수검자 추가 신청을 하세요.');
+    var res = box.querySelector('.res'), rows = box.querySelector('[data-out="cancers"]');
     bind(box, function () {
-      var by = parseInt(q(box, 'by').value, 10), sex = q(box, 'sex').value, type = q(box, 'type').value;
-      if (!(by >= 1900 && by <= Y)) { out(box, 'yes', '—'); out(box, 'age', '—'); out(box, 'cancer', '—'); out(box, 'msg', '태어난 해를 넣어 보세요.'); out(box, 'items', ''); return; }
-      var age = Y - by, match = (by % 2) === (Y % 2), adult = age >= 20, PAR = Y % 2 === 0 ? '짝수' : '홀수', OTHER = Y % 2 === 0 ? '홀수' : '짝수';
-      var target = type === 'field' ? true : match && (type === 'office' || adult);
-      var why = type === 'field' ? '비사무직은 해마다 대상' : match ? (adult || type === 'office' ? PAR + '년생이라 ' + Y + '년 대상' : '20세부터 대상') : OTHER + '년생은 ' + (Y + 1) + '년 대상';
-      var items = [XR && age < XR ? '공통 검사 (혈압·혈액·소변·구강 · 흉부 X선은 ' + XR + '세부터, 고위험 직업군 제외)' : '공통 검사 (혈압·혈액·소변·흉부 X선·구강)'];
-      if ((sex === 'm' && age >= 24 && (age - 24) % 4 === 0) || (sex === 'f' && age >= 40 && (age - 40) % 4 === 0)) items.push('이상지질혈증 (콜레스테롤·중성지방)');
-      if (age === 40) items.push('B형간염 항원·항체');
-      if (age === 40 || age === 50 || age === 60 || age === 70) items.push('생활습관평가');
-      if (age === 40) items.push('치면세균막검사');
-      if (age === 56) items.push('C형간염 항체');
-      if (age === 56 || age === 66) items.push('폐기능검사 (2026년 신설)');
-      if (sex === 'f' && (age === 54 || age === 60 || age === 66)) items.push('골밀도');
-      if (age >= 66 && (age - 66) % 2 === 0) items.push('인지기능장애');
-      if (age >= 20 && age <= 34 && (age - 20) % 2 === 0) items.push('정신건강검사 (우울증·조기정신증)');
-      else if (age >= 35) items.push('정신건강검사 (우울증 · 나이대에 한 번, 해당 여부는 공단 조회)');
-      if (age === 66 || age === 70 || age === 80) items.push('노인신체기능검사');
-      var cancer = [];
-      if (age >= 40) cancer.push('위암 (2년마다)');
-      if (age >= 50) cancer.push('대장암 (매년 분변잠혈)');
-      if (age >= 40) cancer.push('간암 (간경변·B·C형 간염 등 고위험군만, 6개월마다)');
-      if (sex === 'f' && age >= 40) cancer.push('유방암 (2년마다)');
-      if (sex === 'f' && age >= 20) cancer.push('자궁경부암 (2년마다)');
-      if (age >= 54 && age <= 74) cancer.push('폐암 (30갑년 이상 흡연 고위험군만, 2년마다)');
-      out(box, 'yes', target ? '대상' : '아님');
-      out(box, 'age', age + '세');
-      out(box, 'cancer', cancer.length ? cancer.length + '종' : '없음');
-      var msg = '<b>' + by + '년생 · 검진 나이 ' + age + '세</b>: ' + why + '.';
-      if (target) msg += ' ' + (toStart > 0 ? Y + '년 1월 1일부터 12월 31일까지 받으면 됩니다.' : Y + '년 12월 31일까지 받으면 됩니다' + (left > 0 ? '(' + left + '일 남음).' : '.')) + (type === 'office' || type === 'field' ? ' 직장가입자는 안 받으면 과태료가 있습니다.' : '');
-      else if (!match && type !== 'field') msg += ' ' + Y + '년은 일반검진 차례가 아니지만, 그 전해에 못 받았다면 공단에 전년도 미수검자 추가 신청을 할 수 있습니다.';
+      var raw = q(box, 'by').value.trim(), by = /^\d{4}$/.test(raw) ? +raw : 0, sex = q(box, 'sex').value, type = q(box, 'type').value;
+      var ok = by >= Y - 120 && by <= Y;
+      box.classList.toggle('is-empty', !ok); res.classList.toggle('no', false);
+      if (!ok) {
+        out(box, 'yes', (Y % 2 ? '홀수' : '짝수') + '년생'); out(box, 'age', '이 받는 해'); out(box, 'items', ''); rows.parentNode.parentNode.hidden = true;
+        out(box, 'msg', raw.length >= 4 || /\D/.test(raw) ? '태어난 해를 1987처럼 네 자리 숫자로 넣어 주세요.' : '직장가입자 비사무직은 태어난 해와 관계없이 해마다 받습니다.'); return;
+      }
+      var age = Y - by, match = (by % 2) === (Y % 2), adult = age >= 20, worker = type === 'office' || type === 'field', PAR = Y % 2 === 0 ? '짝수' : '홀수', OTHER = Y % 2 === 0 ? '홀수' : '짝수';
+      var target = type === 'field' || (match && (type === 'office' || adult));
+      var why = type === 'field' ? '비사무직은 해마다 받습니다.' : !adult && !worker ? '일반건강검진은 20세부터입니다(' + (by + 20) + '년).' : match ? PAR + '년생이라 ' + Y + '년에 받습니다.' : OTHER + '년생은 ' + (Y + 1) + '년 차례입니다.';
+      var list = cancerRows(by, sex, Y), n = list.filter(function (r) { return r[3] === 1; }).length;
+      res.classList.toggle('no', !target);
+      out(box, 'yes', target ? '대상' : '대상 아님'); out(box, 'age', age + '세가 되는 해');
+      var msg = '<b>' + by + '년생</b> — ' + why;
+      if (target && n) msg += ' 암검진 <b>' + n + '가지</b>도 함께 받을 수 있습니다.';
+      else if (!target && n) msg += ' 다만 암검진 <b>' + n + '가지</b>는 ' + Y + '년에도 받습니다.';
+      if (type === 'field' && !match && adult) msg += ' 2년마다인 암검진은 비사무직도 ' + (Y + 1) + '년입니다.';
+      if (!target && adult) msg += ' ' + (Y - 1) + '년에 못 받았다면 공단에 추가 신청할 수 있습니다.';
       out(box, 'msg', msg);
-      var html;
-      if (age < 20) html = '<p>일반건강검진은 20세부터입니다(직장가입자는 나이와 무관). 영유아·학생 검진은 따로 있습니다.</p>';
-      else if (target) html = '<p><b>' + Y + '년에 받는 검사</b>: ' + items.join(' · ') + '</p>' + (cancer.length ? '<p><b>암검진</b>: ' + cancer.join(' · ') + '</p>' : '');
-      else html = '<p>' + (Y + 1) + '년에 받는 검사: ' + items.join(' · ') + (cancer.length ? '. 암검진: ' + cancer.join(' · ') : '') + ' (내년 나이 기준으로 조금 달라질 수 있음)</p>';
-      out(box, 'items', html);
+      rows.innerHTML = list.map(function (r) { return '<tr' + (r[3] ? ' class="on"' : '') + '><td>' + r[0] + '</td><td class="ck-st">' + r[1] + '</td><td class="ck-nt">' + r[2] + '</td></tr>'; }).join('');
+      rows.parentNode.parentNode.hidden = false;
+      var gy = target ? Y : Y + 1, ga = gy - by;
+      out(box, 'items', ga >= 20 || target ? '<p><b>' + gy + '년 일반검진</b> ' + generalItems(ga, sex, gy >= 2027 ? 50 : XR).join(' · ') + '</p>' : '');
     });
   });
 })();
