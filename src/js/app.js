@@ -171,10 +171,14 @@
   var hw = document.querySelector('form[data-quick="hw"]');
   if (hw) hw.addEventListener('submit', function (e) {
     e.preventDefault();
-    var h = parseInt(hw.querySelector('[name=h]').value, 10), w = parseInt(hw.querySelector('[name=w]').value, 10);
-    if (!h) { hw.querySelector('[name=h]').focus(); return; }
-    var hh = nearest(G.heights || [h], h);
-    location.href = w ? '/bmi/' + hh + '/' + Math.max(G.wmin || 30, Math.min(G.wmax || 150, w)) + '/' : '/bmi/' + hh + '/';
+    /* 페이지가 있는 범위(data-hr·data-wr) 안에서만 옮겨 간다. 몸무게를 비우면 키 페이지로 */
+    var hi = hw.querySelector('[name=h]'), wi = hw.querySelector('[name=w]'), m = hw.querySelector('[data-out="msg"]');
+    var hr = (hw.getAttribute('data-hr') || '140-200').split('-').map(Number), wr = (hw.getAttribute('data-wr') || '40-120').split('-').map(Number);
+    var h = parseInt(hi.value, 10), w = parseInt(wi.value, 10), noW = !wi.value.trim();
+    var badH = !(h >= hr[0] && h <= hr[1]), badW = !noW && !(w >= wr[0] && w <= wr[1]);
+    if (m) { m.hidden = !(badH || badW); m.textContent = badH || badW ? (hi.type === 'hidden' ? '' : '키는 ' + hr.join('~') + 'cm, ') + '몸무게는 ' + wr.join('~') + 'kg 사이로 넣어 주세요.' : ''; }
+    if (badH || badW) { (badH && hi.type !== 'hidden' ? hi : wi).focus(); return; }
+    location.href = noW ? '/bmi/' + h + '/' : '/bmi/' + h + '/' + w + '/';
   });
 
   /* 변형 토글 (남/여 등) */

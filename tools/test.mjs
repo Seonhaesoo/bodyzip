@@ -297,12 +297,12 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   ok(D.dueCycle('') === 28 && D.dueCycle(null) === 28 && D.dueCycle(' 35 ') === 35 && D.dueCycle('30일') === 30 && D.dueCycle('21') === 21 && D.dueCycle('40') === 40, '주기 입력 — 빈칸은 28');
   ok(['20', '41', '0', '-30', '30.5', 'abc', '999'].every((v) => D.dueCycle(v) === null), '주기 입력 — 범위 밖·엉뚱한 값 거름');
   const h = D.lmpFromDue(D.utc(2027, 5, 17)), w = D.weeksOn(h, D.utc(2026, 12, 26));
-  ok(D.iso(h) === '2026-08-10' && D.iso(D.pregnancy(h).due) === '2027-05-17' && w.weeks === 19 && w.rem === 5 && w.trimester === 2, '병원 예정일 5/17 → 0주 0일은 8/10 · 12/26은 19주 5일(2분기)', [D.iso(h), w.weeks, w.rem]);
+  ok(D.iso(h) === '2026-08-10' && D.iso(D.pregnancy(h).due) === '2027-05-17' && w.weeks === 19 && w.rem === 5 && w.trimester === 2, '병원 예정일 5/17 → 0주 0일은 8/10 · 12/26은 19주 5일(중기)', [D.iso(h), w.weeks, w.rem]);
   ok(D.iso(D.lmpFromDue(D.utc(2028, 12, 6))) === '2028-03-01' && D.iso(D.lmpFromDue(D.utc(2028, 12, 5))) === '2028-02-29', '거꾸로 세기 — 윤년 2월', [D.iso(D.lmpFromDue(D.utc(2028, 12, 6))), D.iso(D.lmpFromDue(D.utc(2028, 12, 5)))]);
   const m = D.milestoneDates(h), at = (n) => D.iso(m.find((x) => x.week === n).date);
   ok(m.length === D.MILESTONES.length && at(11) === '2026-10-26' && at(24) === '2027-01-25' && at(37) === '2027-04-26' && at(40) === '2027-05-17', '병원 예정일 기준 11·24·37·40주 날짜', [at(11), at(24), at(37), at(40)]);
   const t = D.utc(2026, 12, 26), k = (n) => D.dueCheck(D.addDays(t, n), t);
-  ok(k(280) === 'ok' && k(281) === 'early' && k(0) === 'ok' && k(-28) === 'ok' && k(-29) === 'late', '병원 예정일 — 40주 넘게 남거나 4주 넘게 지나면 다시 확인');
+  ok(k(280) === 'ok' && k(281) === 'early' && k(0) === 'ok' && k(-21) === 'ok' && k(-22) === 'late', '예정일 — 40주 넘게 남거나 3주 넘게 지나면(43주 넘음) 다시 확인');
   const W = {}; new Function('window', makeBundle())(W); const Z = W.Bodyzip;
   ok(Z.iso(Z.pregnancy(Z.lmpForCycle(l, 35)).due) === '2027-05-17' && Z.dueCycle('41') === null && Z.iso(Z.lmpFromDue(Z.utc(2027, 5, 17))) === '2026-08-10' && Z.milestoneDates(h).length === 13 && Z.dueCheck(t, t) === 'ok', '출산예정일 — 브라우저 묶음도 같은 값'); }
 

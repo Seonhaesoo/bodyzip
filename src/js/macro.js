@@ -7,7 +7,7 @@
   var fmt = function (v) { return Math.round(v).toLocaleString('ko-KR'); };
   function calc() {
     var sex = $('mc-sex').value, age = n('mc-age'), h = n('mc-h'), w = n('mc-w'), act = $('mc-act').value, goal = $('mc-goal').value, split = $('mc-split').value;
-    if (!(age > 0 && h > 0 && w > 0)) { $('mc-kcal').textContent = '—'; $('mc-sub').textContent = '나이·키·몸무게를 넣어 주세요'; return; }
+    if (!(age > 0 && h > 0 && w > 0)) { $('mc-kcal').textContent = '—'; $('mc-sub').textContent = '나이·키·몸무게를 넣어 주세요'; ['mc-c', 'mc-p', 'mc-f'].forEach(function (id) { $(id).textContent = '—'; }); $('mc-tips').innerHTML = ''; return; }
     var bmr = B.bmr(sex, h, w, age), t = B.tdee(bmr, act);
     var floor = Math.max(bmr, sex === 'f' ? 1200 : 1500);
     var kcal = goal === 'lose' ? Math.max(floor, t - 500) : goal === 'gain' ? t + 300 : t;

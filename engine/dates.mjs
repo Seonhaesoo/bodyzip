@@ -16,6 +16,8 @@ export function pregnancy(lmp) {
   const conception = addDays(lmp, 14);
   return { lmp, due, conception, trimester2: addDays(lmp, 14 * 7), trimester3: addDays(lmp, 28 * 7), fullTerm: addDays(lmp, 37 * 7) };
 }
+/* 초기 0~13주 · 중기 14~27주 · 후기 28주부터 */
+export const TRIMESTER_KO = ['초기', '중기', '후기'];
 /* 어느 날짜의 임신 주수 (주, 일) */
 export function weeksOn(lmp, date) {
   const d = diffDays(lmp, date);
@@ -33,10 +35,10 @@ export function dueCycle(v) {
 export const lmpForCycle = (lmp, len = DUE_CYCLE.base) => addDays(lmp, len - DUE_CYCLE.base);
 /* 병원에서 알려 준 예정일 → 0주 0일로 세는 날 */
 export const lmpFromDue = (due) => addDays(due, -280);
-/* 오늘 임신 중일 수 있는 예정일인지: 40주 넘게 남았으면 early, 4주 넘게 지났으면 late */
+/* 오늘 임신 중일 수 있는 예정일인지: 40주 넘게 남았으면 early, 3주 넘게 지났으면(43주 넘음) late */
 export function dueCheck(due, date) {
   const left = diffDays(date, due);
-  return left > 280 ? 'early' : left < -28 ? 'late' : 'ok';
+  return left > 280 ? 'early' : left < -21 ? 'late' : 'ok';
 }
 /* 주수별 일정에 날짜를 붙인 것 */
 export const milestoneDates = (lmp) => MILESTONES.map((m) => ({ ...m, date: addDays(lmp, m.week * 7) }));
@@ -45,11 +47,11 @@ export const MILESTONES = [
   { week: 6, label: '초음파로 아기집·심장 박동 확인' },
   { week: 8, label: '입덧이 심해지는 시기 · 산모수첩 발급' },
   { week: 11, label: '1차 기형아 검사(목덜미 투명대, 11~13주)' },
-  { week: 14, label: '2분기 시작 · 입덧이 잦아드는 시기' },
+  { week: 14, label: '임신 중기 시작 · 입덧이 잦아드는 시기' },
   { week: 16, label: '2차 기형아 검사(쿼드, 15~20주)' },
   { week: 20, label: '정밀 초음파(20~24주) · 태동 느끼기 시작' },
   { week: 24, label: '임신성 당뇨 검사(24~28주)' },
-  { week: 28, label: '3분기 시작 · 2주 간격 진료' },
+  { week: 28, label: '임신 후기 시작 · 2주 간격 진료' },
   { week: 32, label: '태아 위치 확인 · 출산 준비물 정리' },
   { week: 35, label: 'GBS(B군 연쇄상구균) 검사(35~37주)' },
   { week: 37, label: '만삭 · 37~41주는 정상 만삭 범위' },
