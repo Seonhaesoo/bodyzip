@@ -17,9 +17,12 @@
 - 기초대사량·하루 칼로리: https://bodyzip.com/bmr/
 - 음식 칼로리 사전: https://bodyzip.com/food/ · 추석 음식: https://bodyzip.com/food/chuseok/
 - 운동 소모 칼로리: https://bodyzip.com/exercise/
+- 운동 심박수(존2) 계산기: https://bodyzip.com/heart-rate/
+- 간헐적 단식 시간표(16:8·14:10·12:12): https://bodyzip.com/fasting/
 - 출산예정일·임신 주수: https://bodyzip.com/due-date/
 - 아기 개월수·예방접종·검진 일정: https://bodyzip.com/baby/
 - 아이 키·몸무게 백분위(학년별 평균 키): https://bodyzip.com/kids/
+- 학년별 평균 키·몸무게(초1~고3 남녀): https://bodyzip.com/kids/grade/
 - 강아지·고양이 나이 환산, 사료량, 예방접종: https://bodyzip.com/pet/
 - 혈중알코올농도: https://bodyzip.com/alcohol/
 - 서재(설명 글 41편): https://bodyzip.com/guide/

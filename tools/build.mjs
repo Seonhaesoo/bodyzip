@@ -13,7 +13,7 @@ import * as P from '../engine/pet.mjs';
 import { num, pct } from '../engine/fmt.mjs';
 import { FOODS, FOOD_CATS, FOODS_ASOF, FOOD_ALIAS } from '../data/foods.mjs';
 import { EXERCISES, EX_ALIAS } from '../data/exercises.mjs';
-import { makeBundle, makeBmi } from './bundle.mjs';
+import { makeBundle, makeBmi, makeFasting, makeHeart } from './bundle.mjs';
 import { buildExtra, STEPS, WAKES, FATHERS, MOTHERS, DIET_KG, DRINK_PAGES, DRINK_COUNTS, BABY_MONTHS } from './pages-extra.mjs';
 import { buildPet, DOG_YEARS, CAT_YEARS, DOG_KG, CAT_KG } from './pages-pet.mjs';
 import { buildMore, PCT_MONTHS, CAFFEINE_PAGES, CAFFEINE_COUNTS, QUIT_DAYS } from './pages-more.mjs';
@@ -30,6 +30,7 @@ import { buildSeason, FLU, CHK, over } from './pages-season.mjs';
 import { buildFever } from './pages-fever.mjs';
 import { buildDiaper } from './pages-diaper.mjs';
 import { buildMacro } from './pages-macro.mjs';
+import { buildFasting } from './pages-fasting.mjs';
 import * as FV from '../engine/fever.mjs';
 import { buildTemp } from './pages-temp.mjs';
 import * as TP from '../engine/temp.mjs';
@@ -66,6 +67,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
+  { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
   { date: '2026-11-11', text: '분유 수유량에 개월별 1회량 범위와 계산 예시, 소아청소년과에 가야 할 신호를 더했습니다. 아기 성장 백분위와 아이 키 백분위에 "상위 몇 %"로 읽는 법과 백분위·평균의 차이를 더하고, 아이 키 백분위 계산기에 아빠·엄마 키를 넣으면 부모 키로 본 예상 키(중간 부모 키, ±8.5cm)가 함께 나오게 했습니다. 강아지·고양이 사료량과 나이 계산기에 계산 예시와 표를 더하고, 강아지 나이 페이지의 노령견 기준 문장을 소형 10살·중형 8살·대형 7살로 바로잡았습니다.' },
@@ -201,7 +203,7 @@ ${o.noindex === 'google' ? '<meta name="robots" content="max-image-preview:large
 <meta name="twitter:card" content="summary_large_image">
 ${_dyn ? AD_TURN : ''}
 </head>
-<body${o.bare ? ' class="bare"' : ''}>
+<body${o.bare ? ' class="bare"' : o.dark ? ' class="dk"' : ''}>
 ${o.bare ? o.body : `<div class="app">
 <header class="hdr">
   <a class="brand" href="/">${LOGO}<span class="brand-name">바디집</span></a>
@@ -482,6 +484,7 @@ ${crumb([['/', '홈'], [null, '운동 칼로리']])}
 <h1 class="title">운동별 소모 칼로리표</h1>
 <p class="meta">${EXERCISES.length}가지 · 60kg 기준 · 운동을 누르면 몸무게·시간별 표</p>
 ${lead('같은 30분이라도 걷기는 약 95kcal, 달리기는 260kcal, 줄넘기는 350kcal 가까이 씁니다. 운동 강도 지수(MET)에 몸무게와 시간을 곱해 계산하며, 몸무게가 무거울수록 더 많이 태웁니다.')}
+${list([{ href: '/heart-rate/', title: '존2 심박수 계산기', sub: '나이로 존1~5 · 대화가 되는 정도로 맞추기' }])}
 ${section('강도 순', 'kcal · 60kg', table(['운동', 'MET', '30분', '1시간'], rows))}
 ${ad()}
 ${section('자주 묻는 것', null, `<div class="doc">
@@ -489,7 +492,7 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>살을 빼려면 운동이 먼저인가요?</b> 치킨 한 마리(1,900kcal)를 태우려면 60kg인 사람이 3시간을 넘게 뛰어야 합니다. 감량은 식사 조절이 7, 운동이 3이고, 운동은 근육을 지켜 요요를 막는 역할이 큽니다.</p>
 <p><b>스마트워치 숫자와 다른데요?</b> 기기는 심박수로 추정하고 바디집은 평균 MET로 계산하므로 ±30%쯤 차이 나는 게 보통입니다. 어느 쪽이든 추세를 보는 용도로 쓰세요.</p>
 </div>`)}`;
-  write('/exercise/', shell({ url: '/exercise/', title: `운동별 소모 칼로리표 — 걷기·달리기·자전거·수영·헬스 30분·1시간 (${YEAR})`, desc: `걷기·달리기·자전거·수영·등산·줄넘기·헬스 등 ${EXERCISES.length}가지 운동의 소모 칼로리를 MET 기준으로 몸무게·시간별로 정리했습니다.`, body, nav: 'exercise' }));
+  write('/exercise/', shell({ url: '/exercise/', modified: '2026-12-26', title: `운동별 소모 칼로리표 — 걷기·달리기·자전거·수영·헬스 30분·1시간 (${YEAR})`, desc: `걷기·달리기·자전거·수영·등산·줄넘기·헬스 등 ${EXERCISES.length}가지 운동의 소모 칼로리를 MET 기준으로 몸무게·시간별로 정리했습니다.`, body, nav: 'exercise' }));
 }
 
 /* ---------- 물 · 단백질 ---------- */
@@ -731,6 +734,7 @@ ${section('임신과 아기', null, `<div class="dict">
 <a href="/child-height/"><b>아이 키 예측</b><span>아빠 175 엄마 162 → 아들 <span class="num">${X.childHeight(175, 162).boy}</span>cm · 딸 ${X.childHeight(175, 162).girl}cm</span></a>
 <a href="/baby/percentile/"><b>아기 성장 백분위</b><span>몸무게·키·머리둘레가 또래 100명 중 <span class="num">몇 번째</span>인지 · WHO·질병관리청</span></a>
 <a href="/kids/"><b>아이 키 백분위 (3~18세)</b><span>만 10세 남자 140cm → 또래 <span class="num">${KD.kidsRank(KD.kidsCheck('height', 'm', 126, 140).pct)}</span> · 나이별·학년별 평균 키</span></a>
+<a href="/kids/grade/"><b>학년별 평균 키·몸무게</b><span>초3 여자 <span class="num">${KD.kidsRound(KD.kidsValue('height', 'f', KD.gradeMonths(3), 0))}</span>cm · ${KD.kidsRound(KD.kidsValue('weight', 'f', KD.gradeMonths(3), 0))}kg · 초1~고3 한 표</span></a>
 <a href="/baby/formula/"><b>분유 수유량</b><span>2개월 5.6kg → 1회 <span class="num">${FM.formulaPlan(76, 5.6).per}</span>ml × ${FM.formulaPlan(76, 5.6).feeds}회 · 하루 ${num(FM.formulaPlan(76, 5.6).daily)}ml</span></a>
 <a href="/baby/diaper/"><b>기저귀 단계 몸무게표</b><span>몸무게로 1~6단계 · 겹칠 때 고르는 법 · <span class="num">하루 개수</span></span></a>
 <a href="/baby/temperature/"><b>아기 정상 체온 · 열 기준</b><span>겨드랑이 37.3℃부터 미열 · <span class="num">${TP.FEVER_AT.toFixed(1)}℃</span>부터 열 · 3개월 미만은 바로 진료</span></a>
@@ -758,6 +762,8 @@ ${section('생활', null, `<div class="dict">
 <a href="/sleep/"><b>몇 시에 자야 할까</b><span>7시 기상 → <span class="num">${X.bedtimes(7)[1].time}</span> 취침 (90분 주기 5번)</span></a>
 <a href="/diet/"><b>다이어트 기간</b><span>5kg → 하루 500kcal 줄이면 <span class="num">${X.dietPlan(5, 0).weeks}</span>주</span></a>
 <a href="/alcohol/"><b>혈중알코올농도</b><span>소주 1병 70kg 남 <span class="num">${X.bac(X.alcoholGrams(360, 0.165), 70, 'm').peak}</span>% · 0.03% 아래까지 ${X.bac(X.alcoholGrams(360, 0.165), 70, 'm').driveHours}~${X.bac(X.alcoholGrams(360, 0.165), 70, 'm').driveHoursSlow}시간 · 언제쯤 깰까</span></a>
+<a href="/fasting/"><b>간헐적 단식 시간표</b><span>16:8 · 첫 끼 낮 12시 → <span class="num">오후 8:00</span>까지 먹기 · 지금 몇 시간 남았는지</span></a>
+<a href="/heart-rate/"><b>존2 심박수</b><span>40세 → 분당 <span class="num">108~126</span>회 · 대화가 되는 정도</span></a>
 <a href="/macro/"><b>탄단지 계산기</b><span>2025 기준 탄 50~65% · 단 10~20% · 지 15~30% → <span class="num">하루 g</span></span></a>
 <a href="/kcal-need/"><b>나이별 권장 칼로리</b><span>남 19~29세 <span class="num">2,600</span> · 여 2,000kcal · 목표 체중까지 몇 주</span></a>
 <a href="/caffeine/"><b>카페인</b><span>아메리카노 2잔 <span class="num">300</span>mg · 성인 400 · 임신 300mg</span></a>
@@ -880,6 +886,7 @@ function docs() {
 <h2>기초대사량과 하루 필요 칼로리</h2><p>Mifflin-St Jeor(1990): 남 10 × 몸무게 + 6.25 × 키 − 5 × 나이 + 5, 여 −161. 비교용 Harris-Benedict는 1984년 개정식. 하루 필요 칼로리는 기초대사량 × 활동 계수(1.2 · 1.375 · 1.55 · 1.725 · 1.9). 단백질 권장량은 WHO·미국 기준 0.8g/kg(한국인 영양소 섭취기준 2020은 0.91g/kg)과 운동 시 1.4g/kg 안팎.</p>
 <h2>체지방률</h2><p>미 해군 공식(Hodgdon & Beckett 1984), cm 단위. 남 495 ÷ (1.0324 − 0.19077·log(허리 − 목) + 0.15456·log(키)) − 450, 여 495 ÷ (1.29579 − 0.35004·log(허리 + 엉덩이 − 목) + 0.22100·log(키)) − 450. 판정은 ACE 분류.</p>
 <h2>칼로리</h2><p>음식 칼로리는 식품의약품안전처 식품영양성분 DB와 외식 영양성분 자료를 1인분 기준으로 반올림한 대략값입니다. 운동 소모 칼로리 = MET × 3.5 × 몸무게(kg) ÷ 200 × 분, MET는 Compendium of Physical Activities(2011)의 보통 강도 값. 물 섭취량은 몸무게 × 33ml(임상 어림 기준 30~35ml/kg).</p>
+<h2>운동 심박수</h2><p>최대 심박수 = 220 − 만 나이. 존 1~5는 최대 심박수의 50~60·60~70·70~80·80~90·90~100%(클리블랜드 클리닉). 안정 심박수를 넣으면 (최대 − 안정) × 강도 + 안정으로 중강도 40~59%, 고강도 60~89%를 함께 보여 줍니다(질병관리청 국가건강정보포털).</p>
 <h2>출산예정일·배란일</h2><p>출산예정일 = 마지막 생리 시작일 + 280일(네겔레 법칙, 주기 28일 기준). 주기를 넣으면 28일과 차이 나는 만큼 옮깁니다. 임신 주수는 마지막 생리 시작일을 0주 0일로 셉니다. 배란일 = 다음 생리 예정일 − 14일, 가임기 = 배란 5일 전 ~ 1일 뒤. 모두 평균값이며 초음파·검사 결과가 우선합니다.</p>
 <h2>아기 개월수·예방접종</h2><p>개월수는 달력 기준(같은 날짜가 될 때 1개월). 예방접종 일정은 질병관리청 「표준 예방접종 일정표」의 국가예방접종 항목을 생년월일에 더해 계산했으며, 실제 접종은 소아과의 판단에 따릅니다. 초등학교 입학 연도 = 출생연도 + 7.</p>
 <h2>걸음 수·수면·다이어트 기간</h2><p>보폭 = 키(cm) × 0.415, 시속 4km(MET 3.0) 가정. 수면 주기는 90분, 잠드는 시간 15분. 다이어트 기간 = 감량 kg × 7,700 ÷ 하루 결손 kcal(1kg ≈ 7,700kcal 은 근사치). 나이별 권장 칼로리는 「2020 한국인 영양소 섭취기준」 에너지 필요추정량. 목표 체중까지 걸리는 기간은 Mifflin-St Jeor 기초대사량 × 활동계수로 하루 필요 칼로리를 구한 뒤, 섭취가 기초대사량과 하루 1,200(여)·1,500(남)kcal 중 큰 값 아래로 내려가지 않는 범위에서만 결손을 적용합니다.</p>
@@ -984,16 +991,18 @@ ovIndex(); MONTHS.forEach(([m, d]) => ovPage(m, d));
 const babyDates = []; for (let k = 3 * 365; k >= 0; k--) babyDates.push(D.addDays(TODAY, -k));
 babyIndex(babyDates); babyDates.forEach(babyPage);
 const CTX = { KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
-buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX);
+buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX); buildFasting(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
 fs.writeFileSync(path.join(OUT, 'js', 'bmi.js'), makeBmi());
+fs.writeFileSync(path.join(OUT, 'js', 'fasting.js'), makeFasting());
+fs.writeFileSync(path.join(OUT, 'js', 'heart.js'), makeHeart());
 embedPages();
 toolPages();
 docs();
 /* noindex 페이지(위젯·약관·조합·날짜별 부가 페이지)는 사이트맵에서 뺀다 */
 const indexable = urls.filter((u) => !NOINDEX.has(u) && !['/terms/', '/privacy/'].includes(u));
 /* 사이트맵 분할 — 구역별 파일 + 인덱스 (색인 속도·구역별 색인 현황 확인용) */
-const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['guide', /.*/]];
+const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['guide', /.*/]];
 const smFiles = [];
 for (const [key, re] of SM_GROUPS) {
   const list = indexable.filter((u) => re.test(u) && !smFiles.some((f) => f.set.has(u)));

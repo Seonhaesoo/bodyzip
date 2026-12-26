@@ -35,7 +35,7 @@ export function buildFormula(ctx) {
   const RANK = `<div class="fm-rank" data-rank hidden><div class="calc-lab">몸무게, 또래 100명을 가벼운 순으로 세우면</div><div class="fm-two"><a data-sex-go="m" href="/baby/percentile/">남아면 <b class="num" data-out="rm"></b> →</a><a data-sex-go="f" href="/baby/percentile/">여아면 <b class="num" data-out="rf"></b> →</a></div></div>`;
   const ASK = `<div class="fm-ask"><b>분유량보다 병원이 먼저일 때</b><ul><li><b>38℃ 이상</b><span>생후 3개월 이하</span></li><li><b>젖은 기저귀 6개 미만</b><span>하루 · 생후 1주부터</span></li><li><b>축 늘어지고 안 먹음</b><span>잘 깨지 않을 때도</span></li><li><b>초록색 토</b><span>바로 응급실로</span></li></ul><a href="#doctor">다른 신호도 보기 ↓</a></div>`;
   /* hub — /baby/formula/ 에만 다음 수유 시각·또래 순위·병원 신호·기억하기(src/js/baby-keep.js)를 붙인다 */
-  const form = (mo, kg = '', hub = false) => `<form class="quick live calc${hub ? ' babycalc' : ''}" data-live="formula"><div class="live-head"><b>우리 아기 계산</b><span>1kg당 하루 165ml · 960ml 이내</span></div><div class="ye-grid g2"><div class="ye-f"><span>개월</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="개월 줄이기">−</button><input data-k="mo" type="text" inputmode="decimal" value="${mo}" aria-label="개월"><button type="button" data-step="0.5" aria-label="개월 늘리기">+</button></div></div><div class="ye-f"><span>몸무게 kg</span><div class="stepper"><button type="button" data-step="-0.1" aria-label="몸무게 줄이기">−</button><input data-k="kg" type="text" inputmode="decimal" value="${kg}" placeholder="5.6" aria-label="몸무게"><button type="button" data-step="0.1" aria-label="몸무게 늘리기">+</button></div></div></div><details class="birth"><summary>생년월일로 넣기</summary><label class="ye-f"><span>생년월일 (넣으면 개월 자동)</span><input data-k="birth" type="date" value=""></label></details><div class="calc-lab">하루 횟수</div><select data-k="feeds" data-seg="tight" aria-label="하루 횟수"><option value="">자동</option>${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n}회</option>`).join('')}</select><div class="res"><small>한 번에</small><div class="res-big"><span class="num" data-out="per">—</span><span class="res-x"> × <span class="num" data-out="feeds">—</span></span></div><p>하루 총 <b class="num" data-out="daily">—</b> · 간격 <b class="num" data-out="interval">—</b></p><p class="sub" data-out="note"></p></div>${hub ? TIME + RANK + BABY_KEEP('성장 백분위') + ASK : ''}<div class="live-foot"><span></span><a data-out="link" href="/baby/formula/">개월별 표 →</a></div></form>`;
+  const form = (mo, kg = '', hub = false) => `<form class="quick live calc${hub ? ' babycalc' : ''}" data-live="formula"><div class="live-head"><b>우리 아기 계산</b><span>1kg당 하루 165ml · 960ml 이내</span></div><div class="ye-grid g2"><div class="ye-f"><span>개월</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="개월 줄이기">−</button><input data-k="mo" type="text" inputmode="decimal" value="${mo}" aria-label="개월"><button type="button" data-step="0.5" aria-label="개월 늘리기">+</button></div></div><div class="ye-f"><span>몸무게 kg</span><div class="stepper"><button type="button" data-step="-0.1" aria-label="몸무게 줄이기">−</button><input data-k="kg" type="text" inputmode="decimal" value="${kg}" placeholder="5.6" aria-label="몸무게"><button type="button" data-step="0.1" aria-label="몸무게 늘리기">+</button></div></div></div><div class="res"><small>한 번에</small><div class="res-big"><span class="num" data-out="per">—</span><span class="res-x"> × <span class="num" data-out="feeds">—</span></span></div><p>하루 총 <b class="num" data-out="daily">—</b> · 간격 <b class="num" data-out="interval">—</b></p><p class="sub" data-out="note"></p></div>${hub ? TIME : ''}<div class="calc-lab">하루 횟수</div><select data-k="feeds" data-seg="tight" aria-label="하루 횟수"><option value="">자동</option>${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n}회</option>`).join('')}</select><details class="birth"><summary>생년월일로 넣기</summary><label class="ye-f"><span>생년월일 (넣으면 개월 자동)</span><input data-k="birth" type="date" value=""></label></details>${hub ? RANK + BABY_KEEP('성장 백분위') + ASK : ''}<div class="live-foot"><span></span><a data-out="link" href="/baby/formula/">개월별 표 →</a></div></form>`;
   const kgTable = (months, m) => { const [a, b] = FM.FEEDS_RANGE[m]; return table(['몸무게', '하루 총량', `1회 (${a}회면)`, `1회 (${b}회면)`], kgRows(months).map((k) => ({ cells: [FORMULA_KG.includes(k) ? `<a href="${fkUrl(k)}">${k}kg</a>` : `${k}kg`, `${num(FM.dailyFor(k))}ml`, `${perAt(k, a)}ml`, `${perAt(k, b)}ml`] }))); };
   const FIRST = `<div class="doc"><p>태어나서 1주까지는 1회 <b>30~60ml</b>를 2~3시간마다(하루 8~12회) 먹입니다(미국 CDC·소아과학회). 위가 작아 조금씩 자주 먹고, 1주가 지나면 조금씩 늘어 첫 달이 끝날 무렵 1회 90~120ml가 됩니다. 몸무게로 계산하는 하루 총량은 1주가 지난 뒤부터 봅니다.</p></div>`;
 
@@ -63,7 +63,7 @@ ${m <= 1 ? section('주별로 보기', '생후 2개월까지', chipsWrap(FORMULA
 ${section('개월별', null, chipsWrap(FORMULA_MONTHS.map((k) => ({ label: mShort(k), href: fmUrl(k), on: k === m }))))}
 ${section('이어서', null, list([{ href: `/baby/month/${m}/`, title: `아기 ${m === 0 ? '신생아' : `${m}개월`} 발달`, sub: '할 수 있는 것 · 잠 · 접종' }, { href: `/baby/percentile/boy/${m}/`, title: '아기 성장 백분위', sub: '몸무게가 또래 어디쯤' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '생년월일·몸무게로' }]))}
 ${NOTE}`;
-    write(url, shell({ og: 'formula', url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'formula', dark: true, url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 개월별 6~12 (이유식과 함께) ---------- */
@@ -88,7 +88,7 @@ ${section('알아두면 좋은 것', null, SIGNS)}
 ${section('개월별', null, chipsWrap(FORMULA_MONTHS.map((k) => ({ label: mShort(k), href: fmUrl(k), on: k === m }))))}
 ${section('이어서', null, list([{ href: `/baby/month/${m}/`, title: `아기 ${m}개월 발달`, sub: '할 수 있는 것 · 먹이기 · 접종' }, { href: '/guide/baby-food/', title: '이유식 단계', sub: '서재' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '생년월일·몸무게로' }]))}
 ${NOTE}`;
-    write(url, shell({ og: 'formula', url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'formula', dark: true, url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 주별 1~8주 ---------- */
@@ -111,7 +111,7 @@ ${section('알아두면 좋은 것', null, SIGNS)}
 ${section('주별', null, chipsWrap(FORMULA_WEEKS.map((k) => ({ label: `${k}주`, href: fwUrl(k), on: k === w }))))}
 ${section('이어서', null, list([{ href: fmUrl(m), title: `${mName(m)} 분유량`, sub: '개월별 표' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '생년월일·몸무게로' }, { href: '/baby/percentile/', title: '아기 성장 백분위', sub: '몸무게가 또래 어디쯤' }]))}
 ${NOTE}`;
-    write(url, shell({ og: 'formula', url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'formula', dark: true, url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 몸무게별 2.5~9kg ---------- */
@@ -136,7 +136,7 @@ ${section('알아두면 좋은 것', null, SIGNS)}
 ${section('다른 몸무게', null, chipsWrap(FORMULA_KG.map((x) => ({ label: `${x}kg`, href: fkUrl(x), on: x === k }))))}
 ${section('이어서', null, list([{ href: fmUrl(Math.floor(tm)), title: `${mName(Math.floor(tm))} 분유량`, sub: '개월별 표' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '생년월일·몸무게로' }, { href: '/baby/percentile/', title: '아기 성장 백분위', sub: `${k}kg이 또래 어디쯤` }]))}
 ${NOTE}`;
-    write(url, shell({ og: 'formula', url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'formula', dark: true, url, title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 계산기 (허브) ---------- */
@@ -157,7 +157,7 @@ ${NOTE}`;
 <li>생후 3개월 이하인데 체온이 38℃ 이상일 때(미국소아과학회는 바로 연락하라고 권합니다)</li>
 <li>하루 ${FM.DAY_MAX}ml를 넘게 계속 찾을 때</li>
 </ul><p>표의 양보다 덜 먹어도 기저귀와 몸무게가 괜찮으면 억지로 맞출 필요는 없습니다. <a href="/guide/formula-enough/">충분히 먹고 있는지 보는 법 →</a></p><p class="sub">출처: 미국소아과학회 <a href="https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/dehydration.aspx" target="_blank" rel="noopener">탈수</a> · <a href="https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx" target="_blank" rel="noopener">아기 열</a>, 영국 NHS <a href="https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/" target="_blank" rel="noopener">설사와 구토</a></p></div>`;
-  write('/baby/formula/', shell({ og: 'formula', url: '/baby/formula/', modified: '2026-12-26', title: '분유 수유량 계산기 — 개월·몸무게로 1회량과 하루 총량 (신생아~돌)', desc: '아기 생년월일(또는 개월)과 몸무게를 넣으면 하루 분유 총량, 1회량과 그 범위, 하루 횟수가 나옵니다. 몸무게 1kg당 하루 165ml, 하루 960ml 이내(미국소아과학회). 신생아 첫 주부터 돌까지 개월별 표.', nav: 'baby', scripts: ['/js/baby-keep.js', '/js/engine.js', '/js/live.js'], body: `
+  write('/baby/formula/', shell({ og: 'formula', dark: true, url: '/baby/formula/', modified: '2026-12-26', title: '분유 수유량 계산기 — 개월·몸무게로 1회량과 하루 총량 (신생아~돌)', desc: '아기 생년월일(또는 개월)과 몸무게를 넣으면 하루 분유 총량, 1회량과 그 범위, 하루 횟수가 나옵니다. 몸무게 1kg당 하루 165ml, 하루 960ml 이내(미국소아과학회). 신생아 첫 주부터 돌까지 개월별 표.', nav: 'baby', scripts: ['/js/baby-keep.js', '/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/baby/', '아기'], [null, '분유 수유량']])}
 <h1 class="title">분유 수유량</h1>
 <p class="meta">미국소아과학회(AAP) · 미국 CDC 기준 · 신생아부터 돌까지</p>

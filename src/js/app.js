@@ -47,6 +47,9 @@
     if (!/임신|개월|주차|강아지|고양이|반려/.test(t)) {
       var kgr = t.match(/(초|중|고)(?:등학교|학교|등)?\s*([1-6])\s*(?:학년)?/);
       if (kgr && /키|몸무게|체중|평균|백분위|성장/.test(t)) { var gi = +kgr[2], gp = kgr[1] === '초' ? 'e' : kgr[1] === '중' ? 'm' : 'h'; if (gp === 'e' || gi <= 3) return { href: '/kids/grade/' + gp + gi + '-' + ksex + '/', label: kgr[1] + gi + ' ' + ksn + ' 평균 키·몸무게' }; }
+      /* '5학년 여자 평균 몸무게' — 초·중·고가 없으면 초등학교, 숫자도 없으면 학년별 표 */
+      var kgo = t.match(/([1-6])\s*학년/); if (kgo) return { href: '/kids/grade/e' + kgo[1] + '-' + ksex + '/', label: '초' + kgo[1] + ' ' + ksn + ' 평균 키·몸무게' };
+      if (/학년/.test(t) || (/평균/.test(t) && /\d\s*(?:cm|센치|센티)/i.test(t))) return { href: '/kids/grade/', label: '학년별 평균 키·몸무게' };
       var kag = t.match(/(?:만\s*)?(\d{1,2})\s*(?:살|세)/);
       if (kag && +kag[1] >= 3 && +kag[1] <= 18 && /키|몸무게|체중|평균|백분위|성장|또래/.test(t) && !/아빠|엄마|부모/.test(t)) {
         var ky = +kag[1], kh = nums.filter(function (x) { return x >= 70 && x <= 200; })[0], kr = (G.kidsRange || {})[ksex + ky];
@@ -118,6 +121,8 @@
       if (dm) { var dk2 = Math.max(1, Math.min(30, Math.round(+dm[1]))); return { href: '/diet/' + dk2 + '/', label: dk2 + 'kg 빼는 데 걸리는 기간' }; }
       return { href: '/diet/', label: '다이어트 기간 계산' };
     }
+    if (/단식|공복\s*시간|\b(16\s*:\s*8|14\s*:\s*10|12\s*:\s*12)\b/.test(t)) return { href: '/fasting/', label: '간헐적 단식 시간표' };
+    if (/심박|존\s*2|zone\s*2/i.test(t)) return { href: '/heart-rate/', label: '존2 심박수 계산기' };
     if (/권장\s*칼로리|나이별|연령별|섭취\s*기준/.test(t)) return { href: '/kcal-need/', label: '나이별 하루 권장 칼로리' };
     if (/출산|예정일|임신|생리\s*시작|마지막\s*생리/.test(t) && !/배란|가임/.test(t)) {
       if (md) return { href: '/due-date/' + pad(+md[1]) + '-' + pad(+md[2]) + '/', label: '마지막 생리 ' + (+md[1]) + '월 ' + (+md[2]) + '일 출산예정일' };

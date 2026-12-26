@@ -115,7 +115,7 @@ ${NOTE}`;
     const title = `${gn} ${s === 'f' ? '여자' : '남자'} 평균 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg — ${gs} 백분위표`;
     const desc = `${gs} ${kid(s, y)}(9월 기준 대략 ${K.ageLabel(young)}~${K.ageLabel(old)}, 한가운데 ${K.ageLabel(mid)})의 성장도표 50백분위는 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg입니다. 정상 범위 키 ${at(H, 3)}~${at(H, 97)}cm. 1월생과 12월생 차이, 우리 아이 백분위 계산.`;
     const body = `
-${crumb([['/kids/', '아이 키 백분위'], [null, `${gs} ${kidShort(s, y)}`]])}
+${crumb([['/kids/', '아이 키 백분위'], ['/kids/grade/', '학년별'], [null, `${gs} ${kidShort(s, y)}`]])}
 <h1 class="title">${gn} ${kid(s, y)} 키·몸무게</h1>
 <p class="meta">9월 1일 기준 학년 한가운데(7월생) ${K.ageLabel(mid)} · 질병관리청 2017 소아청소년 성장도표</p>
 ${tiles([{ label: '키 50백분위', value: `${at(H, 50)}cm` }, { label: '몸무게 50백분위', value: `${at(W, 50)}kg` }, { label: 'BMI 50백분위', value: `${at(BM, 50)}` }])}
@@ -128,10 +128,41 @@ ${section('다른 학년', kidShort(s, y), chipsWrap(K.GRADES.map((x, i) => ({ l
 ${section('이어서', null, list([
   { href: gradeUrl(g, other(s)), title: `${gn} ${kid(other(s), y)} 평균 키`, sub: '' },
   { href: ageUrl(ay, s), title: `만 ${ay}세 ${kid(s, y)} 백분위표`, sub: '나이별' },
+  { href: '/kids/grade/', title: '초1~고3 평균 키·몸무게 한눈에', sub: '남녀 한 표 · 우리 아이와 견주기' },
   { href: '/kids/', title: '아이 키 백분위 계산기', sub: '생년월일·키·몸무게로' },
 ]))}
 <p class="note">학년 평균은 성장도표를 학년 한가운데 나이에 맞춰 읽은 값이라, 교육부 학생건강검사의 실측 평균과는 조금 다를 수 있습니다. ${SRC} <a href="/method/">계산 기준 보기</a></p>`;
     write(url, shell({ og: 'kids', url, modified: '2026-11-11', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+  }
+
+  /* ---------- 학년별 한눈에 (2026-12-26) — /kids/grade/ ---------- */
+  {
+    const gm = (m, s, g) => med(m, s, K.gradeMonths(g)), G12 = range(1, 12);
+    const cell = (g, s) => `<a href="${gradeUrl(g, s)}"><b>${gm('height', s, g)}cm</b><span>${gm('weight', s, g)}kg</span></a>`;
+    const near = (s, cm) => { const n = K.gradesNear(s, cm); return n.side < 0 ? '초1보다 작음' : n.side > 0 ? '고3보다 큼' : n.list.length > 1 ? `${K.GRADES[n.list[0] - 1]}~${K.GRADES[n.list[n.list.length - 1] - 1]}` : K.GRADES[n.list[0] - 1]; };
+    const g0 = 3, a0 = `${gm('height', 'f', g0)}cm · ${gm('weight', 'f', g0)}kg`;
+    const gform = `<form class="quick live calc gr" data-grade autocomplete="off"><div class="live-head"><b>우리 아이는 어디쯤?</b><span>저장하지 않아요</span></div>
+<div class="gr-top"><label class="ye-f"><span>학년</span><select data-k="grade">${K.GRADE_NAMES.map((x, i) => `<option value="${i + 1}"${i + 1 === g0 ? ' selected' : ''}>${x}</option>`).join('')}</select></label><div><select data-k="sex" data-seg="tight" aria-label="성별"><option value="f" selected>여자</option><option value="m">남자</option></select></div></div>
+<div class="ye-grid g2"><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="decimal" placeholder="139"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" placeholder="33"></label></div>
+<p class="sub warn" data-out="bad" hidden></p>
+<div class="res"><small data-out="who">${K.GRADES[g0 - 1]} 여자 평균</small><div class="res-big"><b data-out="avg">${a0}</b></div><p hidden>키 <b data-out="hp"></b> · <span data-out="hps"></span></p><p hidden>몸무게 <b data-out="wp"></b> · <span data-out="wps"></span></p><p class="gr-near" data-out="near" hidden></p></div>
+<div class="live-foot"><a href="/kids/">생년월일로 정확히 →</a><a data-out="link" href="${gradeUrl(g0, 'f')}">${K.GRADES[g0 - 1]} 여자 백분위표 →</a></div></form>`;
+    write('/kids/grade/', shell({ og: 'kids', url: '/kids/grade/', modified: '2026-12-26', nav: 'baby', scripts: ['/js/engine.js', '/js/grade.js'],
+      title: '학년별 평균 키·몸무게 — 초1부터 고3까지 남자·여자 한 표 (2017 성장도표)',
+      desc: `초등학교 3학년 평균 몸무게는 남자 ${gm('weight', 'm', 3)}kg·여자 ${gm('weight', 'f', 3)}kg, 5학년은 남자 ${gm('weight', 'm', 5)}kg·여자 ${gm('weight', 'f', 5)}kg입니다. 초1~고3 평균 키와 몸무게를 한 표로 보고, 우리 아이 키를 넣으면 또래 어디쯤인지, 몇 학년 평균쯤인지 나옵니다.`,
+      body: `
+${crumb([['/kids/', '아이 키 백분위'], [null, '학년별']])}
+<h1 class="title">학년별 평균 키·몸무게</h1>
+${gform}
+${section('초1~고3 한눈에', '누르면 그 학년 백분위표', `<div class="gr-tbl">${table(['학년', '남자', '여자'], G12.map((g) => ({ cells: [K.GRADES[g - 1], cell(g, 'm'), cell(g, 'f')], cls: g === g0 ? 'on' : '' })))}</div>`)}
+${ad()}
+${section('이 키면 몇 학년 평균쯤?', '평균 키가 가장 가까운 학년', `<div class="fs-t">${table(['키', '남자', '여자'], range(24, 35).map((k) => k * 5).map((cm) => ({ cells: [`${cm}cm`, near('m', cm), near('f', cm)] })))}</div>`)}
+${section('표 읽는 법', null, `<div class="doc">
+<p><b>9월 1일, 7월생 기준입니다.</b> 같은 학년이라도 1월생은 이보다 조금 크고 12월생은 조금 작습니다. 새 학년이 막 시작했거나 끝날 무렵이면 생년월일로 보는 <a href="/kids/">백분위 계산기</a>가 더 정확해요.</p>
+<p><b>평균과 달라도 괜찮습니다.</b> 또래 100명 중 3번째부터 97번째까지가 정상 범위예요. 한 번 잰 값보다 해마다 비슷한 자리를 지키며 자라는지가 중요합니다.</p>
+</div>`)}
+${section('이어서', null, list([{ href: '/kids/', title: '아이 키 백분위 계산기', sub: '생년월일로 · 비만도까지' }, { href: '/child-height/', title: '부모 키로 예상 키', sub: '아빠·엄마 키로 어른 키' }, { href: '/guide/growth-spurt/', title: '사춘기와 키 성장', sub: '언제 크고 언제 멈추나' }]))}
+<p class="note">여기서 평균은 성장도표의 50백분위(한가운데 값)를 학년 한가운데 나이에 맞춰 읽은 값이라, 교육부 학생건강검사의 실측 평균과는 조금 다를 수 있습니다. ${SRC} <a href="/method/">계산 기준 보기</a></p>` }));
   }
 
   /* ---------- 계산기 (허브) ---------- */
@@ -161,6 +192,7 @@ ${form('m', 126, '', '', true)}
 ${lead('백분위는 같은 성별·나이 아이 100명을 작은 순서로 세웠을 때 몇 번째인지입니다. 50이 한가운데이고 3~97 사이면 정상 범위입니다. 생년월일을 넣으면 개월까지 맞춰 계산하고, 키와 몸무게를 함께 넣으면 비만도(BMI 백분위)도 나옵니다.')}
 ${section('우리 아이는 상위 몇 %?', '100에서 백분위를 빼면 됩니다 · 예: 만 10세 키', table(['백분위', '또래 100명 중', '남자 키', '여자 키'], RP.map((p) => ({ cells: [`${p}`, rankLabel(p), `${HM[p]}cm`, `${HF[p]}cm`], cls: p === 50 ? 'on' : '' }))) + `<p class="sub" style="margin-top:8px">75백분위는 100명 중 75명보다 크다는 뜻이라 상위 25%입니다. 50보다 작으면 "하위 몇 %"로 읽습니다. 위 계산기에 키를 넣으면 우리 아이의 상위·하위 %가 바로 나옵니다.</p>`)}
 ${section('나이별 평균 키·몸무게', '만 N세 0개월 · 50백분위 · 누르면 백분위표', table(['나이', '남자 키', '남자 몸무게', '여자 키', '여자 몸무게'], K.KIDS_AGES.map((y) => ({ cells: [`만 ${y}세`, `<a href="${ageUrl(y, 'm')}">${med('height', 'm', y * 12)}cm</a>`, `${med('weight', 'm', y * 12)}kg`, `<a href="${ageUrl(y, 'f')}">${med('height', 'f', y * 12)}cm</a>`, `${med('weight', 'f', y * 12)}kg`] }))))}
+${section('초1~고3 평균 키·몸무게', null, list([{ href: '/kids/grade/', title: '학년별로 한눈에 보기', sub: '남녀 한 표 · 키를 넣으면 몇 학년 평균쯤인지' }]))}
 ${section('학년별 평균 키', '남자', chipsWrap(K.GRADES.map((x, i) => ({ label: x, href: gradeUrl(i + 1, 'm') }))))}
 ${section('학년별 평균 키', '여자', chipsWrap(K.GRADES.map((x, i) => ({ label: x, href: gradeUrl(i + 1, 'f') }))))}
 ${ad()}

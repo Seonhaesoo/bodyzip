@@ -13,7 +13,9 @@ import * as FV from '../engine/fever.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as DP from '../engine/diaper.mjs';
 import * as MC from '../engine/macro.mjs';
-import { makeBundle } from './bundle.mjs';
+import { makeBundle, makeFasting, makeHeart } from './bundle.mjs';
+import * as FS from '../engine/fasting.mjs';
+import * as HR from '../engine/heart.mjs';
 import { WEEKS } from '../data/pregnancy-weeks.mjs';
 import { MONTHS as BM } from '../data/baby-months.mjs';
 import { GUIDES, GUIDE_CATS } from '../data/guides.mjs';
@@ -123,7 +125,7 @@ ok(BM.length >= 20 && BM.every((m, i) => i === 0 || m.m > BM[i - 1].m) && BM[0].
 ok(BM.every((m, i) => i === 0 || (parseFloat(m.h) > parseFloat(BM[i - 1].h) && parseFloat(m.w) > parseFloat(BM[i - 1].w))), '개월별 평균 키·몸무게 단조 증가');
 ok(new Set(GUIDES.map((g) => g.slug)).size === GUIDES.length && GUIDES.every((g) => g.body.length > 600 && g.desc.length > 30), '서재 슬러그 고유·본문 길이');
 ok(new Set(FOODS.map((f) => f.slug)).size === FOODS.length && FOODS.length >= 250, '음식 슬러그 고유 · 250개 이상', FOODS.length);
-ok(GUIDES.every((g) => !/href="\/(?!bmi|bmr|bodyfat|food|exercise|water|due-date|ovulation|baby|pregnancy|guide|steps|sleep|child-height|alcohol|diet|kcal-need|method|pet|checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric|today|weight|caffeine|quit-smoking|embed|kids)/.test(g.body)), '서재 내부 링크 경로');
+ok(GUIDES.every((g) => !/href="\/(?!bmi|bmr|bodyfat|food|exercise|water|due-date|ovulation|baby|pregnancy|guide|steps|sleep|child-height|alcohol|diet|kcal-need|method|pet|checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric|today|weight|caffeine|quit-smoking|embed|kids|heart-rate|fasting)/.test(g.body)), '서재 내부 링크 경로');
 { const text = (g) => g.body.replace(/<[^>]+>/g, '').length, extra = GUIDES.filter((g) => g.published >= '2026-09-13');
   ok(GUIDES.every((g) => g.cat in GUIDE_CATS && /^\d{4}-\d{2}-\d{2}$/.test(g.published)), '서재 갈래·게시일', GUIDES.filter((g) => !(g.cat in GUIDE_CATS)).map((g) => g.slug).join(','));
   ok(extra.every((g) => text(g) >= 2500 && g.title.includes(' — ') && g.desc.length >= 40 && Array.isArray(g.links) && g.links.length >= 1 && g.links.every((k) => /^\/[a-z0-9/-]*\/$/.test(k.href) && k.title)), `추가 서재 ${extra.length}편 분량·제목·계산 링크`, extra.filter((g) => text(g) < 2500).map((g) => `${g.slug}:${text(g)}`).join(',')); }
@@ -318,5 +320,25 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
 /* 탄단지 (2026-11-28) */
 { const p = MC.macroPlan(2000); ok(p.range.carb.join() === '250,325' && p.range.protein.join() === '50,100' && p.range.fat.join() === '33,67' && p.pick.protein === 100, '탄단지 — 2,000kcal 범위·배분', JSON.stringify(p.range));
   ok(MC.SPLITS.every((s) => s.carb + s.protein + s.fat === 100 && ['carb', 'protein', 'fat'].every((k) => s[k] >= MC.AMDR_2025[k][0] && s[k] <= MC.AMDR_2025[k][1])), '탄단지 — 예시 배분 모두 합 100·범위 안'); }
+
+/* 간헐적 단식 시간표 (2026-12-26) */
+{ const p = FS.fastPlan(16, 'first', 720), q = FS.fastPlan(16, 'last', 60);
+  ok(p.end === 1200 && p.eatMin === 480 && !p.over && q.start === 1020 && q.end === 60 && q.over, '단식 — 16:8 첫 끼 12시→20시 · 마지막 끼 새벽 1시→17시 시작', [p, q]);
+  const n = (pl, m) => { const x = FS.fastNow(pl, m); return `${x.eating ? 'E' : 'F'}${x.left}/${x.done}`; };
+  ok(n(p, 720) === 'E480/0' && n(p, 1199) === 'E1/479' && n(p, 1200) === 'F960/0' && n(p, 0) === 'F720/240' && n(p, 719) === 'F1/959' && n(q, 0) === 'E60/420' && n(q, 60) === 'F960/0', '단식 — 경계 시각·자정 넘기기', [n(p, 0), n(q, 0)]);
+  let bad = 0; for (const h of FS.FAST_HOURS) for (const mode of ['first', 'last']) for (let at = 0; at < 1440; at += 7) for (let t = 0; t < 1440; t += 11) { const pl = FS.fastPlan(h, mode, at), x = FS.fastNow(pl, t); if (x.left <= 0 || x.left + x.done !== (x.eating ? pl.eatMin : h * 60) || (mode === 'last' && pl.end !== at)) bad++; } ok(bad === 0, '단식 — 지난 시간 + 남은 시간 = 구간 길이', bad);
+  ok(FS.minOf('23:59') === 1439 && FS.minOf('') === null && FS.minOf('24:00') === null && FS.minOf('ab') === null && FS.hhmm(-30) === '23:30' && FS.durText(440) === '7시간 20분' && FS.durText(60) === '1시간' && FS.clockText(0) === '밤 12:00' && FS.clockText(720) === '낮 12:00' && FS.clockText(1230) === '오후 8:30', '단식 — 시각 읽기·쓰기');
+  ok(Math.max(...FS.FAST_HOURS) === 16 && !/^(import|export) /m.test(makeFasting()) && makeFasting().includes('function fastPlan') && makeHeart().includes('const zoneRange'), '단식·심박수 — 화면 코드에 계산이 들어감'); }
+
+/* 운동 심박수 (2026-12-26) */
+{ const z = (a, i) => HR.zoneRange(a, i).join('~');
+  ok(z(40, 1) === '108~126' && z(40, 4) === '162~180' && HR.maxHr(75) === 145, '심박수 — 40세 존2 108~126(클리블랜드 클리닉 예)', z(40, 1));
+  ok(HR.reserveRange(75, 80, HR.HRR_MID).join() === '106,118' && HR.reserveRange(100, 120, HR.HRR_MID) === null, '심박수 — 최대 145·안정 80이면 여유 심박수 중강도 106~118(질병관리청 예)', HR.reserveRange(75, 80, HR.HRR_MID)); }
+
+/* 학년별 한눈에 (2026-12-26) */
+{ const KD = await import('../engine/kids.mjs'), md = (s, g) => KD.kidsRound(KD.kidsValue('height', s, KD.gradeMonths(g), 0));
+  ok(['m', 'f'].every((s) => KD.GRADES.every((_, i) => { const n = KD.gradesNear(s, md(s, i + 1)); return n.side === 0 && n.list.includes(i + 1) && n.list.every((g, k) => !k || g === n.list[k - 1] + 1); })), '학년 — 평균 키를 넣으면 그 학년이 나옴');
+  ok(KD.gradesNear('f', 80).side === -1 && KD.gradesNear('f', 190).side === 1 && KD.gradesNear('f', 139).list.every((g) => Math.abs(md('f', g) - 139) <= 3.5), '학년 — 범위 밖·139cm', [KD.gradesNear('f', 139), KD.gradesNear('m', 139)]);
+  const W = {}; new Function('window', makeBundle())(W); ok(W.Bodyzip.gradesNear('m', 139).list.join() === KD.gradesNear('m', 139).list.join(), '학년 — 브라우저 묶음도 같은 값'); }
 console.log(`test: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

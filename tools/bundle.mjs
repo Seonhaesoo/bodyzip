@@ -11,6 +11,10 @@ const wrap = (name, src, names) => `const ${name} = (() => {\n${src}\nreturn { $
 /* /bmi/ 전용 — 화면 코드(src/js/bmi.js)에 body.mjs 의 계산 함수만 넣는다 */
 export const makeBmi = () => read('src/js/bmi.js').replace('/*BODY*/', () => wrap('B', strip(read('body.mjs')), ['bmiOf', 'normalRange', 'standardWeight', 'toNormal']));
 
+/* /fasting/ · /heart-rate/ 전용 (2026-12-26) — 같은 방식으로 필요한 계산만 넣는다 */
+export const makeFasting = () => read('src/js/fasting.js').replace('/*FAST*/', () => wrap('E', strip(read('fasting.mjs')), ['FAST_HOURS', 'minOf', 'hhmm', 'fastPlan', 'fastNow', 'durText', 'clockText']));
+export const makeHeart = () => read('src/js/heart.js').replace('/*HEART*/', () => wrap('E', strip(read('heart.mjs')), ['HR_ZONES', 'HR_AGE', 'HR_REST', 'HRR_MID', 'HRR_HIGH', 'maxHr', 'zoneRange', 'reserveRange', 'in10']));
+
 export function makeBundle() {
   const parts = [
     wrap('F', strip(read('fmt.mjs')), ['num', 'won', 'pct']),
@@ -22,7 +26,7 @@ export function makeBundle() {
     wrap('G', strip(read('data/who-lms.mjs')) + '\n' + strip(read('growth.mjs')), ['MEASURES', 'PCTS', 'MAX_MONTH', 'lms', 'zscore', 'valueAt', 'cdf', 'band', 'growthCheck', 'round', 'percentileRow', 'monthsFromDays', 'lmsMean', 'rankText']),
     wrap('X', 'const { burn } = K; const { weeksFor, bmr, tdee } = B;\n' + strip(read('extra.mjs')), ['STRIDE', 'steps', 'bedtimes', 'waketimes', 'childHeight', 'DRINKS', 'alcoholGrams', 'ABSORB_H', 'ELIM_FAST', 'ELIM_SLOW', 'LIMIT_SUSPEND', 'LIMIT_REVOKE', 'bac', 'bacClock', 'bacLevel', 'dietPlan', 'MIN_INTAKE', 'GOAL_DEFICITS', 'KCAL_GOALS', 'kcalGoal', 'goalPlan', 'dietSchedule', 'dietRows', 'KCAL_NEED', 'CAFFEINE', 'caffeineLeft', 'caffeineLimit', 'QUIT_STAGES', 'quitStage', 'quitStats', 'MIN_PER_CIG']),
     wrap('CK', strip(read('checkup.mjs')), ['BP_LEVELS', 'bloodPressure', 'glucose', 'hba1c', 'glucoseAfter', 'totalChol', 'ldl', 'hdl', 'triglyceride', 'ldlEstimate', 'LIVER_REF', 'liver', 'ggt', 'uric', 'CHECK_ITEMS', 'summary']),
-    wrap('KD', 'const { cdf, rankText } = G;\n' + strip(read('data/kdca-lms.mjs')) + '\n' + strip(read('kids.mjs')), ['KIDS_MEASURES', 'KIDS_PCTS', 'KIDS_AGES', 'KIDS_START', 'KIDS_END', 'kidsLms', 'kidsZ', 'kidsValue', 'kidsRound', 'kidsBand', 'kidsCheck', 'kidsRow', 'trackAdult', 'kidsBmi', 'GRADES', 'GRADE_NAMES', 'gradeMonths', 'ageLabel', 'gradeFor', 'gradesForAge', 'kidsHeightRange', 'kidsRank', 'MPH_RANGE', 'adultHeight']),
+    wrap('KD', 'const { cdf, rankText } = G;\n' + strip(read('data/kdca-lms.mjs')) + '\n' + strip(read('kids.mjs')), ['KIDS_MEASURES', 'KIDS_PCTS', 'KIDS_AGES', 'KIDS_START', 'KIDS_END', 'kidsLms', 'kidsZ', 'kidsValue', 'kidsRound', 'kidsBand', 'kidsCheck', 'kidsRow', 'trackAdult', 'kidsBmi', 'GRADES', 'GRADE_NAMES', 'gradeMonths', 'ageLabel', 'gradeFor', 'gradesNear', 'gradesForAge', 'kidsHeightRange', 'kidsRank', 'MPH_RANGE', 'adultHeight']),
     wrap('FM', strip(read('formula.mjs')), ['ML_PER_KG', 'DAY_MAX', 'FIRST_WEEK', 'FEEDS', 'FEEDS_RANGE', 'FEEDS_TEXT', 'SOLIDS', 'SOLID_PER', 'MILK_12', 'r10', 'feedsFor', 'dailyFor', 'perRange', 'solidsDaily', 'formulaPlan']),
     wrap('PW', strip(read('pregweight.mjs')), ['PW_CATS', 'FIRST_TRI', 'EXTRA_KCAL', 'PW_STATUS', 'pwBmi', 'pwCat', 'pwCatBy', 'trimester', 'gainRange', 'pregWeight']),
     wrap('BL', 'const { bloodPressure } = CK;\n' + strip(read('bplog.mjs')), ['HOME_LIMIT', 'LOW_BP', 'SLOT_NAME', 'slotOf', 'bpValid', 'homeAvg', 'readingTag']),

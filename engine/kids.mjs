@@ -57,6 +57,17 @@ export const gradeMonths = (g) => 86 + 12 * (g - 1);
 export const ageLabel = (months) => { const y = Math.floor(months / 12), m = Math.round(months - y * 12); return m ? `만 ${y}세 ${m}개월` : `만 ${y}세`; };
 /* 학년 한가운데 나이가 6개월 안쪽인 학년 (없으면 null) */
 export function gradeFor(months) { let best = null, d = Infinity; for (let g = 1; g <= 12; g++) { const x = Math.abs(gradeMonths(g) - months); if (x < d) { d = x; best = g; } } return d <= 6 ? best : null; }
+/* 키 → 평균 키가 그 근처인 학년들. 가장 가까운 학년과, 그 학년만큼 가깝거나 1cm 안쪽인 이웃 학년(고등학생은 평균이 거의 같다).
+ * side: -1 초1 평균보다 3cm 넘게 작음 · 1 고3 평균보다 1cm 넘게 큼 */
+export function gradesNear(sex, cm) {
+  const d = GRADES.map((_, i) => cm - kidsRound(kidsValue('height', sex, gradeMonths(i + 1), 0)));
+  if (d[0] < -3) return { side: -1, list: [1] };
+  if (d[11] > 1) return { side: 1, list: [12] };
+  const best = Math.min(...d.map(Math.abs)), i = d.findIndex((x) => Math.abs(x) === best), list = [i + 1];
+  for (let k = i - 1; k >= 0 && Math.abs(d[k]) <= 1; k--) list.unshift(k + 1);
+  for (let k = i + 1; k < 12 && Math.abs(d[k]) <= 1; k++) list.push(k + 1);
+  return { side: 0, list };
+}
 /* 만 y세(y×12 ~ y×12+11개월)와 겹치는 학년들 — 9월 1일 기준 학년 나이 폭은 한가운데 ±6개월 */
 export function gradesForAge(y) { const a = y * 12, b = y * 12 + 11, out = []; for (let g = 1; g <= 12; g++) { const lo = gradeMonths(g) - 6, hi = gradeMonths(g) + 6; if (hi >= a && lo <= b) out.push(g); } return out; }
 /* 키 페이지를 만드는 범위 — 그 나이 0개월 3백분위 −3cm ~ 11개월 97백분위 +3cm */

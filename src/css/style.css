@@ -498,3 +498,83 @@ details.birth .ye-f { margin-top: 8px; }
 .bmi-scale p span { font-size: 11px; text-align: center; white-space: nowrap; color: var(--muted); overflow: visible; justify-self: center; }
 .bmi-next { display: flex; gap: 8px; margin-top: 12px; }
 .bmi-next a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 700; }
+
+/* 2026-12-26 분유량 — 결과와 '방금 먹였어요'가 첫 화면에 들어오게 간격만 줄인다 */
+.calc[data-live="formula"] { gap: 8px; }
+.calc[data-live="formula"] .ye-grid, .calc[data-live="formula"] .res { margin-top: 0; }
+.calc[data-live="formula"] .segs button { min-height: 44px; font-size: 14px; } .calc[data-live="formula"] .live-foot a { padding: 10px 0; } .calc[data-live="formula"] details.birth > summary { padding: 11px 0; } .calc[data-live="formula"] details.birth input { min-height: 44px; }
+@media (max-width: 560px) { .calc[data-live="formula"] .segs.tight { flex-wrap: wrap; } .calc[data-live="formula"] .segs.tight button { flex: 1 0 22%; } }
+.babycalc .live-head { margin-bottom: 0; }
+.babycalc .fm-time .calc-lab { margin-top: 2px; }
+
+/* 2026-12-26 /fasting/ 간헐적 단식 시간표 */
+.fs { gap: 6px; }
+.fs-at { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 2px; }
+.fs-at > span { font-size: 13px; color: var(--muted); }
+.fs .segs { margin-top: 0; } .fs .segs button { min-height: 44px; font-size: 14px; }
+.fs-at .stepper { min-height: 46px; } .fs-at .stepper button { width: 44px; }
+.fs-at .stepper input { flex: none; width: 96px; font: inherit; font-size: 15px !important; font-weight: 700; background: transparent; color: var(--ink); }
+.fs-at input::-webkit-calendar-picker-indicator { display: none; }
+.fs-t .tbl { padding: 4px 10px 2px; } .fs-t .tbl td { font-family: var(--sans); padding: 9px 3px; } .fs-t .tbl th { padding: 8px 3px 6px; }
+.fs-ring { position: relative; width: 236px; max-width: 100%; margin: 2px auto 10px; }
+.fs-ring svg { display: block; width: 100%; height: auto; }
+.fs-ring circle { fill: none; stroke-width: 22; } .fs-ring .fs-fast { stroke: var(--paper-deep); } .fs-ring .fs-eat { stroke: var(--gold-soft); }
+.fs-ring text { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.fs-ring g line { stroke: var(--ink); stroke-width: 3; } .fs-ring g circle { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.fs-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.fs-mid small { font-size: 11px; color: var(--muted); } .fs-mid b { font-family: var(--serif); font-size: 23px; line-height: 1.3; color: var(--green-deep); } .fs-mid .num { font-family: var(--sans); font-size: 14px; font-weight: 700; }
+.fs-ring.eating .fs-mid b { color: var(--gold); }
+.fs-two { display: flex; gap: 8px; }
+.fs-two > div { flex: 1; min-width: 0; border-radius: 12px; background: var(--paper-deep); padding: 9px 11px; }
+.fs-two > .eat { background: var(--gold-bg); box-shadow: inset 0 0 0 1px var(--gold-line); }
+.fs-two small { display: block; font-size: 12px; color: var(--muted); } .fs-two b { font-size: 14px; }
+.fs-rec { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 14px; }
+.fs-rec .btn { width: 100%; min-height: 48px; } .fs-rec .btn-row .btn { width: auto; margin-top: 0; padding: 0 8px; }
+.fs-rec .btn-share { background: var(--card); color: var(--green); } .fs-rec .btn-share:hover { background: var(--green-tint); color: var(--green-deep); }
+.fs-rec small { font-size: 12px; color: var(--muted); } .fs-rec p { font-size: 14px; }
+.fs-gone.num { font-family: var(--sans); font-size: 28px; font-weight: 700; line-height: 1.3; color: var(--green-deep); }
+.fs-rec .today-bar { margin: 6px 0 8px; }
+.fs-rec .fs-from { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.fs-from input { height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; padding: 0 8px; }
+.fs-log { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; } .fs-log li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.fs-rec .lnk { min-height: 44px; }
+.fs-no p { margin: 12px 0 10px; font-size: 13.5px; line-height: 1.65; }
+
+/* 2026-12-26 /kids/grade/ 학년별 한눈에 */
+.gr { gap: 10px; } .gr .ye-grid { margin-top: 0; } .gr .res { margin-top: 2px; }
+.gr-top { display: flex; gap: 12px; align-items: flex-end; } .gr-top .ye-f { flex: 1.3; margin: 0; } .gr-top > div { flex: 1; } .gr .segs { margin: 0; } .gr .segs button { min-height: 42px; font-size: 14px; }
+.gr .ye-f select, .gr .ye-f input { min-height: 42px; } .gr .ye-f input::placeholder { color: var(--ghost); font-weight: 400; }
+.gr .res-big b { font-size: 25px; line-height: 1.3; } .gr .res p { font-size: 14.5px; } .gr .gr-near { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--green-soft); }
+.gr .live-foot a { padding: 11px 0; }
+.gr-tbl .tbl { padding: 0 10px; } .gr-tbl .tbl td { padding: 0 4px; text-align: center; font-family: var(--sans); } .gr-tbl .tbl th { text-align: center; } .gr-tbl .tbl td:first-child, .gr-tbl .tbl th:first-child { text-align: left; width: 48px; }
+.gr-tbl td a { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 12px 0; } .gr-tbl td a b { font-size: 14.5px; font-weight: 700; } .gr-tbl td a span { font-size: 13.5px; }
+.gr-tbl tr.on td { background: var(--green-tint); } .gr-tbl tr.on td a { color: var(--green-deep); }
+
+/* 2026-12-26 /heart-rate/ 존 1~5 */
+.hr .stepper button { width: 46px; min-height: 46px; } .hr .stepper input { min-height: 46px; } .hr .stepper input::placeholder { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--faint); }
+.hr .ye-f { justify-content: flex-end; } .hr .ye-grid { margin-top: 0; }
+.hr-z { list-style: none; margin: 12px 0 0; padding: 0; }
+.hr-z li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; } .hr-z li > div { flex: 1; min-width: 0; }
+.hr-z i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: var(--mono); font-weight: 600; font-size: 14px; color: #17211C; background: #A9C3D6; }
+.hr-z .z2 i { background: #8CC4A8; } .hr-z .z3 i { background: #E3C77A; } .hr-z .z4 i { background: #E8AD73; } .hr-z .z5 i { background: #E39480; }
+.hr-z b { display: block; font-size: 14px; } .hr-z small { font-size: 12.5px; color: var(--muted); } .hr-z .num { font-size: 16px; font-weight: 600; }
+.hr-z .on { background: var(--green-tint); box-shadow: inset 0 0 0 1.5px var(--green); }
+.hr .fs-two { margin-top: 8px; } .hr .fs-two b { font-size: 18px; }
+
+/* 2026-12-26 어두운 화면 — body.dk 를 단 페이지(분유량·단식·심박수)만. 밤중 수유 때 눈부시지 않게 */
+@media (prefers-color-scheme: dark) {
+  html:has(> body.dk) { color-scheme: dark; }
+  body.dk {
+    --paper: #151A18; --paper-deep: #262E2A; --card: #1C2320; --line: #3A4540; --line-soft: #2B3430;
+    --ink: #E6EBE7; --muted: #B1BBB5; --faint: #95A09A; --ghost: #7D8882;
+    --green: #7CC4BC; --green-deep: #A3DAD3; --green-tint: #1D302D; --green-soft: #3D605B; --green-pale: #2F4A46;
+    --gold: #E8A37C; --gold-soft: #D98F66; --gold-line: #5E4535; --gold-bg: #2B211B;
+    background: #0F1312;
+  }
+  body.dk .brand svg [stroke] { stroke: var(--green); }
+  body.dk .fm-now button, body.dk .steps i { color: var(--paper); }
+  body.dk .segs button.on { background: var(--green-soft); color: var(--ink); }
+  body.dk .toast { color: var(--paper); }
+  body.dk .cp-dyn.cp-dyn { background: var(--card); border-color: var(--line); }
+  body.dk .cp-dyn.cp-dyn .cp-h { color: var(--ink); } body.dk .cp-dyn.cp-dyn .cp-note { color: var(--muted); }
+}
