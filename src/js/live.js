@@ -60,13 +60,47 @@
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="due"]'), function (box) {
+    /* 허브(/due-date/)에만 있는 칸: 계산 방법(mode) · 병원 예정일(due) · 생리주기(len). 날짜별 페이지에는 없어서 아래는 예전 그대로 */
+    var plan = box.querySelector('[data-out="plan"]'), shown = 'lmp';
+    if (plan && !M.dueCycle) { plan = null; Array.prototype.forEach.call(box.querySelectorAll('.due-mode, [data-for="lmp"] + [data-for="lmp"]'), function (el) { el.hidden = true; }); }   /* 옛 엔진 파일이 남아 있으면 예전 계산만 */
+    function blank() { ['due', 'week', 'left'].forEach(function (k) { out(box, k, '-'); }); }
+    function msg(t) { var el = box.querySelector('[data-out="msg"]'); if (el) { el.textContent = t; el.hidden = !t; } }
+    function drawPlan(l) {
+      if (!plan) return;
+      plan.hidden = !l; if (!l) return;
+      var t = today(), next = false;
+      plan.querySelector('tbody').innerHTML = M.milestoneDates(l).map(function (m) {
+        var on = !next && m.date >= t; if (on) next = true;
+        return '<tr' + (on ? ' class="on"' : '') + '><td>' + m.week + '주</td><td>' + M.fmtShort(m.date) + ' (' + M.wd(m.date).slice(0, 1) + ')</td><td>' + m.label + '</td></tr>';
+      }).join('');
+    }
     bind(box, function () {
-      var l = dateOf(box, 'lmp'); if (!l) return;
+      var byDue = !!plan && sel(box, 'mode') === 'due', link = box.querySelector('[data-out="link"]'), l, len = 28;
+      if (plan) {
+        Array.prototype.forEach.call(box.querySelectorAll('[data-for]'), function (el) { el.hidden = el.getAttribute('data-for') !== (byDue ? 'due' : 'lmp'); });
+        msg(''); drawPlan(null); link.hidden = byDue;
+      }
+      if (byDue) {
+        shown = 'due';
+        var due = dateOf(box, 'due'), chk = due && M.dueCheck(due, today());
+        if (chk !== 'ok') { blank(); msg(!due ? '병원에서 알려 준 예정일을 넣어 주세요.' : chk === 'early' ? '예정일까지 40주 넘게 남았어요. 연도를 다시 확인해 주세요.' : '4주 넘게 지난 예정일이에요. 연도를 다시 확인해 주세요.'); return; }
+        l = M.lmpFromDue(due);
+      } else {
+        l = dateOf(box, 'lmp');
+        if (!l) { if (shown === 'due') { blank(); msg('마지막 생리 시작일을 넣어 주세요.'); } return; }
+        shown = 'lmp';
+        if (plan) {
+          var c = M.dueCycle(sel(box, 'len'));
+          if (c === null) msg('주기는 21~40일 사이로 넣어 주세요. 지금은 28일로 계산했어요.'); else len = c;
+          if (len !== 28) { l = M.lmpForCycle(l, len); msg('주기가 ' + len + '일이라 예정일과 주수를 ' + Math.abs(len - 28) + '일 ' + (len > 28 ? '늦춰' : '당겨') + ' 잡았어요.'); link.hidden = true; }
+        }
+      }
+      if (byDue || len !== 28) drawPlan(l);
       var p = M.pregnancy(l), w = M.weeksOn(l, today()), left = M.diffDays(today(), p.due);
       out(box, 'due', M.fmt(p.due) + ' (' + M.wd(p.due) + ')');
       out(box, 'week', w.days < 0 ? '아직 시작 전' : w.weeks + '주 ' + w.rem + '일 (' + w.trimester + '분기)');
       out(box, 'left', left < 0 ? '예정일 ' + (-left) + '일 지남' : left + '일 남음');
-      var link = box.querySelector('[data-out="link"]'); if (link) { var mm = l.getUTCMonth() + 1, dd = l.getUTCDate(); link.href = '/due-date/' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd + '/'; }
+      if (link) { var mm = l.getUTCMonth() + 1, dd = l.getUTCDate(); link.href = '/due-date/' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd + '/'; }
       var ics = box.querySelector('[data-out="ics"]'); if (ics && M.pregnancyIcs) { if (box.getAttribute('data-lmp') === M.iso(l) && box.getAttribute('data-ics')) { ics.href = box.getAttribute('data-ics'); ics.removeAttribute('download'); } else blobLink(ics, M.pregnancyIcs(l), '임신 일정 ' + M.iso(l) + '.ics'); }
     });
   });

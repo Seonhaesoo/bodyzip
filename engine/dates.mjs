@@ -21,6 +21,25 @@ export function weeksOn(lmp, date) {
   const d = diffDays(lmp, date);
   return { days: d, weeks: Math.floor(d / 7), rem: ((d % 7) + 7) % 7, trimester: d < 14 * 7 ? 1 : d < 28 * 7 ? 2 : 3 };
 }
+/* 생리주기가 28일이 아니면 그 차이만큼 뒤로(길 때)·앞으로(짧을 때) 옮긴 기준일. 여기에 280일을 더하면 예정일, 주수도 여기서부터 센다. */
+export const DUE_CYCLE = { min: 21, max: 40, base: 28 };
+/* 입력값 → 주기. 빈칸은 28, 21~40 사이 정수가 아니면 null */
+export function dueCycle(v) {
+  const s = String(v ?? '').trim().replace(/\s*일$/, '');
+  if (!s) return DUE_CYCLE.base;
+  const n = /^\d{1,3}$/.test(s) ? Number(s) : NaN;
+  return n >= DUE_CYCLE.min && n <= DUE_CYCLE.max ? n : null;
+}
+export const lmpForCycle = (lmp, len = DUE_CYCLE.base) => addDays(lmp, len - DUE_CYCLE.base);
+/* 병원에서 알려 준 예정일 → 0주 0일로 세는 날 */
+export const lmpFromDue = (due) => addDays(due, -280);
+/* 오늘 임신 중일 수 있는 예정일인지: 40주 넘게 남았으면 early, 4주 넘게 지났으면 late */
+export function dueCheck(due, date) {
+  const left = diffDays(date, due);
+  return left > 280 ? 'early' : left < -28 ? 'late' : 'ok';
+}
+/* 주수별 일정에 날짜를 붙인 것 */
+export const milestoneDates = (lmp) => MILESTONES.map((m) => ({ ...m, date: addDays(lmp, m.week * 7) }));
 export const MILESTONES = [
   { week: 4, label: '생리 예정일 지남 · 임신 테스트기 확인 가능' },
   { week: 6, label: '초음파로 아기집·심장 박동 확인' },

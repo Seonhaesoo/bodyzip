@@ -13,6 +13,7 @@ import * as FV from '../engine/fever.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as DP from '../engine/diaper.mjs';
 import * as MC from '../engine/macro.mjs';
+import { makeBundle } from './bundle.mjs';
 import { WEEKS } from '../data/pregnancy-weeks.mjs';
 import { MONTHS as BM } from '../data/baby-months.mjs';
 import { GUIDES, GUIDE_CATS } from '../data/guides.mjs';
@@ -270,6 +271,23 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   let gap = 0; for (let w = 0; w <= 25; w += 0.1) if (!DP.diaperStep(w).fits.length) gap++; ok(gap === 0, '기저귀 — 0~25kg 빈 구간 없음', gap);
   const o = DP.diaperOutgrow(G, 'm', 4, 7); ok(o && o.month > 4 && o.month < 12 && o.step.key === 2, '기저귀 — 4개월 7kg 남아(2단계)는 돌 전에 2단계 상한', JSON.stringify(o));
   ok(DP.typicalStep(G, 'm', 12).main.key === 3 && DP.perDayFor(0).day[0] === 10 && DP.perDayFor(30).day[1] === 6, '기저귀 — 12개월 남아 보통 3단계 · 하루 개수'); }
+
+/* 출산예정일 — 생리주기 보정 · 병원 예정일로 거꾸로 (2026-12-26) */
+{ const l = D.utc(2026, 8, 3), due = (len) => D.iso(D.pregnancy(D.lmpForCycle(l, len)).due);
+  ok(due(28) === '2027-05-10' && due(undefined) === '2027-05-10' && D.iso(D.lmpForCycle(l)) === '2026-08-03', '주기 28일(기본)은 예전 예정일 그대로', due(28));
+  ok(due(35) === '2027-05-17' && due(21) === '2027-05-03' && due(40) === '2027-05-22', '주기 35일 7일 뒤 · 21일 7일 앞 · 40일 12일 뒤', [due(35), due(21), due(40)]);
+  let bad = 0; for (let n = 21; n <= 40; n++) if (D.diffDays(l, D.pregnancy(D.lmpForCycle(l, n)).due) !== 280 + (n - 28)) bad++; ok(bad === 0, '예정일 = 마지막 생리 + 280 + (주기 − 28), 21~40일 전부', bad);
+  ok(D.dueCycle('') === 28 && D.dueCycle(null) === 28 && D.dueCycle(' 35 ') === 35 && D.dueCycle('30일') === 30 && D.dueCycle('21') === 21 && D.dueCycle('40') === 40, '주기 입력 — 빈칸은 28');
+  ok(['20', '41', '0', '-30', '30.5', 'abc', '999'].every((v) => D.dueCycle(v) === null), '주기 입력 — 범위 밖·엉뚱한 값 거름');
+  const h = D.lmpFromDue(D.utc(2027, 5, 17)), w = D.weeksOn(h, D.utc(2026, 12, 26));
+  ok(D.iso(h) === '2026-08-10' && D.iso(D.pregnancy(h).due) === '2027-05-17' && w.weeks === 19 && w.rem === 5 && w.trimester === 2, '병원 예정일 5/17 → 0주 0일은 8/10 · 12/26은 19주 5일(2분기)', [D.iso(h), w.weeks, w.rem]);
+  ok(D.iso(D.lmpFromDue(D.utc(2028, 12, 6))) === '2028-03-01' && D.iso(D.lmpFromDue(D.utc(2028, 12, 5))) === '2028-02-29', '거꾸로 세기 — 윤년 2월', [D.iso(D.lmpFromDue(D.utc(2028, 12, 6))), D.iso(D.lmpFromDue(D.utc(2028, 12, 5)))]);
+  const m = D.milestoneDates(h), at = (n) => D.iso(m.find((x) => x.week === n).date);
+  ok(m.length === D.MILESTONES.length && at(11) === '2026-10-26' && at(24) === '2027-01-25' && at(37) === '2027-04-26' && at(40) === '2027-05-17', '병원 예정일 기준 11·24·37·40주 날짜', [at(11), at(24), at(37), at(40)]);
+  const t = D.utc(2026, 12, 26), k = (n) => D.dueCheck(D.addDays(t, n), t);
+  ok(k(280) === 'ok' && k(281) === 'early' && k(0) === 'ok' && k(-28) === 'ok' && k(-29) === 'late', '병원 예정일 — 40주 넘게 남거나 4주 넘게 지나면 다시 확인');
+  const W = {}; new Function('window', makeBundle())(W); const Z = W.Bodyzip;
+  ok(Z.iso(Z.pregnancy(Z.lmpForCycle(l, 35)).due) === '2027-05-17' && Z.dueCycle('41') === null && Z.iso(Z.lmpFromDue(Z.utc(2027, 5, 17))) === '2026-08-10' && Z.milestoneDates(h).length === 13 && Z.dueCheck(t, t) === 'ok', '출산예정일 — 브라우저 묶음도 같은 값'); }
 
 /* 탄단지 (2026-11-28) */
 { const p = MC.macroPlan(2000); ok(p.range.carb.join() === '250,325' && p.range.protein.join() === '50,100' && p.range.fat.join() === '33,67' && p.pick.protein === 100, '탄단지 — 2,000kcal 범위·배분', JSON.stringify(p.range));
