@@ -21,9 +21,10 @@
       if (link) link.href = 'https://bodyzip.com/bmi/' + Math.max(140, Math.min(200, Math.round(cm))) + '/' + Math.max(40, Math.min(120, Math.round(kg))) + '/?utm_source=embed';
     } else if (kind === 'due') {
       var v = sel('lmp');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { ['due', 'week', 'left'].forEach(function (k) { set(k, '-'); }); return; }
       var p = v.split('-').map(Number), lmp = M.utc(p[0], p[1], p[2]);
       var pr = M.pregnancy(lmp), w = M.weeksOn(lmp, today()), left = M.diffDays(today(), pr.due);
+      if (left < -21) { set('due', '날짜를 확인해 주세요'); set('week', '-'); set('left', '-'); return; }
       set('due', M.fmt(pr.due));
       set('week', w.days < 0 ? '아직 시작 전' : w.weeks + '주 ' + w.rem + '일');
       set('left', left < 0 ? '예정일 ' + (-left) + '일 지남' : left + '일 남음');

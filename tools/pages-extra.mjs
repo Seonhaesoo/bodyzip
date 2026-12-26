@@ -67,13 +67,13 @@ ${ad()}` }));
     const prev = w > 1 ? [weekUrl(w - 1), `${w - 1}주`] : null, next = w < 42 ? [weekUrl(w + 1), `${w + 1}주`] : null;
     const sizeText = x.size !== '—' ? `아기는 ${x.size} 크기(${[x.len, x.wt].filter(Boolean).join(' · ')}). ` : (x.len ? `아기 키 약 ${x.len}, 몸무게 ${x.wt}. ` : '');
     const title = x.size !== '—' ? `임신 ${w}주 — 아기 크기 ${x.size}(${[x.len, x.wt].filter(Boolean).join('·')}), 엄마 몸의 변화와 검사·할 일` : `임신 ${w}주 — ${w <= 2 ? '수정 전 준비 기간' : '예정일 이후 관찰'}, 엄마 몸의 변화와 검사·할 일`;
-    const desc = `임신 ${w}주(${wk(w)}분기): ${x.baby} ${x.mom}${x.check ? ` 검사·할 일: ${x.check}.` : ''}`.slice(0, 200);
+    const desc = `임신 ${w}주(${['초기', '중기', '후기'][wk(w) - 1]}): ${x.baby} ${x.mom}${x.check ? ` 검사·할 일: ${x.check}.` : ''}`.slice(0, 200);
     const body = `
 ${crumb([['/due-date/', '임신'], ['/pregnancy/week/', '주차별'], [null, `${w}주`]])}
 <h1 class="title">임신 ${w}주</h1>
-<p class="meta">${wk(w)}분기 · ${w >= 37 ? '만삭' : w >= 28 ? '후기' : w >= 14 ? '중기' : '초기'} · 주수는 마지막 생리 시작일 기준${w >= 20 ? ' · 길이는 20주부터 머리~발' : ''}</p>
+<p class="meta">${w >= 37 ? '만삭' : w >= 28 ? '후기' : w >= 14 ? '중기' : '초기'} · 주수는 마지막 생리 시작일 기준${w >= 20 ? ' · 길이는 20주부터 머리~발' : ''}</p>
 ${tiles([{ label: '아기 크기', value: x.size }, { label: w < 20 ? '길이 (머리~엉덩이)' : '길이 (머리~발)', value: x.len || '—' }, { label: '몸무게', value: x.wt || '—' }])}
-${lead(`임신 ${w}주는 ${wk(w)}분기입니다. ${sizeText}${x.baby}`)}
+${lead(`임신 ${w}주는 ${['초기', '중기', '후기'][wk(w) - 1]}입니다. ${sizeText}${x.baby}`)}
 <form class="quick live" data-live="week" style="margin-top:14px"><div class="live-head"><b>오늘 ${w}주라면</b><span>주·일을 바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>지금 주수</span><input data-k="w" type="text" inputmode="numeric" value="${w}"></label><label class="ye-f"><span>일</span><input data-k="d" type="text" inputmode="numeric" value="0"></label></div><div class="tiles"><div class="tile"><small>출산예정일</small><span class="num" data-out="due"></span></div><div class="tile"><small>남은 날</small><span class="num" data-out="left"></span></div><div class="tile"><small>마지막 생리 시작일</small><span class="num" data-out="lmp"></span></div></div><div class="live-foot"><a data-out="link" href="/due-date/">이 생리일의 전체 일정 →</a></div></form>
 ${section('아기', null, `<div class="doc"><p>${x.baby}</p></div>`)}
 ${section('엄마', null, `<div class="doc"><p>${x.mom}</p></div>`)}
@@ -91,8 +91,8 @@ ${crumb([['/due-date/', '임신'], [null, '주차별']])}
 <h1 class="title">임신 주차별 안내</h1>
 <p class="meta">1~42주 · 아기 크기 · 엄마 몸의 변화 · 검사와 할 일</p>
 <form class="quick live" data-live="week" style="margin-top:14px"><div class="live-head"><b>지금 몇 주?</b><span>주·일을 넣으면 예정일이 바로</span></div><div class="ye-grid"><label class="ye-f"><span>지금 주수</span><input data-k="w" type="text" inputmode="numeric" value="20"></label><label class="ye-f"><span>일</span><input data-k="d" type="text" inputmode="numeric" value="0"></label></div><div class="tiles"><div class="tile"><small>출산예정일</small><span class="num" data-out="due"></span></div><div class="tile"><small>남은 날</small><span class="num" data-out="left"></span></div><div class="tile"><small>마지막 생리 시작일</small><span class="num" data-out="lmp"></span></div></div><div class="live-foot"><a data-out="wlink" href="/pregnancy/week/20/">이 주차 안내 →</a></div></form>
-${lead('임신 주수는 마지막 생리 시작일을 0주 0일로 셉니다. 주차를 누르면 그 주 아기의 크기와 엄마 몸의 변화, 받아야 할 검사가 나옵니다. 13주까지 1분기, 27주까지 2분기, 그 뒤 3분기이고 37주부터 만삭입니다.')}
-${[[1, 13, '1분기 — 기관이 만들어지는 시기'], [14, 27, '2분기 — 가장 편한 시기, 정밀 초음파·임당 검사'], [28, 42, '3분기 — 출산 준비']].map(([a, b, t]) => section(t, null, wrapChips(WEEKS.filter((y) => y.w >= a && y.w <= b).map((y) => ({ label: `${y.w}주`, href: weekUrl(y.w) }))))).join('\n')}
+${lead('임신 주수는 마지막 생리 시작일을 0주 0일로 셉니다. 주차를 누르면 그 주 아기의 크기와 엄마 몸의 변화, 받아야 할 검사가 나옵니다. 13주까지 초기, 27주까지 중기, 그 뒤 후기이고 37주부터 만삭입니다.')}
+${[[1, 13, '초기 — 기관이 만들어지는 시기'], [14, 27, '중기 — 가장 편한 시기, 정밀 초음파·임당 검사'], [28, 42, '후기 — 출산 준비']].map(([a, b, t]) => section(t, null, wrapChips(WEEKS.filter((y) => y.w >= a && y.w <= b).map((y) => ({ label: `${y.w}주`, href: weekUrl(y.w) }))))).join('\n')}
 ${ad()}
 ${section('많이 보는 주차', null, list([8, 12, 16, 20, 24, 28, 32, 36].map((w) => { const y = WEEKS[w - 1]; return { href: weekUrl(w), title: `임신 ${w}주`, sub: y.check || y.baby.slice(0, 40), value: y.size }; })))}` }));
 
@@ -444,7 +444,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 <p><b>1kg ≈ 7,700kcal은 근사치입니다.</b> 체지방 1kg의 열량에서 나온 어림값이라 처음 1~2주의 수분 변화나 대사 적응은 담지 못합니다. 175cm 85kg 남성(35세, 가벼운 활동)이 75kg까지 하루 500kcal을 줄이면 계산상 ${GM.weeks}주(${GM.days}일)지만, 실제로는 몸무게가 줄수록 필요 칼로리도 줄어 더 걸리는 편입니다. 3~4주마다 다시 계산하세요.</p>
 <p><b>하한선 아래로는 계산하지 않습니다.</b> 하루 섭취가 기초대사량보다, 또는 여성 1,200·남성 1,500kcal보다 적어지는 결손은 그 선까지만 적용합니다. 보기: 155cm 52kg 여성(50세)이 하루 700kcal을 줄이려 하면 섭취가 ${num(GC.tdee - 700)}kcal로 내려가므로 ${num(GC.deficit)}kcal까지만 줄여 ${num(GC.intake)}kcal을 먹는 것으로 셈하고, 기간은 ${GC.weeks}주로 늘어납니다. 그 아래로 먹으면 근육 손실·담석·생리 불순·탈모 위험이 커집니다.</p>
 <p><b>큰 변화는 전문가와.</b> 대한비만학회는 6개월에 체중의 5~10%를 먼저 줄이는 것을 권합니다. 체중의 10%를 넘는 감량이나 반년 넘게 걸리는 계획, 당뇨·고혈압 약을 먹고 있거나 임신·수유 중이면 의사·영양사와 상의한 뒤 시작하세요.</p>
-<p><b>임신·수유부는 더 필요합니다.</b> 임신 2분기 +340kcal, 3분기 +450kcal, 수유 중 +340kcal(한국인 영양소 섭취기준).</p>
+<p><b>임신·수유부는 더 필요합니다.</b> 임신 중기 +340kcal, 후기 +450kcal, 수유 중 +340kcal(한국인 영양소 섭취기준).</p>
 <p><b>65세 이상은 줄어들지만 단백질은 유지.</b> 근육 손실을 막으려면 몸무게 1kg당 단백질 1~1.2g을 권합니다.</p>
 <p><b>청소년 남자 15~18세가 가장 많이 먹어야 하는 시기</b>(2,700kcal)입니다. 다이어트를 한다면 이 시기는 피하세요.</p>
 </div>`)}
