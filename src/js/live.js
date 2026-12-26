@@ -5,7 +5,7 @@
   var num = M.num;
   function q(box, k) { return box.querySelector('[data-k="' + k + '"]'); }
   function out(box, k, v) { var el = box.querySelector('[data-out="' + k + '"]'); if (el) el.textContent = v; }
-  function val(box, k) { var el = q(box, k); return el ? parseFloat(el.value) || 0 : 0; }
+  function val(box, k) { var el = q(box, k); return el ? parseFloat(String(el.value).replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0 : 0; }
   function sel(box, k) { var el = q(box, k); return el ? el.value : ''; }
   function dateOf(box, k) { var v = sel(box, k); if (!v) return null; var p = v.split('-').map(Number); return M.utc(p[0], p[1], p[2]); }
   function rk(p) { return (M.rankText || M.kidsRank)(p); }   /* 엔진 파일이 한발 늦게 갱신돼도 멈추지 않게 */
@@ -250,19 +250,20 @@
   /* 성장 백분위 */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="percentile"]'), function (box) {
     bind(box, function () {
-      var sex = sel(box, 'sex') || 'm', b = dateOf(box, 'birth'), mo = val(box, 'month');
+      var sex = sel(box, 'sex') || 'm', b = dateOf(box, 'birth'), mo = val(box, 'month'), future = !!b && M.diffDays(b, today()) < 0, bad = [];
       if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { mo = Math.round(M.monthsFromDays(dd) * 10) / 10; var mi = q(box, 'month'); if (mi && document.activeElement !== mi) mi.value = mo; } }
       var over = mo > M.MAX_MONTH + 0.99;
       mo = Math.max(0, Math.min(M.MAX_MONTH, mo || 0));
       if (box.hasAttribute('data-hint')) [['w', 'weight'], ['h', 'length'], ['hc', 'head']].forEach(function (o) { q(box, o[0]).placeholder = M.round(o[1], M.valueAt(o[1], sex, mo, 0)); });   /* 빈 칸은 그 개월 가운데 값에서 −/+ 시작 */
       var notes = [], reads = [];
       [['w', 'weight', 'wp'], ['h', 'length', 'hp'], ['hc', 'head', 'hcp']].forEach(function (o) {
-        var v = val(box, o[0]); if (!v) { out(box, o[2], '—'); return; }
+        var v = val(box, o[0]), lim = { weight: [0.5, 45], length: [30, 135], head: [20, 65] }[o[1]]; if (!v || over || future) { out(box, o[2], '—'); return; }
+        if (v < lim[0] || v > lim[1]) { out(box, o[2], '—'); bad.push(M.MEASURES[o[1]].label); return; }
         var r = M.growthCheck(o[1], sex, mo, v); out(box, o[2], r.pct + ' · ' + rk(r.pct));
         reads.push(M.MEASURES[o[1]].label + '는 약 ' + Math.min(99, Math.max(1, Math.round(r.pct))) + '명보다 ' + (o[1] === 'weight' ? '무겁고' : '크고') + '(' + rk(r.pct) + ')');
         notes.push(M.MEASURES[o[1]].label + ': ' + r.band.label + ' (중간값 ' + r.median + M.MEASURES[o[1]].unit + ')');
       });
-      out(box, 'note', over ? '이 계산은 ' + M.MAX_MONTH + '개월까지입니다. 만 3세부터는 어린이 키·몸무게 백분위에서 봐 주세요.' : notes.length ? notes.join(' · ') : '몸무게·키·머리둘레 가운데 아는 것만 넣어도 됩니다.');
+      out(box, 'note', future ? '생년월일이 오늘보다 뒤예요. 날짜를 다시 확인해 주세요.' : bad.length ? bad.join('·') + ' 숫자를 다시 확인해 주세요. 몸무게는 kg, 키와 머리둘레는 cm로 넣어요.' : over ? '이 계산은 ' + M.MAX_MONTH + '개월까지입니다. 만 3세부터는 어린이 키·몸무게 백분위에서 봐 주세요.' : notes.length ? notes.join(' · ') : '몸무게·키·머리둘레 가운데 아는 것만 넣어도 됩니다.');
       /* 허브의 '상위 몇 %' 한 줄 — 같은 성별·개월 100명 가운데 몇 명보다 큰지 */
       out(box, 'read', reads.length ? '같은 개월 ' + (sex === 'f' ? '여아' : '남아') + ' 100명 가운데 ' + reads.join(', ').replace(/(무겁고|크고)(\([^)]*\))$/, function (x, a, b) { return (a === '무겁고' ? '무겁습니다' : '큽니다') + b + '.'; }) + ' 50에 가까울수록 한가운데입니다.' : '수치를 넣으면 또래 100명 가운데 몇 번째인지 풀어서 보여 줍니다.');
       var link = box.querySelector('[data-out="link"]'); if (link) { var mm = Math.max(0, Math.min(36, Math.round(mo))); link.href = '/baby/percentile/' + (sex === 'f' ? 'girl' : 'boy') + '/' + mm + '/'; link.textContent = (sex === 'f' ? '여아 ' : '남아 ') + mm + '개월 백분위표 →'; }
