@@ -658,3 +658,12 @@ details.birth .ye-f { margin-top: 8px; }
 }
 @media (max-width: 340px) { .btn-row { flex-wrap: wrap; } .btn-row .btn { flex: 1 1 100%; } }
 .gr-tbl td a span { margin-left: 8px; }
+/* 금연 /quit-smoking/ (2026-12-26) */
+.qt-g > .ye-f:last-child { grid-column: 1 / -1; } .qt-m { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; } .qt-m div { padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; text-align: center; min-width: 0; }
+.qt-m small { display: block; font-size: 12.5px; color: var(--muted); } .qt-m b { font-size: 14px; letter-spacing: -0.03em; }
+.qt-h { margin: 20px 0 8px; font-size: 16px; } .qt-l { list-style: none; margin: 0; padding: 0; }
+.qt-l li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 0 0 14px 24px; color: var(--muted); } .qt-l li::before { content: ''; position: absolute; left: 3px; top: 6px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); }
+.qt-l li::after { content: ''; position: absolute; left: 9px; top: 21px; bottom: -4px; width: 1px; background: var(--line); } .qt-l li:last-child::after { display: none; }
+.qt-l b { font-size: 14px; } .qt-l small { font-size: 12.5px; } .qt-l span { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; }
+.qt-l .done::before { background: var(--green); border-color: var(--green); } .qt-l .done b, .qt-l .on span { color: var(--ink); } .qt-l .on::before { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-tint); } .qt-l .on b, .qt-l .on small { color: var(--green-deep); font-weight: 700; }
+.qt-k { display: block; margin-top: 6px; font-size: 14px; } .qt-k small { display: block; padding-left: 22px; font-size: 12.5px; color: var(--muted); }

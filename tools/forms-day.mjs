@@ -103,6 +103,21 @@ ${seg('limit', [['400', '성인'], ['300', '임신·수유'], ['teen', '청소�
 
 /* ---------- 물 ---------- */
 export const cupsHtml = (ml) => B.cupList(ml).map((v) => `<i style="--f:${v}"></i>`).join('');
+/* 금연 — 모은 돈을 크게, 몸의 변화는 줄 위에 */
+export function quitForm(today) {
+  const q = X.quitStats(30), m = (d) => num(X.quitStats(d).money) + '원', st = X.quitStage(30);
+  return `<form class="quick live calc dv qt" data-quit>
+${seg('mode', [['done', '이미 끊었어요'], ['plan', '이제 끊을래요']], 'done', '끊었는지')}
+<div class="ye-grid g2 qt-g"><label class="ye-f"><span data-out="dl">끊은 날</span><input data-k="date" type="date" value="${D.iso(D.addDays(today, -30))}"></label>${cell('하루 개비', stepper('per', 20, '하루 개비'))}<label class="ye-f"><span>한 갑 가격 (원)</span><input data-k="price" type="text" inputmode="numeric" value="4500"></label></div>
+<p class="sub warn" data-out="bad" aria-live="polite" hidden></p>
+<div data-ok><div class="res"><small data-out="lab">끊은 지 30일, 모은 돈</small><div class="res-big"><span class="num" data-out="money">${num(q.money)}</span><span class="unit">원</span></div><p data-out="say">담배 ${num(q.cigs)}개비를 안 피웠어요</p></div>
+<div class="qt-m"><div><small>한 달이면</small><b data-out="m1">${m(30)}</b></div><div><small>1년이면</small><b data-out="y1">${m(365)}</b></div><div><small>5년이면</small><b data-out="y5">${m(1825)}</b></div></div>
+<h2 class="qt-h">몸은 이렇게 돌아와요</h2>
+<ol class="qt-l">${X.QUIT_STAGES.map((s) => `<li data-days="${s.days}" class="${s === st ? 'on' : s.days < 30 ? 'done' : ''}"><b>${s.label}</b><span>${s.text}</span><small>${s === st ? '지금 여기' : ''}</small></li>`).join('')}</ol></div>
+<label class="qt-k"><input type="checkbox" data-keep> 이 기기에 기억하기<small>다음에 오면 며칠째인지 바로 보여 드려요. 서버로 보내지 않아요</small></label>
+</form>`;
+}
+
 export function waterForm(keep) {
   const w = B.water(60), a = B.waterAi('f', '30');
   return `<form class="quick live calc dv wt" data-water>

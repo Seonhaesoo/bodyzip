@@ -3,7 +3,7 @@ import * as D from '../engine/dates.mjs';
 import * as X from '../engine/extra.mjs';
 import * as G from '../engine/growth.mjs';
 import { num } from '../engine/fmt.mjs';
-import { caffeineForm } from './forms-day.mjs';
+import { caffeineForm, quitForm as quitHub } from './forms-day.mjs';
 import { MONTHS as BM } from '../data/baby-months.mjs';
 
 export const PCT_MONTHS = []; for (let m = 0; m <= 36; m++) PCT_MONTHS.push(m);
@@ -171,12 +171,11 @@ ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량', su
 ${NOTE('되찾은 시간은 개비당 약 20분(University College London, 2024)이며 통계적 추정입니다. 몸의 변화 시점은 미국 폐협회(ALA)·보건복지부 금연길라잡이의 일반 안내입니다.')}`;
     write(url, shell({ og: 'quit', url, title, desc, body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
-  write('/quit-smoking/', shell({ og: 'quit', url: '/quit-smoking/', title: '금연 계산기 — 끊은 지 며칠, 안 피운 담배·모은 돈·되찾은 시간과 몸의 변화', desc: '담배 끊은 날짜와 하루 개비 수를 넣으면 안 피운 담배, 모은 돈, 되찾은 시간, 지금 몸에서 일어나는 변화가 나옵니다. 1일부터 10년까지 날짜별 표.', nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'], body: `
+  write('/quit-smoking/', shell({ og: 'quit', url: '/quit-smoking/', title: '금연 계산기 — 끊은 지 며칠, 모은 돈과 몸의 변화 (새해 금연 계획)', desc: '끊은 날과 하루 개비만 넣으면 며칠째인지, 얼마를 모았는지, 몸이 어디까지 돌아왔는지 나와요. 새해에 끊을 계획이면 1년 뒤 모일 돈도 미리 볼 수 있어요.', nav: 'bmr', scripts: ['/js/engine.js', '/js/quit.js'], body: `
 ${crumb([['/', '홈'], [null, '금연']])}
-<h1 class="title">담배 끊은 지</h1>
-<p class="meta">안 피운 담배 · 모은 돈 · 되찾은 시간 · 몸의 변화</p>
-${quitForm(30)}
-${lead('끊은 날짜를 넣으면 오늘까지 안 피운 개비 수와 모은 돈, 개비당 20분으로 계산한 되찾은 시간, 지금 몸에서 일어나고 있는 회복 단계가 나옵니다. 날짜를 누르면 그 시점의 자세한 설명이 있습니다.')}
+<h1 class="title">담배 끊으면 얼마 모일까</h1>
+${quitHub(TODAY)}
+<p class="callout"><b>혼자 어려우면 1544-9030</b> 금연상담전화에서 무료로 도와줘요.</p>
 ${section('날짜별', '하루 한 갑 · 4,500원', table(['금연', '안 피운 담배', '모은 돈', '몸의 변화'], QUIT_DAYS.map((d) => { const q = X.quitStats(d, 20, 4500); return { cells: [`<a href="${quitUrl(d)}">${d}일</a>`, `${num(q.cigs)}개비`, `${num(q.money)}원`, X.quitStage(d).text.replace(/\.$/, '')] }; })))}
 ${ad()}
 ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량', sub: '금연 뒤 체중 관리' }, { href: '/alcohol/', title: '혈중알코올농도', sub: '술자리가 고비' }]))}` }));
