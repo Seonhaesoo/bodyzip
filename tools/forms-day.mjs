@@ -29,7 +29,7 @@ const ICON = {
   wine: svg('<path d="M10 3h12c1 7-1 13-6 13S9 10 10 3z" fill="#EADFE2"/><path d="M9.9 8h12.2c0 5-2 8-6.1 8s-6.1-3-6.1-8z" fill="#9B2D46"/><path d="M16 16v10M11 28h10" stroke="#A9A0A2" stroke-width="2" stroke-linecap="round"/>'),
   whisky: svg('<path d="M7 9h18l-1.5 17a2 2 0 0 1-2 1.8h-11a2 2 0 0 1-2-1.8z" fill="#EFE7DA"/><path d="M7.8 17h16.4l-.7 9a2 2 0 0 1-2 1.8h-11a2 2 0 0 1-2-1.8z" fill="#C9822E"/><rect x="12" y="14" width="7" height="7" rx="1" fill="#fff" opacity=".75"/>'),
 };
-const tile = (k, icon, name, sub, n) => `<div class="dk${n ? ' has' : ''}" data-dk="${k}"><div class="dk-n">${ICON[icon]}<span><b>${name}</b><small>${sub}</small></span></div>${stepper(k, n, name, 1, 'decimal')}</div>`;
+const tile = (k, icon, name, sub, n) => `<div class="dkt${n ? ' has' : ''}" data-dk="${k}"><div class="dk-n">${ICON[icon]}<span><b>${name}</b><small>${sub}</small></span></div>${stepper(k, n, name, 1, 'decimal')}</div>`;
 
 /* ---------- 배란일 ---------- */
 export function ovulationForm(today) {
