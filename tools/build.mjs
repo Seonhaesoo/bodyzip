@@ -343,6 +343,8 @@ ${NOTE_BMI}`;
 /* ---------- 기초대사량 · 체지방 (그 자리 계산) ---------- */
 /* 2026-12-26 넣은 값 기억하기 — 체크했을 때만 이 기기에(src/js/remember.js). /bmi/·/bmr/·/bodyfat/·/macro/ 가 같은 값을 쓴다 */
 const KEEP = `<div class="ye-checks"><label><input type="checkbox" data-keep><b style="font-weight:inherit">넣은 값 기억하기 · <small>이 기기에만 두고 다른 계산기에도 채워 드려요. 체크를 풀면 지워요</small></b></label></div>`;
+/* 아기 쪽(/baby/formula/ · /baby/percentile/)은 어른 값과 섞이지 않게 따로 둔다 — src/js/baby-keep.js */
+const BABY_KEEP = (to) => `<div class="ye-checks"><label><input type="checkbox" data-baby-keep><b style="font-weight:inherit">넣은 값 기억하기 · <small>이 기기에만 두고 ${to}에도 채워 드려요. 체크를 풀면 지워요</small></b></label></div><p class="sub" data-kept hidden></p>`;
 function bmrPage() {
   const rows = [['m', 170, 65], ['m', 175, 75], ['m', 180, 80], ['f', 155, 50], ['f', 160, 55], ['f', 165, 60]].map(([s, h, w]) => { const b = B.bmr(s, h, w, 30); return { cells: [`${s === 'm' ? '남' : '여'} ${h}cm ${w}kg`, num(b), num(B.tdee(b, 'sedentary')), num(B.tdee(b, 'light')), num(B.tdee(b, 'moderate'))] }; });
   const body = `
@@ -976,7 +978,7 @@ dueIndex(); MONTHS.forEach(([m, d]) => duePage(m, d));
 ovIndex(); MONTHS.forEach(([m, d]) => ovPage(m, d));
 const babyDates = []; for (let k = 3 * 365; k >= 0; k--) babyDates.push(D.addDays(TODAY, -k));
 babyIndex(babyDates); babyDates.forEach(babyPage);
-const CTX = { KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
+const CTX = { KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
 buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
 embedPages();

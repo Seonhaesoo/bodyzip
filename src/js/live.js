@@ -252,7 +252,9 @@
     bind(box, function () {
       var sex = sel(box, 'sex') || 'm', b = dateOf(box, 'birth'), mo = val(box, 'month');
       if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { mo = Math.round(M.monthsFromDays(dd) * 10) / 10; var mi = q(box, 'month'); if (mi && document.activeElement !== mi) mi.value = mo; } }
+      var over = mo > M.MAX_MONTH + 0.99;
       mo = Math.max(0, Math.min(M.MAX_MONTH, mo || 0));
+      if (box.hasAttribute('data-hint')) [['w', 'weight'], ['h', 'length'], ['hc', 'head']].forEach(function (o) { q(box, o[0]).placeholder = M.round(o[1], M.valueAt(o[1], sex, mo, 0)); });   /* 빈 칸은 그 개월 가운데 값에서 −/+ 시작 */
       var notes = [], reads = [];
       [['w', 'weight', 'wp'], ['h', 'length', 'hp'], ['hc', 'head', 'hcp']].forEach(function (o) {
         var v = val(box, o[0]); if (!v) { out(box, o[2], '—'); return; }
@@ -260,7 +262,7 @@
         reads.push(M.MEASURES[o[1]].label + '는 약 ' + Math.min(99, Math.max(1, Math.round(r.pct))) + '명보다 ' + (o[1] === 'weight' ? '무겁고' : '크고') + '(' + rk(r.pct) + ')');
         notes.push(M.MEASURES[o[1]].label + ': ' + r.band.label + ' (중간값 ' + r.median + M.MEASURES[o[1]].unit + ')');
       });
-      out(box, 'note', notes.length ? notes.join(' · ') : '몸무게·키·머리둘레 가운데 아는 것만 넣어도 됩니다.');
+      out(box, 'note', over ? '이 계산은 ' + M.MAX_MONTH + '개월까지입니다. 만 3세부터는 어린이 키·몸무게 백분위에서 봐 주세요.' : notes.length ? notes.join(' · ') : '몸무게·키·머리둘레 가운데 아는 것만 넣어도 됩니다.');
       /* 허브의 '상위 몇 %' 한 줄 — 같은 성별·개월 100명 가운데 몇 명보다 큰지 */
       out(box, 'read', reads.length ? '같은 개월 ' + (sex === 'f' ? '여아' : '남아') + ' 100명 가운데 ' + reads.join(', ').replace(/(무겁고|크고)(\([^)]*\))$/, function (x, a, b) { return (a === '무겁고' ? '무겁습니다' : '큽니다') + b + '.'; }) + ' 50에 가까울수록 한가운데입니다.' : '수치를 넣으면 또래 100명 가운데 몇 번째인지 풀어서 보여 줍니다.');
       var link = box.querySelector('[data-out="link"]'); if (link) { var mm = Math.max(0, Math.min(36, Math.round(mo))); link.href = '/baby/percentile/' + (sex === 'f' ? 'girl' : 'boy') + '/' + mm + '/'; link.textContent = (sex === 'f' ? '여아 ' : '남아 ') + mm + '개월 백분위표 →'; }
@@ -292,20 +294,52 @@
   });
 
   /* 분유 수유량 (미국소아과학회 1kg당 하루 165ml · 960ml 이내) */
+  /* 숫자 한 칸 — 비었거나 숫자가 아니거나 범위 밖이면 null. 쉼표 소수점(5,6)도 받는다 */
+  function numIn(box, k, lo, hi) { var v = sel(box, k).trim().replace(',', '.'); return /^\d+(\.\d*)?$/.test(v) && +v >= lo && +v <= hi ? +v : null; }
+  function clock(d, base) { var h = d.getHours(), m = d.getMinutes(), dd = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(base).setHours(0, 0, 0, 0)) / 864e5); return (dd > 0 ? '내일 ' : dd < 0 ? '어제 ' : '') + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m; }
+  /* 다음 수유 시각 — 마지막으로 먹인 시각 + 24시간 ÷ 횟수(첫 주는 2~3시간). 10분 단위로 맞춘다 */
+  function feedTimes(box, p, days, fe) {
+    var wrap = box.querySelector('[data-time]'); if (!wrap) return;
+    var on = p && (p.stage === 'week1' || p.stage === 'weight'), list = wrap.querySelector('[data-list]'), next = wrap.querySelector('[data-next]'), t = /^(\d\d):(\d\d)/.exec(sel(box, 'last')), i;
+    wrap.hidden = !on; if (!on) return;
+    list.textContent = '';
+    out(box, 'tip', days < 30 ? (fe && fe < 6 ? '첫 달에는 보통 3~4시간마다 먹어요. ' : '') + '첫 몇 주에는 4~5시간 넘게 자면 깨워서 먹여 보세요(미국소아과학회).' : '시각은 어림이에요. 배고파하면 먼저 먹이세요.');
+    if (!t) { next.textContent = '누르면 다음 수유 시각이 나와요.'; return; }
+    var now = new Date(), last = new Date(now), TEN = 6e5; last.setHours(+t[1], +t[2], 0, 0); if (last > now) last.setDate(last.getDate() - 1);
+    var at = function (h) { return new Date(Math.round((last.getTime() + h * 36e5) / TEN) * TEN); }, head = clock(last, now) + '에 먹였다면 ';
+    var b = document.createElement('b');
+    if (p.stage === 'week1') { b.textContent = clock(at(2), now) + ' ~ ' + clock(at(3), now).replace('내일 ', '') + ' 사이'; next.textContent = head + '다음은 '; next.appendChild(b); next.appendChild(document.createTextNode(at(3) < now ? '였어요. 배고파하는지 봐 주세요.' : '')); return; }
+    var gap = 24 / p.feeds; b.textContent = clock(at(gap), now) + '쯤';
+    next.textContent = head + '다음은 '; next.appendChild(b); if (at(gap) < now) next.appendChild(document.createTextNode('이었어요.'));
+    var said = false;
+    for (i = 1; i < p.feeds; i++) { var li = document.createElement('li'), d = at(gap * i), tx = clock(d, now); li.textContent = said ? tx.replace('내일 ', '') : tx; if (/^내일/.test(tx)) said = true; if (d < now) li.className = 'past'; list.appendChild(li); }
+  }
+  /* 몸무게가 또래 어디쯤 — 성별을 묻지 않고 남아·여아 둘 다 */
+  function babyRank(box, mo, kg) {
+    var r = box.querySelector('[data-rank]'); if (!r) return;
+    r.hidden = !(kg && mo !== null && mo <= M.MAX_MONTH); if (r.hidden) return;
+    ['m', 'f'].forEach(function (s) { var p = M.growthCheck('weight', s, mo, kg).pct; out(box, 'r' + s, p < 1 ? '맨 앞' : p > 99 ? '맨 뒤' : Math.round(p) + '번째'); });
+  }
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="formula"]'), function (box) {
-    bind(box, function () {
-      var b = dateOf(box, 'birth'), days = val(box, 'mo') * 30.4375, kg = val(box, 'kg'), fe = parseInt(sel(box, 'feeds'), 10) || 0;
-      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { days = dd; var mi = q(box, 'mo'); if (mi && document.activeElement !== mi) mi.value = Math.round(dd / 30.4375 * 10) / 10; } }
+    var fed = box.querySelector('[data-fed]'), lastEl = q(box, 'last');
+    function calc() {
+      var b = dateOf(box, 'birth'), mo = numIn(box, 'mo', 0, 240), kg = numIn(box, 'kg', 1, 20), kgRaw = sel(box, 'kg').trim(), fe = parseInt(sel(box, 'feeds'), 10) || 0, days = mo === null ? null : mo * 30.4375, bad = '';
+      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { days = dd; var mi = q(box, 'mo'); if (mi && document.activeElement !== mi) mi.value = Math.round(dd / 30.4375 * 10) / 10; } else bad = '생년월일이 오늘보다 뒤예요. 다시 확인해 주세요.'; }
+      else if (days === null) bad = '개월이나 생년월일을 넣으면 분유량이 나옵니다.';
+      if (bad) { ['per', 'feeds', 'daily', 'interval'].forEach(function (k) { out(box, k, '—'); }); out(box, 'note', bad); var x0 = box.querySelector('.res-x'); if (x0) x0.hidden = true; feedTimes(box, null); babyRank(box, null, null); return; }
       var p = M.formulaPlan(days, kg, fe), mm = Math.max(0, Math.min(12, Math.floor(days / 30.4375))), link = box.querySelector('[data-out="link"]');
+      feedTimes(box, p.stage === 'weight' && !kg ? null : p, days, fe); babyRank(box, days / 30.4375, kg);
       if (p.stage === 'week1') { out(box, 'per', '30~60ml'); out(box, 'feeds', '8~12회'); out(box, 'daily', '—'); out(box, 'interval', '2~3시간'); out(box, 'note', '태어나서 1주까지는 1회 30~60ml로 시작해 배고파할 때마다 먹입니다(미국 CDC·소아과학회). 몸무게로 계산하는 하루 총량은 1주가 지난 뒤부터 봅니다.'); }
       else if (p.stage === 'weight') {
-        if (!kg) { ['per', 'feeds', 'daily', 'interval'].forEach(function (k) { out(box, k, '—'); }); out(box, 'note', '몸무게를 넣으면 하루 총량과 1회량이 나옵니다.'); }
+        if (!kg) { ['per', 'feeds', 'daily', 'interval'].forEach(function (k) { out(box, k, '—'); }); out(box, 'note', kgRaw ? '몸무게를 kg으로 확인해 주세요(예: 5.6).' : '몸무게를 넣으면 하루 총량과 1회량이 나옵니다.'); }
         else { out(box, 'per', p.per + 'ml'); out(box, 'feeds', p.feeds + '회'); out(box, 'daily', num(p.daily) + 'ml'); out(box, 'interval', '평균 ' + p.hours + '시간'); out(box, 'note', (p.capped ? '몸무게로는 ' + num(p.raw) + 'ml지만 하루 960ml를 넘기지 않게 잡았습니다. ' : '') + (kg < 2.5 ? '2.5kg 미만이면 병원에서 정한 양을 먼저 따르세요. ' : '') + (fe || !p.range ? '' : '이 개월에는 보통 하루 ' + p.range.feeds[0] + '~' + p.range.feeds[1] + '회 먹고, 그렇게 나누면 1회 ' + p.range.per[0] + '~' + p.range.per[1] + 'ml 범위입니다. ') + '1kg당 하루 165ml 기준입니다. 아기가 덜 먹거나 더 찾으면 아기에게 맞춰 주세요.'); }
       } else if (p.stage === 'solids') { out(box, 'per', '180~240ml'); out(box, 'feeds', p.feeds[0] === p.feeds[1] ? p.feeds[0] + '회' : p.feeds[0] + '~' + p.feeds[1] + '회'); out(box, 'daily', num(p.daily[0]) + '~' + num(p.daily[1]) + 'ml'); out(box, 'interval', '이유식 사이'); out(box, 'note', p.solids + '와 함께 먹는 시기입니다. 이유식을 잘 먹을수록 분유는 줄어듭니다.'); }
       else { out(box, 'per', '—'); out(box, 'feeds', '—'); out(box, 'daily', '우유 ' + p.milk[0] + '~' + p.milk[1] + 'ml'); out(box, 'interval', '끼니 사이'); out(box, 'note', '돌이 지나면 분유 대신 생우유와 밥(하루 3끼 + 간식 2회)으로 바꿉니다.'); }
       var rx = box.querySelector('.res-x'), fo = box.querySelector('[data-out="feeds"]'); if (rx && fo) rx.hidden = fo.textContent === '—';
       if (link) { link.href = '/baby/formula/' + mm + '/'; link.textContent = mm === 12 ? '돌 아기 우유량 →' : (mm ? '생후 ' + mm + '개월' : '신생아') + ' 분유량 표 →'; }
-    });
+    }
+    if (fed && lastEl) { fed.addEventListener('click', function () { var n = new Date(); lastEl.value = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); lastEl.dispatchEvent(new Event('input', { bubbles: true })); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) calc(); }); }
+    bind(box, calc);
   });
 
   /* 어린이·청소년 백분위 (만 3~18세, 2017 소아청소년 성장도표) */

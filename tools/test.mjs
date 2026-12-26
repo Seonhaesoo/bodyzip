@@ -198,7 +198,7 @@ ok(G.percentileRow('length', 'm', 6).length === 9 && G.percentileRow('length', '
   { const p = FM.formulaPlan(76, 5.6); ok(p.stage === 'weight' && p.feeds === 6 && p.daily === 920 && p.per === 150, '2개월 반 5.6kg → 하루 920ml · 6회 · 1회 150ml', JSON.stringify(p)); }
   { const p = FM.formulaPlan(76, 5.6, 5); ok(p.feeds === 5 && p.per === 180, '횟수를 5회로 바꾸면 1회 180ml', p.per); }
   { const p = FM.formulaPlan(140, 7.5); ok(p.capped && p.daily === 960 && p.per === 190, '4개월 7.5kg은 960ml 상한 · 5회 · 1회 190ml', JSON.stringify(p)); }
-  { const p = FM.formulaPlan(200, 8); ok(p.stage === 'solids' && p.feeds.join() === '3,4' && p.daily.join() === '540,960', '6개월 이후 이유식 2회 + 분유 3~4회', JSON.stringify(p)); }
+  { const p = FM.formulaPlan(200, 8); ok(p.stage === 'solids' && p.feeds.join() === '4,5' && p.daily.join() === '720,960', '6개월 이후 이유식 2회 + 분유 4~5회', JSON.stringify(p)); }
   ok(FM.formulaPlan(380, 10).stage === 'milk', '돌 이후는 생우유');
   { const r = FM.perRange(2.5, 5.6); ok(r.feeds.join() === '6,7' && r.per.join() === '130,150' && r.daily === 920 && FM.formulaPlan(76, 5.6).range.per.join() === '130,150', '2개월 5.6kg 1회량 범위 130~150ml (6~7회)', JSON.stringify(r));
     const c = FM.perRange(5.5, 7.5); ok(c.feeds.join() === '4,5' && c.per.join() === '190,240' && c.daily === 960, '5개월 7.5kg은 960ml 상한 · 4~5회 · 190~240ml', JSON.stringify(c));

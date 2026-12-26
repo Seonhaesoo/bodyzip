@@ -12,7 +12,7 @@ export const FEEDS_TEXT = FEEDS_RANGE.map(([a, b]) => `${a}~${b}회`);
 /* 6~12개월 — 이유식과 함께. 1회 180~240ml(AAP 6개월 무렵), 횟수는 이유식 단계에 따라 줄어든다.
  * 라벨은 모두 '회'로 끝나게 둔다 — 페이지에서 뒤에 '와·를'을 붙인다 */
 export const SOLIDS = {
-  6: { solids: '이유식 2회', feeds: [3, 4] },
+  6: { solids: '이유식 2회', feeds: [4, 5] },
   7: { solids: '이유식 2회', feeds: [3, 4] },
   8: { solids: '이유식 2~3회', feeds: [3, 3] },
   9: { solids: '이유식 3회', feeds: [2, 3] },
