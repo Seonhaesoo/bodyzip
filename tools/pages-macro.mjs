@@ -24,6 +24,7 @@ export function buildMacro(ctx) {
 <label class="ye-f"><span>목표</span>${sel('mc-goal', [['keep', '유지'], ['lose', '감량 (하루 −500kcal)'], ['gain', '증량 (하루 +300kcal)']], 'keep')}</label>
 <label class="ye-f"><span>배분</span>${sel('mc-split', M.SPLITS.map((s) => [s.key, s.label]), 'balanced')}</label>
 </div>
+${ctx.KEEP}
 </form>
 <div class="hero"><div class="hero-label" id="mc-label">하루 섭취 칼로리</div><div class="hero-num"><span class="num" id="mc-kcal">0</span><span class="unit">kcal</span></div><div class="hero-sub" id="mc-sub">계산 중</div></div>
 <div class="tiles"><div class="tile"><small>탄수화물</small><span class="num" id="mc-c">—</span></div><div class="tile"><small>단백질</small><span class="num" id="mc-p">—</span></div><div class="tile"><small>지방</small><span class="num" id="mc-f">—</span></div></div>
@@ -48,5 +49,5 @@ ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량 계�
 <p class="note">비율은 ${'<a href="' + MOHW_2025 + '" target="_blank" rel="noopener">보건복지부 「영양소 적정 섭취기준 개정」 보도자료</a>'}(2025.12.31, 2025 한국인 영양소 섭취기준)의 에너지적정비율입니다. 하루 칼로리는 Mifflin-St Jeor 기초대사량 × 활동계수(/bmr/ 과 같은 식)로 구했고, 감량은 하루 500kcal를 빼되 기초대사량·여 1,200·남 1,500kcal 아래로는 내리지 않습니다. 참고용 정보이며 질환이 있거나 임신·수유 중이면 의사·영양사와 상의하세요. <a href="/method/">계산 기준 보기</a></p>`;
   const title = '탄단지 계산기 — 하루 탄수화물·단백질·지방 몇 g? (2025 영양소 섭취기준 비율)';
   const desc = `키·몸무게·나이·활동량을 넣으면 하루 칼로리와 탄수화물·단백질·지방 g이 나옵니다. 2025 한국인 영양소 섭취기준에서 탄수화물 50~65%, 단백질 10~20%, 지방 15~30%로 바뀐 비율 기준. 하루 2,000kcal면 단백질 ${ex.range.protein[0]}~${ex.range.protein[1]}g.`;
-  write('/macro/', shell({ url: '/macro/', og: 'bmr', nav: 'bmr', modified: '2026-11-28', title, desc, body, scripts: ['/js/engine.js', '/js/macro.js'] }));
+  write('/macro/', shell({ url: '/macro/', og: 'bmr', nav: 'bmr', modified: '2026-11-28', title, desc, body, scripts: ['/js/remember.js', '/js/engine.js', '/js/macro.js'] }));
 }

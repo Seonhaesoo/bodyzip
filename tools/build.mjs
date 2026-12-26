@@ -316,7 +316,7 @@ function bmiIndex() {
 ${crumb([['/', '홈'], [null, 'BMI']])}
 <h1 class="title">BMI 계산표 — 키별 정상 체중과 표준체중</h1>
 <p class="meta">대한비만학회 2022 기준 · 키 140~200cm · 몸무게 ${WMIN}~${WMAX}kg</p>
-<form class="quick" data-quick="hw"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="numeric" placeholder="65"><span>kg</span></div><button class="btn" type="submit">BMI 보기</button></div></form>
+<form class="quick" data-quick="hw"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="numeric" placeholder="65"><span>kg</span></div><button class="btn" type="submit">BMI 보기</button></div>${KEEP}</form>
 ${lead('BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 한국 기준으로 18.5 미만은 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25 이상 비만입니다. 키를 누르면 몸무게별 BMI 표와 나이별 기초대사량이 나옵니다.')}
 ${section('키별 정상 체중', 'kg · 5cm 간격 (사이 키는 검색창에)', table(['키', '정상 체중', '표준체중 남', '표준체중 여'], rows))}
 ${ad()}
@@ -337,10 +337,12 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>어린이·청소년도 같은 기준인가요?</b> 아닙니다. 만 18세 이하는 성별·나이별 성장도표의 백분위수(95 이상 비만)를 씁니다. 이 표는 성인 기준입니다.</p>
 </div>`)}
 ${NOTE_BMI}`;
-  write('/bmi/', shell({ url: '/bmi/', title: `BMI 계산표 — 키별 정상 체중·표준체중과 몸무게별 판정 (${YEAR})`, desc: '키 140~200cm의 정상 체중 범위와 표준체중, 몸무게별 BMI 판정을 대한비만학회 기준으로 정리했습니다. 키와 몸무게만 넣으면 바로 나옵니다.', body, nav: 'bmi' }));
+  write('/bmi/', shell({ url: '/bmi/', title: `BMI 계산표 — 키별 정상 체중·표준체중과 몸무게별 판정 (${YEAR})`, desc: '키 140~200cm의 정상 체중 범위와 표준체중, 몸무게별 BMI 판정을 대한비만학회 기준으로 정리했습니다. 키와 몸무게만 넣으면 바로 나옵니다.', body, nav: 'bmi', scripts: ['/js/remember.js'] }));
 }
 
 /* ---------- 기초대사량 · 체지방 (그 자리 계산) ---------- */
+/* 2026-12-26 넣은 값 기억하기 — 체크했을 때만 이 기기에(src/js/remember.js). /bmi/·/bmr/·/bodyfat/·/macro/ 가 같은 값을 쓴다 */
+const KEEP = `<div class="ye-checks"><label><input type="checkbox" data-keep><b style="font-weight:inherit">넣은 값 기억하기 · <small>이 기기에만 두고 다른 계산기에도 채워 드려요. 체크를 풀면 지워요</small></b></label></div>`;
 function bmrPage() {
   const rows = [['m', 170, 65], ['m', 175, 75], ['m', 180, 80], ['f', 155, 50], ['f', 160, 55], ['f', 165, 60]].map(([s, h, w]) => { const b = B.bmr(s, h, w, 30); return { cells: [`${s === 'm' ? '남' : '여'} ${h}cm ${w}kg`, num(b), num(B.tdee(b, 'sedentary')), num(B.tdee(b, 'light')), num(B.tdee(b, 'moderate'))] }; });
   const body = `
@@ -359,6 +361,7 @@ ${crumb([['/', '홈'], [null, '기초대사량']])}
 <div class="tiles"><div class="tile"><small>기초대사량</small><span class="num" data-out="bmr"></span></div><div class="tile"><small>하루 필요 (유지)</small><span class="num" data-out="tdee"></span></div><div class="tile"><small>감량 섭취 (−500)</small><span class="num" data-out="lose"></span></div></div>
 <div class="tiles"><div class="tile"><small>증량 섭취 (+300)</small><span class="num" data-out="gain"></span></div><div class="tile"><small>단백질 권장</small><span class="num" data-out="protein"></span></div><div class="tile"><small>BMI</small><span class="num" data-out="bmi"></span></div></div>
 <div class="live-foot"><span>Harris-Benedict 식으로는 기초대사량 <b class="num" data-out="hb"></b>kcal</span><span>감량 섭취는 기초대사량 아래로 내리지 않습니다</span></div>
+${KEEP}
 </form>
 ${lead('기초대사량(BMR)은 아무것도 하지 않고 누워만 있어도 몸이 쓰는 에너지입니다. 여기에 활동량 계수를 곱한 것이 하루 필요 칼로리(TDEE)이고, 이보다 적게 먹으면 빠지고 많이 먹으면 늘어납니다. 하루 500kcal을 줄이면 한 주에 약 0.5kg이 빠집니다.')}
 ${section('예시', '30세 · kcal', table(['조건', '기초대사량', '거의 안 움직임', '가벼운 활동', '보통 활동'], rows))}
@@ -371,7 +374,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${section('이어서 계산하기', null, list([{ href: '/macro/', title: '탄단지 계산기', sub: '하루 칼로리를 탄수화물·단백질·지방 g으로' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별 판정' }, { href: '/food/', title: '음식 칼로리 사전', sub: '하루 섭취량을 채우는 음식들' }, { href: '/exercise/', title: '운동 소모 칼로리', sub: '몸무게·시간별' }]))}
 ${NOTE_BMI}`;
-  write('/bmr/', shell({ url: '/bmr/', title: '기초대사량 계산기 — 하루 필요 칼로리와 감량·증량 섭취량', desc: '성별·나이·키·몸무게·활동량을 넣으면 기초대사량(Mifflin-St Jeor)과 하루 필요 칼로리, 감량·증량 섭취 칼로리, 단백질 권장량이 바로 나옵니다.', body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
+  write('/bmr/', shell({ url: '/bmr/', title: '기초대사량 계산기 — 하루 필요 칼로리와 감량·증량 섭취량', desc: '성별·나이·키·몸무게·활동량을 넣으면 기초대사량(Mifflin-St Jeor)과 하루 필요 칼로리, 감량·증량 섭취 칼로리, 단백질 권장량이 바로 나옵니다.', body, nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/live.js'] }));
 }
 
 function bodyfatPage() {
@@ -390,6 +393,7 @@ ${crumb([['/', '홈'], [null, '체지방률']])}
 <label class="ye-f"><span>몸무게 (kg, 선택)</span><input data-k="w" type="text" inputmode="numeric" value=""></label>
 </div>
 <div class="tiles"><div class="tile"><small>체지방률</small><span class="num" data-out="pct"></span></div><div class="tile"><small>판정</small><span class="num" data-out="cat"></span></div><div class="tile"><small>체지방량 / 제지방량</small><span class="num"><span data-out="fat">—</span> / <span data-out="lean">—</span></span></div></div>
+${KEEP}
 </form>
 ${lead('줄자 하나로 체지방률을 어림하는 방법입니다. 미 해군이 신체검사에 쓰는 공식으로, 허리·목·키(여성은 엉덩이) 둘레로 계산하며 인바디와 대체로 ±3~4%p 안에서 맞습니다. 아침 공복에, 줄자를 피부에 붙이되 조이지 않게 재세요.')}
 ${section('판정 기준', 'ACE(미국운동협의회) 분류', table(['구분', '남성', '여성'], [{ cells: ['필수 지방', '2~5%', '10~13%'] }, { cells: ['운동선수', '6~13%', '14~20%'] }, { cells: ['건강', '14~17%', '21~24%'] }, { cells: ['평균', '18~24%', '25~31%'] }, { cells: ['비만', '25% 이상', '32% 이상'] }]))}
@@ -401,7 +405,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${section('이어서 계산하기', null, list([{ href: '/bmr/', title: '기초대사량·하루 칼로리', sub: '감량 섭취량' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별' }, { href: '/exercise/', title: '운동 소모 칼로리', sub: '몸무게·시간별' }]))}
 <p class="note">Hodgdon & Beckett(1984) 미 해군 공식입니다. 임신 중이거나 근육량이 매우 많은 경우 오차가 커집니다. <a href="/method/">계산 기준 보기</a></p>`;
-  write('/bodyfat/', shell({ url: '/bodyfat/', title: '체지방률 계산기 — 줄자로 재는 허리·목둘레 공식 (인바디 없이)', desc: '키·허리둘레·목둘레(여성은 엉덩이둘레)로 체지방률을 계산합니다. 미 해군 공식, 남녀 판정 기준, 체지방량과 제지방량.', body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
+  write('/bodyfat/', shell({ url: '/bodyfat/', title: '체지방률 계산기 — 줄자로 재는 허리·목둘레 공식 (인바디 없이)', desc: '키·허리둘레·목둘레(여성은 엉덩이둘레)로 체지방률을 계산합니다. 미 해군 공식, 남녀 판정 기준, 체지방량과 제지방량.', body, nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/live.js'] }));
 }
 
 /* ---------- 음식 칼로리 ---------- */
@@ -908,7 +912,7 @@ function docs() {
 <h2>한계</h2>
 <p>바디집의 숫자는 참고용입니다. BMI는 근육량을 반영하지 못하고, 칼로리는 조리법과 양에 따라 달라지며, 검진 수치는 한 번의 결과로 진단하지 않습니다. 임신·아기·아이 성장은 산부인과와 소아청소년과의 판단이, 반려동물은 수의사의 판단이 우선입니다. 혈중알코올농도 계산은 운전해도 된다는 보증이 아닙니다.</p>
 <h2>개인정보와 광고</h2>
-<p>계산기에 넣은 숫자는 서버로 보내지 않고 브라우저 안에서만 계산합니다. 체중·혈압 기록과 오늘 먹은 음식은 이 기기의 브라우저 저장소에만 남습니다. 방문 통계를 위해 Google 애널리틱스를 쓰고, 운영비를 위해 광고가 게재되거나 쿠팡 파트너스 링크로 수수료를 받을 수 있습니다. 물건 링크는 판정과 풀이에 영향을 주지 않습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
+<p>계산기에 넣은 숫자는 서버로 보내지 않고 브라우저 안에서만 계산합니다. 체중·혈압 기록과 오늘 먹은 음식, '넣은 값 기억하기'를 체크한 값은 이 기기의 브라우저 저장소에만 남습니다. 방문 통계를 위해 Google 애널리틱스를 쓰고, 운영비를 위해 광고가 게재되거나 쿠팡 파트너스 링크로 수수료를 받을 수 있습니다. 물건 링크는 판정과 풀이에 영향을 주지 않습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
 <h2>누가 만드나요</h2>
 <p>바디집은 한 사람이 기획하고 만들고 고치는 1인 운영 사이트입니다. 같은 운영자가 돈 계산 사전 <a href="${SISTERS.donpyo}/">돈표</a>와 사주 풀이 사이트 <a href="${SISTERS.saju}/">사주첩</a>도 운영합니다. 글과 표를 어떤 원칙으로 만드는지는 <a href="/editorial/">편집 원칙</a>에 적어 두었습니다.</p>
 <h2>고친 기록</h2>
@@ -972,7 +976,7 @@ dueIndex(); MONTHS.forEach(([m, d]) => duePage(m, d));
 ovIndex(); MONTHS.forEach(([m, d]) => ovPage(m, d));
 const babyDates = []; for (let k = 3 * 365; k >= 0; k--) babyDates.push(D.addDays(TODAY, -k));
 babyIndex(babyDates); babyDates.forEach(babyPage);
-const CTX = { write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
+const CTX = { KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
 buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
 embedPages();
