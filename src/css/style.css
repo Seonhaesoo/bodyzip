@@ -607,3 +607,4 @@ details.birth .ye-f { margin-top: 8px; }
   body.dk .cp-dyn.cp-dyn { background: var(--card); border-color: var(--line); }
   body.dk .cp-dyn.cp-dyn .cp-h { color: var(--ink); } body.dk .cp-dyn.cp-dyn .cp-note { color: var(--muted); }
 }
+@media (max-width: 340px) { .btn-row { flex-wrap: wrap; } .btn-row .btn { flex: 1 1 100%; } }
