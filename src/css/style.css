@@ -667,3 +667,12 @@ details.birth .ye-f { margin-top: 8px; }
 .qt-l b { font-size: 14px; } .qt-l small { font-size: 12.5px; } .qt-l span { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; }
 .qt-l .done::before { background: var(--green); border-color: var(--green); } .qt-l .done b, .qt-l .on span { color: var(--ink); } .qt-l .on::before { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-tint); } .qt-l .on b, .qt-l .on small { color: var(--green-deep); font-weight: 700; }
 .qt-k { display: block; margin-top: 6px; font-size: 14px; } .qt-k small { display: block; padding-left: 22px; font-size: 12.5px; color: var(--muted); }
+/* 2026-12-26 답을 먼저 크게 — 걸음 수·출산예정일·감량. 단식 시각 칸의 + 단추가 휴대폰에서 잘리던 것 */
+.fs-at .stepper { flex: 1 1 0; min-width: 0; } .fs-at .stepper input { flex: 1 1 0; width: 0; min-width: 0; }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles > .tile:first-child { grid-column: 1 / -1; background: var(--green); border-color: var(--green); padding: 16px; }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles > .tile:first-child small { color: #fff; opacity: .85; font-size: 13px; }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles > .tile:first-child .num { color: #fff; font-family: var(--sans); font-size: 27px; line-height: 1.25; word-break: keep-all; }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles > .tile:not(:first-child) .num { font-family: var(--sans); font-size: 17px; }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles > .tile:last-child:nth-child(odd) { grid-column: auto; }
+:is([data-live="steps"], [data-live="due"], [data-live="diet"]) > .tiles > .tile:last-child:nth-child(even) { grid-column: 1 / -1; }

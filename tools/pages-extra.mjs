@@ -203,7 +203,7 @@ ${NOTE('소모 칼로리 = MET 3.0 × 3.5 × 몸무게 ÷ 200 × 분. 보폭은 
   write('/steps/', shell({ og: 'steps', url: '/steps/', title: '걸음 수 칼로리 계산기 — 만보 걸으면 몇 칼로리·몇 km (몸무게·키별)', desc: `만보는 약 ${r.km}km, ${r.minutes}분, 60kg 기준 ${num(r.kcal)}kcal입니다. 1,000~30,000보를 걸음 수·몸무게·키별로 거리와 소모 칼로리로 환산했습니다.`, nav: 'exercise', scripts: ['/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/exercise/', '운동'], [null, '걸음 수']])}
 <h1 class="title">걸음 수 → 거리·칼로리</h1>
-<p class="meta">보폭 = 키 × 0.415 · 보통 걷기 시속 4km · MET 3.0</p>
+<p class="meta">걸음 수만 넣으면 몇 km를 걸었고 몇 kcal를 썼는지 나와요</p>
 ${stepsForm(10000)}
 ${lead(`만보는 키 170cm 기준 약 ${r.km}km, ${r.minutes}분이고 60kg 성인은 ${num(r.kcal)}kcal을 씁니다. 걸음 수를 누르면 몸무게·키별 표와 그만큼의 음식이 나옵니다.`)}
 ${section('걸음 수별', '60kg · 170cm', table(['걸음', '거리', '시간', '칼로리'], STEPS.map((s) => { const q = X.steps(s, 60, 170); return { cells: [`<a href="${stepUrl(s)}">${num(s)}보</a>`, `${q.km}km`, `${q.minutes}분`, `${num(q.kcal)}kcal`], cls: s === 10000 ? 'on' : '' }; })))}
@@ -284,7 +284,7 @@ ${section('이어서', null, list([{ href: '/guide/child-height/', title: '우�
   write('/child-height/', shell({ og: 'child', url: '/child-height/', modified: '2026-11-11', title: '아이 키 예측 계산기 — 부모 키로 아들·딸 예상 키 (중간 부모 키 공식)', desc: '아빠 키와 엄마 키를 넣으면 아들·딸의 예상 성인 키와 95% 범위가 나오고 결과 카드로 저장·공유할 수 있습니다. 아빠 160~190cm × 엄마 150~175cm 조합표.', nav: 'baby', scripts: ['/js/engine.js', '/js/live.js', '/js/child-card.js'], body: `
 ${crumb([['/', '홈'], [null, '아이 키 예측']])}
 <h1 class="title">아이 키 예측</h1>
-<p class="meta">중간 부모 키 공식 · 아들 (아빠+엄마+13)÷2 · 딸 (아빠+엄마−13)÷2 · ±8.5cm</p>
+<p class="meta">엄마 아빠 키로 어림해요. 열에 아홉 넘게 위아래 8.5cm 안에 들어요</p>
 ${chForm(175, 162)}
 ${chCard}
 ${lead('아이의 최종 키는 유전이 70~80%를 결정합니다. 부모 키로 어림하는 가장 단순한 방법이 중간 부모 키 공식이며, 실제 키는 예측값 앞뒤 8.5cm 안에 약 95%가 들어갑니다. 아래 표에서 아빠 키를 고르면 엄마 키별 페이지가 열립니다.')}
