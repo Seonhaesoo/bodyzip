@@ -716,7 +716,7 @@ ${section('개월수 세는 법', null, `<div class="doc">
 </div>`)}
 <details class="hw-d"><summary>생일별 일정표에서 찾기</summary>${Object.entries(byMonth).map(([k, list]) => `<p class="sub">${k}</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${list.map((dt) => `<a class="chip" style="min-width:0;padding:4px 8px" href="${babyUrl(dt)}">${dt.getUTCDate()}일</a>`).join('')}</div>`).join('\n')}</details>
 ${babyChain('/baby/')}
-${section('함께 보면 좋은 것', null, list([{ href: '/baby/month/', title: '개월별 발달', sub: '0~36개월 평균 키·몸무게' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '개월·몸무게로 1회량과 하루 총량' }, { href: '/baby/percentile/', title: '아기 성장 백분위', sub: '몸무게·키가 또래 100명 중 몇 번째' }, { href: '/baby/card/', title: '100일·돌 카드 만들기', sub: '카톡·인스타용 이미지' }, { href: '/kids/', title: '아이 키 백분위', sub: '만 3세부터 · 부모 키로 예상 키까지' }]))}`;
+${section('함께 보면 좋은 것', null, list([{ href: '/baby/month/', title: '개월별 발달', sub: '0~36개월 평균 키·몸무게' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '개월·몸무게로 1회량과 하루 총량' }, { href: '/baby/percentile/', title: '아기 성장 백분위', sub: '몸무게·키가 또래 100명 중 몇 번째' }, { href: '/baby/card/', title: '100일·돌 카드 만들기', sub: '카톡·인스타용 이미지' }, { href: '/kids/', title: '아이 키 백분위', sub: '만 3세부터 · 부모 키로 예상 키까지' }, { href: 'https://filecheop.com/guide/baby-passport-photo/', title: '아기 여권사진 찍는 법 (파일첩)', sub: '자매 사이트 · 눕혀서 찍기, 규격' }]))}`;
   write('/baby/', shell({ url: '/baby/', modified: '2026-12-26', title: '아기 개월수 계산기 — 오늘 몇 개월 며칠, 다음 예방접종·영유아검진 날짜', desc: '아기 생일만 넣으면 오늘 몇 개월 며칠인지, 태어난 지 며칠째인지 바로 나옵니다. 다음 예방접종과 영유아 건강검진 날짜, 100일·돌까지 남은 날도 함께. 질병관리청 2026 표준 일정 기준.', body, nav: 'baby', scripts: ['/js/engine.js', '/js/baby-keep.js', '/js/live.js'] }));
 }
 

@@ -432,7 +432,7 @@ ${planForm}
 ${section('감량 kg별 기간', '하루 500kcal · 오늘 시작', table(['뺄 몸무게', '기간', '날수', '목표일'], DIET_KG.map((kg) => { const q = X.dietPlan(kg, 0, 500), e = D.addDays(TODAY, q.days); return { cells: [`<a href="${dietUrl(kg)}">${kg}kg</a>`, `${q.weeks}주`, `${q.days}일`, `${e.getUTCFullYear()}.${e.getUTCMonth() + 1}.${e.getUTCDate()}`], cls: kg === 5 ? 'on' : '' }; })))}
 ${section('새해 1월 1일에 시작하면', '2027-01-01 시작 · 체지방 1kg ≈ 7,700kcal로 어림한 그날까지 빠지는 양', table(['그날까지', '날수', '하루 300kcal', '하루 500kcal', '하루 750kcal'], [['설 연휴 전 (2월 5일)', '2027-02-05'], ['3월 1일', '2027-03-01'], ['봄 (5월 1일)', '2027-05-01'], ['여름휴가 (7월 15일)', '2027-07-15']].map(([lab, d]) => { const n = Math.round((Date.parse(d) - Date.parse('2027-01-01')) / 864e5); return { cells: [lab, `${n}일`, ...[300, 500, 750].map((k) => `${(n * k / 7700).toFixed(1)}kg`)] }; })) + '<p class="note">새해 목표는 하루 500kcal(주 0.45kg) 안쪽이 오래 갑니다. 하루 섭취가 기초대사량(여 1,200·남 1,500kcal) 아래로 내려가면 근육이 먼저 빠지고 요요가 오기 쉽습니다. 내 기초대사량은 <a href="/bmr/">기초대사량 계산기</a>로 확인하세요.</p>')}
 ${ad()}
-${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량·하루 칼로리', sub: '결손을 만들 기준 숫자' }, { href: '/steps/', title: '걸음 수 칼로리', sub: '만보는 몇 칼로리' }, { href: '/guide/bmr-diet/', title: '기초대사량보다 적게 먹으면 왜 살이 안 빠지나', sub: '서재' }]))}` }));
+${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량·하루 칼로리', sub: '결손을 만들 기준 숫자' }, { href: '/steps/', title: '걸음 수 칼로리', sub: '만보는 몇 칼로리' }, { href: '/guide/bmr-diet/', title: '기초대사량보다 적게 먹으면 왜 살이 안 빠지나', sub: '서재' }, { href: 'https://filecheop.com/form/meal/', title: '일주일 식단표 양식 (파일첩)', sub: '자매 사이트 · 한글·PDF로 저장' }]))}` }));
 
   /* ---------- 나이별 권장 칼로리 ---------- */
   /* 목표 체중까지 — 빌드 때 계산한 보기: 여 30세 162cm 65→58kg(표), 남 35세 175cm 85→75kg(문장), 하한선에 걸리는 보기 여 50세 155cm 52→47kg */
@@ -458,6 +458,6 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 <p><b>65세 이상은 줄어들지만 단백질은 유지.</b> 근육 손실을 막으려면 몸무게 1kg당 단백질 1~1.2g을 권합니다.</p>
 <p><b>청소년 남자 15~18세가 가장 많이 먹어야 하는 시기</b>(2,700kcal)입니다. 다이어트를 한다면 이 시기는 피하세요.</p>
 </div>`)}
-${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량 계산기', sub: '내 키·몸무게·활동량으로' }, { href: '/diet/', title: '다이어트 기간', sub: '감량 kg별 · 500kcal 만드는 운동과 음식' }, { href: '/macro/', title: '탄단지 계산기', sub: '하루 탄수화물·단백질·지방 g (2025 기준)' }, { href: '/water/', title: '물 · 단백질 권장량', sub: '몸무게별' }, { href: '/food/', title: '음식 칼로리 사전', sub: '하루 섭취량을 채우는 음식' }]))}
+${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량 계산기', sub: '내 키·몸무게·활동량으로' }, { href: '/diet/', title: '다이어트 기간', sub: '감량 kg별 · 500kcal 만드는 운동과 음식' }, { href: '/macro/', title: '탄단지 계산기', sub: '하루 탄수화물·단백질·지방 g (2025 기준)' }, { href: '/water/', title: '물 · 단백질 권장량', sub: '몸무게별' }, { href: '/food/', title: '음식 칼로리 사전', sub: '하루 섭취량을 채우는 음식' }, { href: 'https://filecheop.com/form/meal/', title: '일주일 식단표 양식 (파일첩)', sub: '자매 사이트 · 한글·PDF로 저장' }]))}
 <p class="note">「2020 한국인 영양소 섭취기준」(보건복지부·한국영양학회)의 에너지 필요추정량을 100kcal 단위로 정리했습니다. 목표 체중 계산은 Mifflin-St Jeor 기초대사량 × 활동계수, 1kg ≈ 7,700kcal 근사치, 섭취 하한 = 기초대사량과 여 1,200·남 1,500kcal 중 큰 값. 개인의 필요량은 체격·활동량·건강 상태에 따라 다르며 참고용 정보입니다. 진단이나 처방을 대신하지 않습니다. <a href="/method/">계산 기준 보기</a></p>` }));
 }
