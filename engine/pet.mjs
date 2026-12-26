@@ -30,10 +30,11 @@ export const SENIOR_CARE = {
 };
 export const SENIOR_SIGNS = '방향을 잃고 헤매기, 밤낮이 바뀜, 안 하던 배변 실수, 절뚝거림, 만져지는 혹, 갑자기 빠지는 몸무게';
 /* 화면용 — 시기 이름, 노령기 여부, 노령기까지 남은 햇수, 챙길 것. 노령기 전에는 자료로 확인한 말만(접종·사료량은 다른 계산기로 보낸다) */
+const leftText = (y) => { const m = Math.max(1, Math.round(y * 12)); return m < 12 ? `${m}개월` : m % 12 && m < 36 ? `${Math.floor(m / 12)}년 ${m % 12}개월` : `${Math.round(m / 12)}년`; };
 export function petCare(kind, years, size = 'small') {
   const at = seniorAt(kind, size), senior = years >= at, nm = kind === 'cat' ? '고양이' : '강아지';
   return { stage: petStage(kind, years, size).split(' —')[0], senior, at, left: senior ? 0 : Math.ceil(at - years),
-    tips: senior ? SENIOR_CARE[kind === 'cat' ? 'cat' : 'dog'] : [['노령기', `${at}살부터. ${Math.ceil(at - years)}년 남았어요`], years < 1 ? ['접종', `첫해 ${nm} 예방접종 날짜를 챙길 때예요`] : ['사료', '하루 몇 g인지 사료량 계산에서 몸무게로 확인하세요']] };
+    tips: senior ? SENIOR_CARE[kind === 'cat' ? 'cat' : 'dog'] : [['노령기', `${at}살부터. ${leftText(at - years)} 남았어요`], years < 1 ? ['접종', `첫해 ${nm} 예방접종 날짜를 챙길 때예요`] : ['사료', '하루 몇 g인지 사료량 계산에서 몸무게로 확인하세요']] };
 }
 export function petStage(kind, years, size = 'small') {
   const seniorAt = kind === 'cat' ? 11 : size === 'large' ? 7 : size === 'medium' ? 8 : 10;

@@ -3,6 +3,7 @@
 
 /* ---------- 혈압 ---------- */
 export const BP_LEVELS = [
+  { key: 'low', label: '낮은 혈압', note: '90/60보다 낮아요. 불편한 데가 없으면 걱정하지 않아도 되는 경우가 많아요. 어지럽거나 일어설 때 핑 돌고 기운이 없으면 진료를 받으세요. 정신이 흐려지거나 쓰러지면 바로 119에 전화하세요.' },
   { key: 'normal', label: '정상혈압', note: '가장 좋은 상태입니다. 2년마다 재세요.' },
   { key: 'attention', label: '주의혈압', note: '아직 고혈압은 아니지만 혈압이 오르기 시작한 단계입니다. 싱겁게 먹고 체중을 관리하세요.' },
   { key: 'pre', label: '고혈압 전단계', note: '생활습관 교정이 필요한 구간입니다. 6개월~1년마다 재고 짜게 먹지 않도록 하세요.' },
@@ -15,7 +16,8 @@ export function bloodPressure(sys, dia) {
   /* 두 칸을 바꿔 넣은 값으로는 판정하지 않는다 — 80/120 을 '고혈압 위기'로 읽던 것(2026-12-26) */
   if (!(sys > dia)) return { sys, dia, pulse: null, key: 'ask', label: '두 칸이 바뀌지 않았나요?', note: '앞 칸이 수축기(높은 쪽), 뒤 칸이 이완기(낮은 쪽)예요. 바로 넣으면 판정이 나옵니다.', isolated: false, high: false };
   let key;
-  if (sys >= 180 || dia >= 120) key = 'crisis';
+  if (sys < 90 || (dia < 60 && sys < 120)) key = 'low';   /* 85/55 를 '가장 좋은 상태'로 읽던 것 (2026-12-26) */
+  else if (sys >= 180 || dia >= 120) key = 'crisis';
   else if (sys >= 160 || dia >= 100) key = 'stage2';
   else if (sys >= 140 || dia >= 90) key = 'stage1';
   else if (sys >= 130 || dia >= 80) key = 'pre';

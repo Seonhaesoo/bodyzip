@@ -5,7 +5,7 @@
   var num = M.num;
   function q(box, k) { return box.querySelector('[data-k="' + k + '"]'); }
   function out(box, k, v) { var el = box.querySelector('[data-out="' + k + '"]'); if (el) el.textContent = v; }
-  function val(box, k) { var el = q(box, k); return el ? parseFloat(String(el.value).replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0 : 0; }
+  function val(box, k) { var el = q(box, k); return el ? parseFloat(String(el.value).normalize('NFKC').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0 : 0; }
   function sel(box, k) { var el = q(box, k); return el ? el.value : ''; }
   function dateOf(box, k) { var v = sel(box, k); if (!v) return null; var p = v.split('-').map(Number); return M.utc(p[0], p[1], p[2]); }
   function rk(p) { return (M.rankText || M.kidsRank)(p); }   /* 엔진 파일이 한발 늦게 갱신돼도 멈추지 않게 */
@@ -63,9 +63,9 @@
       var marks = [['100일', M.addDays(b, 99)], ['200일', M.addDays(b, 199)], ['첫돌', M.addMonths(b, 12)], ['두 돌', M.addMonths(b, 24)], ['세 돌', M.addMonths(b, 36)]].filter(function (m) { return m[1] >= t; })[0];
       out(box, 'mark', marks ? (M.diffDays(t, marks[1]) ? marks[0] + '까지 D-' + M.diffDays(t, marks[1]) + ' · ' + day(marks[1]) : '오늘이 ' + marks[0] + '이에요') : '');
       if (box.querySelector('[data-out="shot"]') && M.babyPlan) {
-        var p = M.babyPlan(b, t), s = p.nextShot;
-        if (p.nowShots.length) part('shot', true, '지금 맞는 시기' + (s ? ' · 다음은 ' + day(s.from) + '(' + s.at + ')' : ''), '예방접종 ' + p.nowShots.length + '가지', p.nowShots.join(' · '));
-        else part('shot', true, '다음 예방접종' + (s ? ' · ' + day(s.from) + '부터' : ''), s ? s.at + ' 접종 D-' + num(s.left) : '표준 일정이 모두 지났어요', s ? s.shots.map(function (x) { return x.name; }).join(' · ') : '');
+        var p = M.babyPlan(b, t), s = p.nextShot, flu = a.months >= 7 ? ' · 독감은 해마다 가을에' : '';
+        if (p.nowShots.length) part('shot', true, '지금 맞는 시기' + (s ? ' · 다음은 ' + day(s.from) + '(' + s.at + ')' : ''), '예방접종 ' + p.nowShots.length + '가지', p.nowShots.join(' · ') + flu);
+        else part('shot', true, '다음 예방접종' + (s ? ' · ' + day(s.from) + '부터' : ''), s ? s.at + ' 접종 D-' + num(s.left) : '표준 일정이 모두 지났어요', (s ? s.shots.map(function (x) { return x.name; }).join(' · ') : '') + flu);
         if (p.nowCheck) part('check', true, '지금 받는 시기', check(p.nowCheck), ''); else part('check', !!p.nextCheck, '다음 건강검진' + (p.nextCheck ? ' · ' + day(p.nextCheck.from) + '부터' : ''), p.nextCheck ? check(p.nextCheck) + ' D-' + num(p.nextCheck.left) : '');
         rows(p);
       }
@@ -178,22 +178,6 @@
       var g = M.alcoholGrams(d.ml * n, d.abv), r = M.bac(g, kg, sex, hrs);
       out(box, 'peak', r.peak + '%'); out(box, 'now', r.now + '%'); out(box, 'level', M.bacLevel(r.now).split(' (')[0]);
       out(box, 'drive', r.driveHours <= 0 ? '기준 미만' : '마지막 잔 뒤 ' + r.driveHours + '시간'); out(box, 'sober', '마지막 잔 뒤 ' + r.soberHours + '시간'); out(box, 'grams', Math.round(g) + 'g');
-      /* 느린 분해(0.010%p/h) 기준의 '더 늦은' 추정 — /alcohol/ 허브의 "언제쯤 술이 깰까" 칸 */
-      var hrsText = function (fast, slow) { return fast <= 0 ? '기준 미만' : fast + '~' + slow + '시간 뒤'; };
-      out(box, 'drive2', hrsText(r.driveHours, r.driveHoursSlow)); out(box, 'sober2', r.soberHours + '~' + r.soberHoursSlow + '시간 뒤');
-      out(box, 'nowslow', r.nowSlow + '%');
-      var clock = box.querySelector('[data-out="clock"]');
-      if (clock) {
-        var end = sel(box, 'end');
-        if (!/^\d{2}:\d{2}$/.test(end)) { clock.textContent = '마지막 잔 시각을 넣으면 느린 분해 기준으로 0.03% 아래가 되는 시각을 셈합니다.'; }
-        else if (r.peak <= 0.03) { clock.textContent = '최고 농도가 0.03%에 못 미치는 양입니다. 그래도 술을 마셨다면 운전은 하지 마세요.'; }
-        else {
-          var em = parseInt(end.slice(0, 2), 10) * 60 + parseInt(end.slice(3), 10);
-          var d1 = M.bacClock(em, r.driveHours), d2 = M.bacClock(em, r.driveHoursSlow), s2 = M.bacClock(em, r.soberHoursSlow);
-          var day = function (c) { return c.time + (c.nextDay ? ' (다음 날)' : ''); };
-          clock.textContent = '마지막 잔 ' + end + ' → 0.03% 아래는 빠르면 ' + day(d1) + ', 분해가 느린 사람은 ' + day(d2) + ' 무렵. 완전히 0이 되는 데는 ' + day(s2) + '까지도 걸립니다. 적어도 ' + d2.time + ' 전에는 핸들을 잡지 말고, 그 뒤라도 "운전해도 된다"는 뜻이 아니라 단속 기준 아래로 내려왔을 가능성이 생겼다는 뜻입니다.';
-        }
-      }
     });
   });
 
@@ -522,7 +506,10 @@
       var r = M.bloodPressure(s, d);
       out(box, 'label', r.label); out(box, 'pulse', r.pulse == null ? '—' : r.pulse + 'mmHg'); out(box, 'note', r.note);
       if (link) link.hidden = r.key === 'ask';
-      if (link) link.href = '/bp/' + nearOf(G2.sys, s) + '-' + nearOf(G2.dia, d) + '/';
+      if (link) { /* 만들어 둔 쪽은 수축기 90~180·이완기 50~120, 5 단위 (tools/pages-checkup.mjs) */
+        var r5 = function (v, a, b) { return Math.max(a, Math.min(b, Math.round(v / 5) * 5)); }, ps = r5(s, 90, 180), pd = r5(d, 50, 120);
+        if (pd < ps - 20) link.href = '/bp/' + ps + '-' + pd + '/'; else link.hidden = true;
+      }
     });
   });
 

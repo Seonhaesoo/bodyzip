@@ -13,8 +13,9 @@ import * as FV from '../engine/fever.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as DP from '../engine/diaper.mjs';
 import * as MC from '../engine/macro.mjs';
-import { makeBundle, makeFasting, makeHeart } from './bundle.mjs';
+import { makeBundle, makeFasting, makeHeart, makeOvulation, makeSleep, makeAlcohol, makeCaffeine, makeWater } from './bundle.mjs';
 import * as FS from '../engine/fasting.mjs';
+import * as fs5 from './forms-day.mjs';
 import * as HR from '../engine/heart.mjs';
 import { WEEKS } from '../data/pregnancy-weeks.mjs';
 import { MONTHS as BM } from '../data/baby-months.mjs';
@@ -375,6 +376,28 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   const starts = [...new Set(D.VACCINES.flatMap((v) => v.doses.map((x) => x[0])))].sort((x, y) => x - y).join(), plan = D.BABY_PLAN.filter((r) => r.shots.length).map((r) => r.m).join();
   ok(starts === plan && D.CHECKUPS.every((k) => D.BABY_PLAN.some((r) => r.check === k.key && (k.days != null ? r.d === k.days : r.m === k.m))), '아기 일정표와 접종·검진 자료의 시작 시기가 같음', [starts, plan]);
   ok(W.Bodyzip.babyPlan(b, D.utc(2027, 1, 17)).nowShots.join() === c.nowShots.join(), '아기 일정 — 브라우저 묶음도 같은 값'); }
+
+/* 배란일·수면·술·카페인·물 첫 화면 (2026-12-26) */
+{ const CY = await import('../engine/cycle.mjs'), L = D.utc(2026, 12, 16), i = (d) => D.iso(d);
+  let bad = []; for (let len = 20; len <= 45; len++) { const a = CY.cycleAt(L, len, 0), b = D.cycle(L, len), n = CY.cycleAt(L, len, 1); if (i(a.ov) !== i(b.ovulation) || i(a.from) !== i(b.fertileStart) || i(a.to) !== i(b.fertileEnd) || i(a.next) !== i(b.next) || i(n.start) !== i(b.next)) bad.push(len);
+    const s = { lmp: L, len }; for (let k = 0; k <= len * 3; k++) { const dt = D.addDays(L, k), c = CY.cycleAt(L, len, Math.floor(k / len)), w = k === 0 ? 'start' : k % len === 0 ? 'period' : i(dt) === i(c.ov) ? 'ov' : dt >= c.from && dt <= c.to ? 'fertile' : ''; if (CY.dayKind(dt, s) !== w) bad.push([len, k]); } }
+  ok(!bad.length, '배란일 — 주기 20~45일 모두 원래 계산과 같고 달력 칸도 같음', bad.slice(0, 4));
+  const r = CY.cycleSpan(L, 26, 33), nth = (d) => D.diffDays(L, d) + 1;
+  ok(nth(r.from) === 8 && nth(r.to) === 22 && D.diffDays(L, r.nextFrom) === 26 && D.diffDays(L, r.nextTo) === 33, '들쭉날쭉한 주기 — 26·33일이면 8~22일째(안내서 예)', [nth(r.from), nth(r.to)]);
+  ok(i(CY.cycleSpan(L, 28, 28).from) === i(CY.cycleAt(L, 28, 0).from) && CY.dayKind(D.addDays(L, 26), { lmp: L, irregular: true, lo: 25, hi: 40 }) === 'both' && CY.dayKind(D.addDays(L, -1), { lmp: L, len: 28 }) === '', '들쭉날쭉 — 겹치는 날·시작 전');
+  const h = CY.monthHtml(2028, 2, { lmp: L, len: 28 }, L); ok((h.match(/<span/g) || []).length === 29 && (h.match(/<i>/g) || []).length === 2, '달력 — 2028년 2월 29일, 화요일 시작'); }
+{ const SL = await import('../engine/sleep.mjs'), hh = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); let bad = [];
+  for (let m = 0; m < 1440; m += 5) { const w = SL.sleepRows(m, 'wake', 'adult').map((r) => hh(r.time)).join(), b = SL.sleepRows(m, 'bed', 'adult').map((r) => hh(r.time)).join(); if (w !== X.bedtimes(Math.floor(m / 60), m % 60).map((r) => r.time).join() || b !== X.waketimes(Math.floor(m / 60), m % 60).map((r) => r.time).join()) bad.push(m); }
+  ok(!bad.length, '수면 — 하루 모든 시각에서 원래 계산과 같음', bad.slice(0, 4));
+  ok(SL.SLEEP_AGES.every((a) => { const r = SL.sleepRows(420, 'wake', a.key).find((x) => x.main); return r.fit === 'ok' && r.hours >= a.lo && r.hours <= a.hi; }) && SL.sleepRows(420, 'wake', 'adult')[2].fit === 'short' && SL.dayTime(1395) === '밤 11:15' && SL.dayTime(45) === '밤 12:45' && SL.dayTime(720) === '낮 12:00', '수면 — 답은 나이별 권장 시간 안, 6시간은 모자람'); }
+{ const DK = await import('../engine/drink.mjs'), r = X.bac(DK.sumGrams({ soju: 1 }), 70, 'm');
+  ok(near(DK.sumGrams({ soju: 1, beer: 2, x: 3 }), X.alcoholGrams(360, 0.165) + X.alcoholGrams(1000, 0.045), 1e-9) && DK.sumGrams({}) === 0, '술 — 여러 술 더하기');
+  ok(DK.sinceLast(1380, 480) === 540 && DK.sinceLast(1380, 1236) === -144 && DK.sinceLast(10, 1430) === -20 && DK.sinceLast(1430, 10) === 20 && DK.sinceLast(600, 600) === 0, '술 — 마지막 잔이 어제인지 오늘인지');
+  ok(DK.up10(r.soberHoursSlow * 60) === 630 && DK.up10(620) === 620 && DK.dayWord(-1) === '어제' && DK.dayWord(0) === '오늘' && DK.dayWord(1500) === '내일' && DK.dayWord(4400) === '3일 뒤', '술 — 늦은 쪽 10분으로 올림, 날 이름');
+  let bad = []; for (const g of [1, 8, 47, 200, 900]) for (const kg of [30, 70, 200]) for (const s of ['m', 'f']) for (const t of [null, -30, 0, 200, 9999]) { const b = X.bac(g, kg, s), v = DK.curveSvg(b, 1380, t); if (/NaN|undefined|Infinity/.test(v) || b.soberHoursSlow < b.soberHours) bad.push([g, kg, s, t]); } ok(!bad.length, '술 — 곡선에 깨진 값 없음', bad[0]);
+  const src = makeAlcohol() + fs5.alcoholForm(); ok(!/운전(할 수 있|해도 됩|해도 돼|해도 괜찮| 가능)/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), '술 — 운전해도 된다는 말이 없음'); }
+{ ok(B.waterAi('m', '19').drink === 1200 && B.waterAi('f', '75').total === 1800 && B.WATER_AI.every((r) => [r.m, r.f].every(([a, b]) => a < b)) && B.cupList(900).join() === '1,1,1,1,0.5' && B.cupList(1000).length === 5, '물 — 2025 섭취기준 값·컵 수', B.cupList(900));
+  for (const [n, js] of [['배란일', makeOvulation()], ['수면', makeSleep()], ['술', makeAlcohol()], ['카페인', makeCaffeine()], ['물', makeWater()]]) { let e = ''; try { new Function(js); new Function('document', js)({ querySelector: () => null }); } catch (x) { e = x.message; } ok(!e && !/^\s*(import|export) /m.test(js), n + ' — 화면 스크립트가 탈 없이 읽힘', e); } }
 
 console.log(`test: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

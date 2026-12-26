@@ -3,6 +3,7 @@ import * as D from '../engine/dates.mjs';
 import * as X from '../engine/extra.mjs';
 import * as G from '../engine/growth.mjs';
 import { num } from '../engine/fmt.mjs';
+import { caffeineForm } from './forms-day.mjs';
 import { MONTHS as BM } from '../data/baby-months.mjs';
 
 export const PCT_MONTHS = []; for (let m = 0; m <= 36; m++) PCT_MONTHS.push(m);
@@ -135,15 +136,14 @@ ${section('이어서', null, list([{ href: `/food/${k === 'americano' ? 'america
 ${NOTE('카페인 함량은 식약처 식품영양성분 DB와 주요 매장 공개 자료의 대표값이며 제품마다 다릅니다. 반감기 5시간은 성인 평균(3~7시간)입니다.')}`;
     write(url, shell({ og: 'caffeine', url, title, desc, body, nav: 'food', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
-  write('/caffeine/', shell({ og: 'caffeine', url: '/caffeine/', title: '카페인 계산기 — 오늘 마신 커피·에너지드링크 카페인과 잘 때 남는 양 (성인 400mg·임신 300mg)', desc: '아메리카노·믹스커피·캔커피·에너지드링크·콜라·녹차를 잔 수로 넣으면 오늘 카페인 총량, 기준 대비 비율, 잠자리에 들 때 남은 양이 나옵니다. 음료별 카페인표.', nav: 'food', scripts: ['/js/engine.js', '/js/live.js'], body: `
+  write('/caffeine/', shell({ og: 'caffeine', url: '/caffeine/', title: '카페인 계산기 — 오늘 마신 커피·에너지드링크 카페인과 잘 때 남는 양 (성인 400mg·임신 300mg)', desc: '아메리카노·믹스커피·캔커피·에너지드링크·콜라·녹차를 잔 수로 넣으면 오늘 카페인 총량, 기준 대비 비율, 잠자리에 들 때 남은 양이 나옵니다. 음료별 카페인표.', nav: 'food', modified: '2026-12-26', dark: true, scripts: ['/js/caffeine.js'], body: `
 ${crumb([['/food/', '칼로리'], [null, '카페인']])}
 <h1 class="title">오늘 카페인 얼마나</h1>
-<p class="meta">성인 400mg · 임신 300mg · 청소년 몸무게 × 2.5mg · 반감기 5시간</p>
-${cafForm('americano', 2)}
-${lead('아메리카노 두 잔이면 300mg으로 성인 기준의 4분의 3입니다. 마신 잔 수를 넣으면 총량과 기준 대비 비율, 잘 시각에 남아 있을 카페인이 나옵니다.')}
+${caffeineForm()}
 ${section('음료별 카페인', '1잔 · mg', table(['음료', '카페인', '400mg까지'], X.CAFFEINE.map((c) => ({ cells: [CAFFEINE_PAGES.includes(c.key) ? `<a href="${cafUrl(c.key, 1)}">${c.label}</a>` : c.label, `${c.mg}mg`, `${Math.floor(400 / c.mg)}잔`] }))))}
 ${ad()}
-${section('이어서', null, list([{ href: '/sleep/', title: '몇 시에 자야 할까', sub: '수면 주기' }, { href: '/food/', title: '음식 칼로리 사전', sub: '커피 칼로리' }, { href: '/pregnancy/week/', title: '임신 주차별 안내', sub: '임신 중 카페인 300mg' }]))}` }));
+${section('이어서', null, list([{ href: '/sleep/', title: '몇 시에 자야 할까', sub: '수면 주기' }, { href: '/food/', title: '음식 칼로리 사전', sub: '커피 칼로리' }, { href: '/pregnancy/week/', title: '임신 주차별 안내', sub: '임신 중 카페인 300mg' }]))}
+<p class="note">하루 기준은 식약처 최대 섭취 권고량(성인 400mg, 임신부 300mg, 어린이·청소년은 몸무게 1kg에 2.5mg)입니다. 함량은 식약처 식품영양성분 DB와 매장 공개 자료의 대표값이라 제품마다 다르고, 남는 양은 반감기 5시간(성인 평균 3~7시간)으로 어림했습니다.</p>` }));
 
   /* ---------- 금연 ---------- */
   const quitUrl = (d) => `/quit-smoking/${d}/`;

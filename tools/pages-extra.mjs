@@ -7,6 +7,7 @@ import * as X from '../engine/extra.mjs';
 import { valueAt } from '../engine/growth.mjs';
 import { kidsValue, kidsRound } from '../engine/kids.mjs';
 import { num } from '../engine/fmt.mjs';
+import { sleepForm as sleepFirst, sleepAges, alcoholForm } from './forms-day.mjs';
 import { FOODS } from '../data/foods.mjs';
 import { EXERCISES } from '../data/exercises.mjs';
 import { WEEKS } from '../data/pregnancy-weeks.mjs';
@@ -235,15 +236,19 @@ ${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 
 <p class="note">수면 주기 90분은 평균값이며, 계산은 참고용입니다. 만성 불면·코골이·주간 졸림은 수면클리닉 상담을 권합니다.</p>`;
     write(url, shell({ og: 'sleep', url, title, desc, body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
-  write('/sleep/', shell({ og: 'sleep', url: '/sleep/', title: '수면 시간 계산기 — 몇 시에 자야 개운할까 (90분 수면 주기 · 기상 시각별 취침 시각)', desc: '일어날 시각을 넣으면 90분 수면 주기에 맞춘 취침 시각이, 지금 누우면 언제 일어나야 하는지가 바로 나옵니다. 기상 5시~10시 30분 단위 표.', nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'], body: `
+  write('/sleep/', shell({ og: 'sleep', url: '/sleep/', title: '수면 시간 계산기 — 7시에 일어나려면 몇 시에 자야 할까 (90분 수면 주기)', desc: '일어날 시각을 고르면 몇 시에 누울지, 지금 누우면 몇 시에 일어날지가 바로 나옵니다. 90분 수면 주기에 잠드는 15분을 더하고 나이별 권장 수면 시간에 맞췄습니다. 기상 5시~10시 표.', nav: 'bmr', modified: '2026-12-26', dark: true, scripts: ['/js/sleep.js'], body: `
 ${crumb([['/', '홈'], [null, '수면']])}
 <h1 class="title">몇 시에 자야 개운할까</h1>
-<p class="meta">90분 수면 주기 · 잠드는 데 15분 · 얕은 잠에서 깨기</p>
-${sleepForm(7 * 60)}
-${lead('잠은 얕은 잠→깊은 잠→렘수면이 한 바퀴 도는 데 약 90분이 걸리고, 주기가 끝나는 얕은 잠 단계에서 깨면 개운합니다. 일어날 시각에서 90분 단위로 거꾸로 세고 잠드는 15분을 더 빼면 취침 시각입니다.')}
+${sleepFirst(7 * 60)}
 ${section('기상 시각별 취침 시각', '5주기(7.5시간) · 6주기(9시간)', table(['기상', '5주기', '6주기', '4주기'], WAKES.map((t) => { const b = X.bedtimes(Math.floor(t / 60), t % 60); return { cells: [`<a href="${sleepUrl(t)}">${hhmm(t)}</a>`, b[1].time, b[0].time, b[2].time], cls: t === 7 * 60 ? 'on' : '' }; })))}
+${section('나이별 권장 수면 시간', '하루 24시간 동안', table(['나이', '권장'], sleepAges.map((c) => ({ cells: c, cls: c[0] === '18~60세' ? 'on' : '' }))))}
 ${ad()}
-${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 수면 주기 계산', sub: '서재' }, { href: '/baby/month/', title: '아기 개월별 수면 시간', sub: '신생아 14~17시간부터' }]))}` }));
+${section('왜 90분인가요', null, `<div class="doc">
+<p><b>얕은 잠과 깊은 잠이 한 바퀴 도는 시간</b>이 90분 안팎이에요. 바퀴가 끝나는 얕은 잠에서 깨면 덜 멍합니다.</p>
+<p><b>사람마다 80~100분으로 달라요.</b> 시각이 잘 안 맞으면 15분씩 당기거나 늦춰 보세요. 바퀴 수를 맞추느라 덜 자는 것보다 충분히 자는 쪽이 먼저예요.</p>
+</div>`)}
+${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 수면 주기 계산', sub: '서재' }, { href: '/baby/month/', title: '아기 개월별 수면 시간', sub: '신생아 14~17시간부터' }]))}
+<p class="note">나이별 권장 시간은 <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터(CDC) 「About Sleep」</a>, 수면 주기 80~100분은 <a href="https://www.nhlbi.nih.gov/health/sleep/stages-of-sleep" target="_blank" rel="noopener">미국 국립심장폐혈액연구소(NHLBI)</a> 안내입니다. 90분은 평균 어림값입니다. 충분히 자도 졸리거나 잠들기 어려운 날이 이어지면 진료를 받아 보세요. <a href="/method/">계산 기준 보기</a></p>` }));
 
   /* ---------- 아이 키 예측 ---------- */
   const chUrl = (f, m) => `/child-height/${f}-${m}/`;
@@ -296,15 +301,13 @@ ${section('이어서', null, list([{ href: '/kids/', title: '아이 키 백분�
   const DR = Object.fromEntries(X.DRINKS.map((d) => [d.key, d]));
   const alUrl = (k, c) => `/alcohol/${k}/${c}/`;
   const alName = (k, c) => `${DR[k].label.split(' ')[0]} ${c}${k === 'wine' ? '잔' : '병'}`;
-  /* full: /alcohol/ 허브 — "언제쯤 술이 깰까" 칸(느린 분해 0.010%p/h 기준의 더 늦은 시간 + 마지막 잔 시각으로 시계 시각). 술별 페이지는 기존 모양 그대로 */
-  const alForm = (k, c, full = false) => `<form class="quick live" data-live="alcohol" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>위드마크 공식</span></div><div class="ye-grid"><label class="ye-f"><span>술</span><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === k ? ' selected' : ''}>${d.label}</option>`).join('')}</select></label><label class="ye-f"><span>양 (병·잔)</span><input data-k="n" type="text" inputmode="decimal" value="${c}"></label><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="70"></label><label class="ye-f"><span>마지막 잔 마신 지 (시간)</span><input data-k="hrs" type="text" inputmode="decimal" value="0"></label>${full ? '<label class="ye-f"><span>마지막 잔 시각 (선택)</span><input data-k="end" type="time"></label>' : ''}</div><div class="tiles"><div class="tile"><small>최고 농도</small><span class="num" data-out="peak"></span></div><div class="tile"><small>지금 농도</small><span class="num" data-out="now"></span></div><div class="tile"><small>판정</small><span class="num" data-out="level"></span></div></div>${full
-    ? `<div class="live-head" style="margin-top:12px"><b>언제쯤 술이 깰까</b><span>빠른 분해 0.015 ~ 느린 분해 0.010%p/시간 · 마지막 잔부터</span></div><div class="tiles"><div class="tile"><small>0.03% 아래로 (면허 정지 기준)</small><span class="num" data-out="drive2"></span></div><div class="tile"><small>0.00%까지</small><span class="num" data-out="sober2"></span></div><div class="tile"><small>알코올 양</small><span class="num" data-out="grams"></span></div></div><p class="sub" data-out="clock"></p><p class="sub warn"><b>이 시각은 "운전해도 되는 시각"이 아닙니다.</b> 사람마다 분해 속도 차이가 크고 공복·체질에 따라 농도는 더 높게 나올 수 있습니다. 술을 마셨다면 운전하지 않는 것이 유일하게 안전한 방법이고, 아침 출근길에도 숙취 운전 단속을 합니다.</p>`
-    : `<div class="tiles"><div class="tile"><small>0.03% 아래로 (마지막 잔부터)</small><span class="num" data-out="drive"></span></div><div class="tile"><small>완전 분해</small><span class="num" data-out="sober"></span></div><div class="tile"><small>알코올 양</small><span class="num" data-out="grams"></span></div></div>`}</form>`;
+  /* 술별 페이지의 계산 칸 — 허브 /alcohol/ 은 forms-day.mjs alcoholForm */
+  const alForm = (k, c) => `<form class="quick live" data-live="alcohol" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>위드마크 공식</span></div><div class="ye-grid"><label class="ye-f"><span>술</span><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === k ? ' selected' : ''}>${d.label}</option>`).join('')}</select></label><label class="ye-f"><span>양 (병·잔)</span><input data-k="n" type="text" inputmode="decimal" value="${c}"></label><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="70"></label><label class="ye-f"><span>마지막 잔 마신 지 (시간)</span><input data-k="hrs" type="text" inputmode="decimal" value="0"></label></div><div class="tiles"><div class="tile"><small>최고 농도</small><span class="num" data-out="peak"></span></div><div class="tile"><small>지금 농도</small><span class="num" data-out="now"></span></div><div class="tile"><small>판정</small><span class="num" data-out="level"></span></div></div><div class="tiles"><div class="tile"><small>0.03% 아래로 (마지막 잔부터)</small><span class="num" data-out="drive"></span></div><div class="tile"><small>완전 분해</small><span class="num" data-out="sober"></span></div><div class="tile"><small>알코올 양</small><span class="num" data-out="grams"></span></div></div></form>`;
   const ROWS = [['m', 60], ['m', 70], ['m', 80], ['m', 90], ['f', 50], ['f', 55], ['f', 60], ['f', 70]];
   for (const k of DRINK_PAGES) for (const c of DRINK_COUNTS) {
     const d = DR[k], url = alUrl(k, c), g = X.alcoholGrams(d.ml * c, d.abv), m70 = X.bac(g, 70, 'm'), f55 = X.bac(g, 55, 'f');
     const name = alName(k, c);
-    const title = `${name} 마시면 혈중알코올농도는? 70kg 남 ${m70.peak}% · 55kg 여 ${f55.peak}% — 운전은 ${m70.driveHours}~${f55.driveHours}시간 뒤`;
+    const title = `${name} 마시면 혈중알코올농도는? 70kg 남 ${m70.peak}% · 55kg 여 ${f55.peak}% — 다 깨는 데 ${m70.soberHours}~${f55.soberHours}시간`;
     const desc = `${name}(알코올 약 ${Math.round(g)}g)을 마시면 위드마크 공식으로 70kg 남성은 최고 ${m70.peak}%(${X.bacLevel(m70.peak)}), 55kg 여성은 ${f55.peak}%입니다. 마지막 잔부터 0.03% 아래로 내려오는 데 ${m70.driveHours}~${f55.driveHours}시간, 완전 분해까지 ${m70.soberHours}~${f55.soberHours}시간.`;
     const body = `
 ${crumb([['/alcohol/', '혈중알코올농도'], [null, name]])}
@@ -318,7 +321,7 @@ ${ad()}
 ${section('같은 술 다른 양', null, wrapChips(DRINK_COUNTS.map((x) => ({ label: alName(k, x), href: alUrl(k, x), on: x === c }))))}
 ${section('다른 술', `${c}${k === 'wine' ? '잔' : '병'} 기준`, wrapChips(DRINK_PAGES.filter((x) => x !== k).map((x) => ({ label: alName(x, c), href: alUrl(x, c) }))))}
 ${section('단속 기준', '도로교통법', table(['농도', '처분'], [{ cells: ['0.03% 이상', '면허 정지 · 1년 이하 징역 또는 500만원 이하 벌금'] }, { cells: ['0.08% 이상', '면허 취소 · 1~2년 징역 또는 500~1,000만원 벌금'] }, { cells: ['0.2% 이상', '면허 취소 · 2~5년 징역 또는 1,000~2,000만원 벌금'] }]))}
-${section('이어서', null, list([{ href: '/guide/alcohol-bac/', title: '소주 한 병 마시면 몇 시간 뒤 운전할 수 있나', sub: '서재 · 위드마크 공식' }, { href: `/food/${k === 'wine' ? 'wine' : k === 'beer' ? 'beer' : k}/`, title: `${DR[k].label.split(' ')[0]} 칼로리`, sub: '음식 칼로리 사전' }]))}
+${section('이어서', null, list([{ href: '/guide/alcohol-bac/', title: '소주 한 병 마시면 술은 언제 깨나', sub: '서재 · 위드마크 공식' }, { href: `/food/${k === 'wine' ? 'wine' : k === 'beer' ? 'beer' : k}/`, title: `${DR[k].label.split(' ')[0]} 칼로리`, sub: '음식 칼로리 사전' }]))}
 <p class="note">위드마크 공식(흡수율 90%, 남 0.68·여 0.55, 마지막 잔 뒤 흡수 1.5시간, 시간당 0.015%p 분해)의 평균값이며 공복·음주 속도·체지방에 따라 실제 농도는 더 높을 수 있습니다. 실제 단속은 호흡측정기로 하며, 이 계산은 음주운전 가능 여부를 보증하지 않습니다. 술을 마셨다면 운전하지 마세요.</p>`;
     write(url, shell({ og: 'alcohol', url, title, desc, body, nav: 'food', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
@@ -327,30 +330,30 @@ ${section('이어서', null, list([{ href: '/guide/alcohol-bac/', title: '소주
   const END = 23 * 60, c1 = X.bacClock(END, EX1.driveHours), c1s = X.bacClock(END, EX1.driveHoursSlow), z1s = X.bacClock(END, EX1.soberHoursSlow);
   const c2s = X.bacClock(0, EX2.driveHoursSlow), c2 = X.bacClock(0, EX2.driveHours);
   const hhmmd = (c) => `${c.time}${c.nextDay ? ' (다음 날)' : ''}`;
-  write('/alcohol/', shell({ og: 'alcohol', url: '/alcohol/', modified: '2026-11-25', title: '혈중알코올농도 계산기 — 소주·맥주 몇 병이면 면허 정지, 몇 시간 뒤 운전 가능한지 (위드마크)', desc: `술 종류와 양, 몸무게, 성별, 지난 시간을 넣으면 위드마크 공식으로 혈중알코올농도와 0.03% 아래로 내려오는 시간이 나옵니다. 언제쯤 술이 깰까: 소주 1병 70kg 남성은 마지막 잔 뒤 ${EX1.driveHours}~${EX1.driveHoursSlow}시간. 소주·맥주·막걸리·와인 1~5병 표.`, nav: 'food', scripts: ['/js/engine.js', '/js/live.js'], body: `
+  write('/alcohol/', shell({ og: 'alcohol', url: '/alcohol/', modified: '2026-12-26', dark: true, title: '혈중알코올농도 계산기 — 소주·맥주 몇 병이면 면허 정지, 술은 언제 다 깨나 (위드마크)', desc: `마신 술과 몸무게를 고르면 최고 혈중알코올농도와 다 깨는 데 걸리는 시간을 곡선으로 보여 줍니다. 소주 1병을 마신 70kg 남성은 늦게 깨면 ${EX1.soberHoursSlow}시간이 걸립니다. 소주·맥주·막걸리·와인 1~5병 표.`, nav: 'food', scripts: ['/js/alcohol.js'], body: `
 ${crumb([['/', '홈'], [null, '혈중알코올농도']])}
 <h1 class="title">혈중알코올농도</h1>
-<p class="meta">위드마크 공식 · 단속 0.03% · 취소 0.08% · 마지막 잔 뒤 흡수 1.5시간 + 시간당 0.010~0.015%p 분해</p>
-${alForm('soju', 1, true)}
-${lead(`알코올은 시간당 혈중농도 0.010~0.015%p씩만 분해되고, 물·커피·사우나로 빨라지지 않습니다. 소주 1병을 마신 70kg 남성이 마지막 잔 뒤 0.03% 아래로 내려오는 데 평균 ${EX1.driveHours}시간, 분해가 느린 사람은 <b>${EX1.driveHoursSlow}시간</b>이 걸리고, 2병이면 ${EX2.driveHours}~${EX2.driveHoursSlow}시간입니다. 아래 표에서 술 종류와 양을 누르면 몸무게·성별 표가 나옵니다.`)}
-${section('언제쯤 술이 깰까', '최고 농도에서 단속 기준까지 내려오는 시간 — 느린 쪽으로 읽으세요', `<div class="doc">
-<p><b>셈하는 법.</b> 최고 농도에서 0.03%를 뺀 만큼을 시간당 분해량으로 나누고, 마지막 잔 뒤 흡수가 끝나는 1.5시간을 더합니다. 교과서 평균 분해 속도는 시간당 0.015%p이지만 사람에 따라 0.010%p 안팎까지 느려서(위드마크 β 0.10~0.15g/L/h; 경찰 역추산도 피의자에게 유리하도록 0.008~0.030 범위 가운데 값을 고릅니다), 계산기는 두 값을 함께 보이고 <b>늦은 쪽</b>을 기준으로 삼으라고 권합니다.</p>
+${alcoholForm()}
+${lead(`알코올은 시간당 혈중농도 0.010~0.015%p씩만 분해되고, 물·커피·사우나로 빨라지지 않습니다. 소주 1병을 마신 70kg 남성이 다 깨는 데는 마지막 잔 뒤 평균 ${EX1.soberHours}시간, 분해가 느린 사람은 <b>${EX1.soberHoursSlow}시간</b>이 걸리고, 2병이면 ${EX2.soberHours}~${EX2.soberHoursSlow}시간입니다. 아래 표에서 술 종류와 양을 누르면 몸무게·성별 표가 나옵니다.`)}
+${section('셈하는 법과 보기', '늦은 쪽으로 읽으세요', `<div class="doc">
+<p><b>셈하는 법.</b> 최고 농도를 시간당 분해량으로 나누고, 마지막 잔 뒤 흡수가 끝나는 1.5시간을 더합니다. 위 계산기의 큰 숫자는 느린 0.010%p로 셈한, 0에 가까워지는 시각입니다. 교과서 평균 분해 속도는 시간당 0.015%p이지만 사람에 따라 0.010%p 안팎까지 느려서(위드마크 β 0.10~0.15g/L/h; 경찰 역추산도 피의자에게 유리하도록 0.008~0.030 범위 가운데 값을 고릅니다), 계산기는 <b>늦은 쪽</b>을 앞세웁니다.</p>
 <p><b>보기 — 70kg 남성, 소주 1병(알코올 약 ${Math.round(X.alcoholGrams(360, 0.165))}g), 마지막 잔 23:00.</b> 최고 농도 ${EX1.peak}%(${X.bacLevel(EX1.peak).split(' (')[0]} 기준 위). 0.03% 아래는 시간당 0.015%p면 ${EX1.driveHours}시간 뒤인 ${hhmmd(c1)}, 0.010%p면 ${EX1.driveHoursSlow}시간 뒤인 <b>${hhmmd(c1s)}</b>입니다. 완전히 0이 되는 데는 ${EX1.soberHours}~${EX1.soberHoursSlow}시간, 느린 쪽이면 ${hhmmd(z1s)}까지도 갑니다. 같은 1병을 55kg 여성이 마시면 최고 ${EXF.peak}%로 ${EXF.driveHours}~${EXF.driveHoursSlow}시간입니다.</p>
 <p><b>아침 출근길이 고비입니다.</b> 소주 2병을 자정에 끝냈다면 0.03% 아래는 빨라도 ${hhmmd(c2)}, 느리면 <b>${hhmmd(c2s)}</b> 무렵이라 출근 시간에 그대로 걸립니다. 경찰은 출근 시간대에도 숙취 운전을 단속하고, 자고 일어나 머리가 맑아도 농도는 그대로 남아 있을 수 있습니다.</p>
-<p><b>이 계산이 보장하지 않는 것.</b> 위드마크 공식은 평균값이라 공복·빠른 속도·체지방·약 복용에 따라 실제 농도는 더 높고 분해는 더 느릴 수 있습니다. 실제 단속은 호흡측정기와 채혈로 하며 결과가 계산과 다를 수 있습니다. 그래서 계산기는 "몇 시부터 운전 가능"이 아니라 "적어도 이 시각 전에는 확실히 안 된다"로 읽어야 하고, 술을 마셨다면 운전하지 않는 것이 유일하게 안전한 규칙입니다.</p>
+<p><b>이 계산이 보장하지 않는 것.</b> 위드마크 공식은 평균값이라 공복·빠른 속도·체지방·약 복용에 따라 실제 농도는 더 높고 분해는 더 느릴 수 있습니다. 실제 단속은 호흡측정기와 채혈로 하며 결과가 계산과 다를 수 있습니다. 그래서 이 계산으로는 운전해도 되는 시각을 알 수 없고, 술을 마셨다면 운전하지 않는 것이 유일하게 안전한 규칙입니다.</p>
 </div>`)}
 ${section('단속 기준', '도로교통법 제44조 · 제148조의2', table(['농도', '처분'], [{ cells: ['0.03% 이상', '면허 정지 · 1년 이하 징역 또는 500만원 이하 벌금'] }, { cells: ['0.08% 이상', '면허 취소 · 1~2년 징역 또는 500~1,000만원 벌금'] }, { cells: ['0.2% 이상', '면허 취소 · 2~5년 징역 또는 1,000~2,000만원 벌금'] }]))}
-${section('송년회 다음 날 아침 운전', '70kg 남성 · 느린 분해(0.010%p/h)로 셈한 0.03% 아래 시각 — 이 시각 전엔 운전하지 마세요', table(['마지막 잔', '소주 1병', '소주 2병', '소주 3병'], [22, 23, 24, 25].map((h) => ({ cells: [(h === 24 ? '자정' : h > 24 ? `새벽 ${h - 24}시` : `밤 ${h - 12}시`), ...[1, 2, 3].map((n) => { const r = X.bac(X.alcoholGrams(360 * n, 0.165), 70, 'm'); const end = Math.round(h * 60 + r.driveHoursSlow * 60); const day = Math.floor(end / 1440), mm = end % 1440; return `${['', '다음 날 ', '그다음 날 '][day] || ''}${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; })] }))) + '<p class="note">송년회·회식 다음 날 — 잠을 자도 분해 속도는 그대로라 아침 출근길 단속에 걸리는 일이 많습니다. 여성·체중이 적은 사람은 더 늦어집니다. 공복이었거나 빨리 마셨다면 한두 시간 더 두세요.</p>')}
+${section('송년회 다음 날 아침, 아직 남은 술', '70kg 남성이 0.03% 아래로 내려오는 시각(늦게 깨는 사람). 이 시각이 지나도 술은 남아 있어요', table(['마지막 잔', '소주 1병', '소주 2병', '소주 3병'], [22, 23, 24, 25].map((h) => ({ cells: [(h === 24 ? '자정' : h > 24 ? `새벽 ${h - 24}시` : `밤 ${h - 12}시`), ...[1, 2, 3].map((n) => { const r = X.bac(X.alcoholGrams(360 * n, 0.165), 70, 'm'); const end = Math.round(h * 60 + r.driveHoursSlow * 60); const day = Math.floor(end / 1440), mm = end % 1440; return `${['', '다음 날 ', '그다음 날 '][day] || ''}${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; })] }))) + '<p class="note">송년회·회식 다음 날 — 잠을 자도 분해 속도는 그대로라 아침 출근길 단속에 걸리는 일이 많습니다. 여성이나 몸무게가 적은 사람, 빈속에 빨리 마신 사람은 더 늦어집니다. 다음 날 아침에도 운전대를 잡지 마세요.</p>')}
 ${section('소주 · 맥주 · 막걸리 · 와인', '70kg 남성 최고 농도 · 마지막 잔부터 0.03% 아래로 걸리는 시간 (평균~느린 분해)', table(['술', '1', '2', '3', '4', '5'], DRINK_PAGES.map((k) => ({ cells: [DR[k].label.split(' ')[0]].concat(DRINK_COUNTS.map((c) => { const r = X.bac(X.alcoholGrams(DR[k].ml * c, DR[k].abv), 70, 'm'); return `<a href="${alUrl(k, c)}">${r.peak}%<br><small>${r.driveHours}~${r.driveHoursSlow}h</small></a>`; })) }))))}
 ${ad()}
-${section('이어서', null, list([{ href: '/alcohol/team/', title: '회식 음주 표 만들기', sub: '우리 팀 사람별 0.03% 시각 · 카드로 공유' }, { href: '/guide/alcohol-bac/', title: '소주 한 병 마시면 몇 시간 뒤 운전할 수 있나', sub: '서재' }, { href: '/food/soju/', title: '술 칼로리', sub: '소주 1병 · 맥주 500ml' }]))}
+${section('이어서', null, list([{ href: '/alcohol/team/', title: '회식 음주 표 만들기', sub: '사람별 농도를 한 장으로 · 카드로 공유' }, { href: '/guide/alcohol-bac/', title: '혈중알코올농도 셈하는 법', sub: '서재 · 위드마크 공식' }, { href: '/food/soju/', title: '술 칼로리', sub: '소주 1병 · 맥주 500ml' }]))}
 <p class="note">위드마크(Widmark, 1932) 공식: 농도(%) = 알코올(g) × 0.9 ÷ (몸무게 × r × 10), r = 남 0.68 · 여 0.55, 마지막 잔 뒤 흡수 1.5시간, 시간당 0.015%p(평균)·0.010%p(느린 사람) 분해. 단속 기준은 도로교통법 제44조·제148조의2. 이 계산은 참고용이며 음주운전 가능 여부를 보증하지 않습니다. 술을 마셨다면 운전하지 마세요. <a href="/method/">계산 기준 보기</a></p>` }));
 
   /* ---------- 회식 음주 표 ---------- */
   const teamRow = (i, name, sex, kg, drink, n) => `<div class="team-row" data-row="${i}"><input data-k="name" type="text" placeholder="이름" value="${name}" maxlength="6"><select data-k="sex"><option value="m"${sex === 'm' ? ' selected' : ''}>남</option><option value="f"${sex === 'f' ? ' selected' : ''}>여</option></select><input data-k="kg" type="text" inputmode="numeric" placeholder="kg" value="${kg}"><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === drink ? ' selected' : ''}>${d.label.split(' (')[0]}</option>`).join('')}</select><input data-k="n" type="text" inputmode="decimal" placeholder="양" value="${n}"></div>`;
-  write('/alcohol/team/', shell({ og: 'alcohol', url: '/alcohol/team/', title: '회식 뒤 운전은 언제부터 — 우리 팀 혈중알코올농도 표 만들기 (사람별 0.03% 시각)', desc: '이름·몸무게·마신 술과 양을 넣으면 사람별 최고 혈중알코올농도와 0.03% 아래로 내려오는 시각, 완전 분해 시각이 표와 카드 이미지로 나옵니다. 단톡방에 올려 대리·택시를 정하세요.', nav: 'food', scripts: ['/js/engine.js', '/js/team-card.js'], body: `
+  write('/alcohol/team/', shell({ og: 'alcohol', url: '/alcohol/team/', title: '회식 다음 날, 술은 언제 깰까 — 우리 팀 혈중알코올농도 표 만들기', desc: '이름·몸무게·마신 술과 양을 넣으면 사람별 최고 혈중알코올농도와 0.03% 아래로 내려오는 시각, 완전 분해 시각이 표와 카드 이미지로 나옵니다. 단톡방에 올려 대리·택시를 정하세요.', nav: 'food', scripts: ['/js/engine.js', '/js/team-card.js'], body: `
 ${crumb([['/alcohol/', '혈중알코올농도'], [null, '회식 음주 표']])}
-<h1 class="title">회식 뒤 운전은 언제부터</h1>
+<h1 class="title">회식 다음 날, 술은 언제 깰까</h1>
+<p class="callout"><b>운전해도 되는 시각이 아니에요.</b> 0.03%보다 낮아도 술이 남아 있으면 운전하지 마세요.</p>
 <p class="meta">사람별 · 위드마크 공식 · 마지막 잔 시각 기준 · 표와 카드 이미지</p>
 <form class="quick live" data-live="team" style="margin-top:14px">
 <div class="live-head"><b>우리 팀</b><span>이름 · 성별 · 몸무게 · 술 · 양(병·잔)</span></div>

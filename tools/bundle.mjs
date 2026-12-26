@@ -15,6 +15,20 @@ export const makeBmi = () => read('src/js/bmi.js').replace('/*BODY*/', () => wra
 export const makeFasting = () => read('src/js/fasting.js').replace('/*FAST*/', () => wrap('E', strip(read('fasting.mjs')), ['FAST_HOURS', 'minOf', 'hhmm', 'fastPlan', 'fastNow', 'durText', 'clockText']));
 export const makeHeart = () => read('src/js/heart.js').replace('/*HEART*/', () => wrap('E', strip(read('heart.mjs')), ['HR_ZONES', 'HR_AGE', 'HR_REST', 'HRR_MID', 'HRR_HIGH', 'maxHr', 'zoneRange', 'reserveRange', 'in10']));
 
+/* 배란일·수면·술·카페인·물 (2026-12-26) — 첫 화면을 그리는 스크립트마다 쓰는 계산만 */
+const wrapX = () => wrap('X', strip(read('extra.mjs')), ['CYCLE_MIN', 'FALL_ASLEEP', 'DRINKS', 'alcoholGrams', 'ABSORB_H', 'LIMIT_SUSPEND', 'LIMIT_REVOKE', 'bac', 'CAFFEINE', 'caffeineLeft', 'caffeineLimit']);
+const wrapS = () => wrap('E', 'const { CYCLE_MIN, FALL_ASLEEP } = X;\n' + strip(read('sleep.mjs')), ['SLEEP_AGES', 'sleepRows', 'hourText', 'dayTime', 'waveSvg', 'rowsHtml']);
+const wrapB = (name, names) => wrap(name, strip(read('body.mjs')), names);
+export const makeOvulation = () => read('src/js/ovulation.js').replace('/*CYCLE*/', () => [
+  wrap('D', strip(read('dates.mjs')), ['utc', 'addDays', 'diffDays', 'iso', 'fmtShort', 'wd', 'daysInMonth', 'cycle']),
+  wrap('E', 'const { utc, addDays, diffDays, daysInMonth } = D;\n' + strip(read('cycle.mjs')), ['CYCLE_LEN', 'CYCLES_AHEAD', 'cycleAt', 'cycleSpan', 'dayKind', 'monthHtml']),
+  wrap('I', 'const { addDays, iso, cycle } = D;\n' + strip(read('ics.mjs')), ['cycleIcs'])].join('\n'));
+export const makeSleep = () => read('src/js/sleep.js').replace('/*SLEEP*/', () => wrapX() + '\n' + wrapS());
+export const makeAlcohol = () => read('src/js/alcohol.js').replace('/*DRINK*/', () => [wrapX(), wrapB('B', ['readBody']), wrap('T', strip(read('fasting.mjs')), ['durText', 'clockText']),
+  wrap('E', 'const { DRINKS, alcoholGrams, ABSORB_H, LIMIT_SUSPEND, LIMIT_REVOKE } = X;\n' + strip(read('drink.mjs')), ['sumGrams', 'sinceLast', 'up10', 'dayWord', 'curveSvg'])].join('\n'));
+export const makeCaffeine = () => read('src/js/caffeine.js').replace('/*CAF*/', () => [wrapX(), wrapB('B', ['readBody']), wrapS()].join('\n'));
+export const makeWater = () => read('src/js/water.js').replace('/*WATER*/', () => wrapB('E', ['readBody', 'water', 'waterAi', 'cupList']));
+
 export function makeBundle() {
   const parts = [
     wrap('F', strip(read('fmt.mjs')), ['num', 'won', 'pct']),

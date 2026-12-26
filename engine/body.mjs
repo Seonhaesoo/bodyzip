@@ -72,7 +72,18 @@ export function bodyFatCat(sex, pct) {
   for (const [lim, label] of t) if (pct < lim) return label;
   return '비만';
 }
-/* 하루 물 섭취 권장 대략값: 몸무게 × 33ml (30~35ml) */
+/* 하루 물 어림값: 몸무게 × 33ml (30~35ml). 음식에 든 물까지 합친 총수분에 가깝다(아래 WATER_AI 총수분과 견줘 볼 것) */
 export const water = (kg) => ({ ml: Math.round(kg * 33 / 10) * 10, cups: Math.round(kg * 33 / 200 * 10) / 10 });
+/* 수분 충분섭취량(ml/일) — 보건복지부·한국영양학회 「2025 한국인 영양소 섭취기준」 요약표 xi쪽. [액체(물·음료·우유), 총수분(음식 포함)] */
+export const WATER_AI = [
+  { key: '19', label: '19~29세', m: [1200, 2600], f: [1000, 2100] },
+  { key: '30', label: '30~49세', m: [1200, 2500], f: [1000, 2000] },
+  { key: '50', label: '50~64세', m: [1000, 2200], f: [1000, 1900] },
+  { key: '65', label: '65~74세', m: [1000, 2100], f: [900, 1800] },
+  { key: '75', label: '75세 이상', m: [1100, 2100], f: [1000, 1800] },
+];
+export const waterAi = (sex, key) => { const r = WATER_AI.find((x) => x.key === key) || WATER_AI[1], [drink, total] = r[sex === 'm' ? 'm' : 'f']; return { label: r.label, drink, total }; };
+/* 200ml 컵 그림 — 컵마다 찬 정도(0~1) */
+export const cupList = (ml) => Array.from({ length: Math.ceil(ml / 200 - 1e-9) }, (_, i) => Math.min(1, Math.round((ml / 200 - i) * 100) / 100));
 /* 단백질 권장: 일반 0.8g/kg · 운동 1.2~1.6g/kg */
 export const protein = (kg) => ({ base: Math.round(kg * 0.8), active: Math.round(kg * 1.4) });

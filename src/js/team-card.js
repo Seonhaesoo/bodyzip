@@ -24,7 +24,7 @@
     c.fillStyle = '#F6F1E8'; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#DED2BC'; c.lineWidth = 3; rr(c, 48, 48, W - 96, H - 96, 28); c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '500 36px "Noto Sans KR", sans-serif'; c.fillStyle = '#6B6259'; c.fillText('회식 뒤 운전은 언제부터 · 마지막 잔 ' + (box.querySelector('[data-k="end"]').value || '23:00'), W / 2, 150);
+    c.font = '500 36px "Noto Sans KR", sans-serif'; c.fillStyle = '#6B6259'; c.fillText('회식 다음 날, 술은 언제 깰까 · 마지막 잔 ' + (box.querySelector('[data-k="end"]').value || '23:00'), W / 2, 150);
     c.font = '700 64px "Gowun Batang", serif'; c.fillStyle = '#211C15'; c.fillText('우리 팀 혈중알코올농도', W / 2, 250);
     var top = 360, rowH = list.length > 6 ? 105 : 125, cols = [150, 400, 640, 900];
     c.font = '500 30px "Noto Sans KR", sans-serif'; c.fillStyle = '#8A948E';
@@ -60,6 +60,6 @@
   if (save) save.addEventListener('click', function () { blob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '회식 음주 표.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }); });
   if (share) {
     if (!(navigator.share && navigator.canShare)) share.hidden = true;
-    else share.addEventListener('click', function () { blob(function (b) { var f = new File([b], 'team.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: '회식 뒤 운전은 언제부터', text: '우리 팀 혈중알코올농도 표 — bodyzip.com/alcohol/team/' }).catch(function () {}); }); });
+    else share.addEventListener('click', function () { blob(function (b) { var f = new File([b], 'team.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: '회식 다음 날, 술은 언제 깰까', text: '우리 팀 혈중알코올농도 표 — bodyzip.com/alcohol/team/' }).catch(function () {}); }); });
   }
 })();
