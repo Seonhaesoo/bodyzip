@@ -3,7 +3,7 @@
   var M = window.Bodyzip, f = document.querySelector('[data-grade]'); if (!f || !M || !M.gradesNear) return;
   function q(k) { return f.querySelector('[data-k="' + k + '"]'); }
   function o(k) { return f.querySelector('[data-out="' + k + '"]'); }
-  function read(k, lo, hi) { var v = q(k).value.trim().replace(',', '.'); return !v ? null : /^\d+(\.\d*)?$/.test(v) && +v >= lo && +v <= hi ? +v : NaN; }
+  function read(k, lo, hi) { var v = q(k).value.trim().replace(',', '.').replace(/\s*(cm|kg|센티|킬로|㎝|㎏)$/i, ''); return !v ? null : /^\d+(\.\d*)?$/.test(v) && +v >= lo && +v <= hi ? +v : NaN; }
   function signed(d, u) { d = M.kidsRound(d); return d === 0 ? '평균과 같아요' : '평균보다 ' + Math.abs(d) + u + (d > 0 ? (u === 'cm' ? ' 커요' : ' 무거워요') : (u === 'cm' ? ' 작아요' : ' 가벼워요')); }
   function row(k, m, v, sex, mo, u) {
     var el = o(k); el.parentNode.hidden = v === null; if (v === null) return;

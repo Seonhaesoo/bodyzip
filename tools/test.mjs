@@ -160,7 +160,7 @@ ok(G.percentileRow('length', 'm', 6).length === 9 && G.percentileRow('length', '
   ok(a.n === 12 && a.s === 132 && a.d === 83 && a.p === 72 && a.days === 6 && a.enough && a.over === false, '7일 평균 132/83 · 12회 · 6일 · 10일 전 값 제외', JSON.stringify(a));
   ok(a.am.s === 138 && a.am.d === 86 && a.pm.s === 126 && a.pm.n === 6, '아침·저녁 평균 따로');
   ok(BL.homeAvg(list.map((r) => ({ ...r, d: r.d + 3 })), now).over === true, '이완기 평균 86이면 가정혈압 기준 이상');
-  ok(BL.readingTag(182, 100).key === 'crisis' && BL.readingTag(120, 121).key === 'crisis' && BL.readingTag(136, 80).key === 'high' && BL.readingTag(88, 58).key === 'low' && BL.readingTag(122, 78).key === 'ok', '한 번 잰 값 표시 180/120 · 135/85 · 90/60');
+  ok(BL.readingTag(182, 100).key === 'crisis' && BL.readingTag(130, 120).key === 'crisis' && BL.readingTag(136, 80).key === 'high' && BL.readingTag(88, 58).key === 'low' && BL.readingTag(122, 78).key === 'ok', '한 번 잰 값 표시 180/120 · 135/85 · 90/60');
   ok(BL.slotOf(6) === 'am' && BL.slotOf(11) === 'am' && BL.slotOf(14) === 'etc' && BL.slotOf(22) === 'pm' && BL.slotOf(2) === 'pm', '시간대 나누기');
   ok(BL.bpValid(120, 80) && !BL.bpValid(80, 90) && !BL.bpValid(300, 80), '입력 범위');
 }
@@ -340,5 +340,41 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   ok(['m', 'f'].every((s) => KD.GRADES.every((_, i) => { const n = KD.gradesNear(s, md(s, i + 1)); return n.side === 0 && n.list.includes(i + 1) && n.list.every((g, k) => !k || g === n.list[k - 1] + 1); })), '학년 — 평균 키를 넣으면 그 학년이 나옴');
   ok(KD.gradesNear('f', 80).side === -1 && KD.gradesNear('f', 190).side === 1 && KD.gradesNear('f', 139).list.every((g) => Math.abs(md('f', g) - 139) <= 3.5), '학년 — 범위 밖·139cm', [KD.gradesNear('f', 139), KD.gradesNear('m', 139)]);
   const W = {}; new Function('window', makeBundle())(W); ok(W.Bodyzip.gradesNear('m', 139).list.join() === KD.gradesNear('m', 139).list.join(), '학년 — 브라우저 묶음도 같은 값'); }
+/* 휴대폰 점검에서 나온 것 (2026-12-26) — 바꿔 넣은 혈압, 단위를 붙인 키·몸무게 */
+{ const sw = CK.bloodPressure(80, 120), sm = CK.summary({ sys: 80, dia: 120 }), eq = CK.bloodPressure(100, 100);
+  ok(sw.key === 'ask' && eq.key === 'ask' && !sw.high && sw.pulse === null && !/119|위기/.test(sw.label + sw.note) && sm.worst === 0 && /확인/.test(sm.text) && CK.summary({ sys: 80, dia: 120, glucose: 130 }).worst === 3, '혈압 — 두 칸이 바뀌면 판정하지 않고 되묻기', [sw, sm.text]);
+  ok(CK.bloodPressure(180, 100).key === 'crisis' && CK.bloodPressure(130, 120).key === 'crisis' && CK.bloodPressure(121, 120).key === 'crisis', '혈압 — 바로 넣은 180/100·130/120 은 그대로 위기');
+  ok(B.readBody('170cm') === 170 && B.readBody(' 65 kg ') === 65 && B.readBody('65,5킬로') === 65.5 && B.readBody('173.5') === 173.5 && ['', 'abc', '1m70', '-5', '1700', null].every((v) => B.readBody(v) === null), '키·몸무게 읽기 — 단위·쉼표 허용, 못 읽으면 null'); }
+
+/* 키만 알 때의 평균 몸무게 · 검색어의 답 (2026-12-26) */
+{ const KD = await import('../engine/kids.mjs'), W = {}; new Function('window', makeBundle())(W);
+  const m = KD.weightForHeight('m', 139), f = KD.weightForHeight('f', 139);
+  ok(m.months >= 120 && m.months <= 122 && m.weight > 35 && m.weight < 36.5 && f.weight > 34 && f.weight < 35 && [m, f].every((r) => r.lo < r.weight && r.weight < r.hi), '139cm 평균 몸무게 — 남 만 10세·여 만 10세', [m, f]);
+  ok(KD.weightForHeight('f', 90) === null && KD.weightForHeight('f', 170) === null && KD.weightForHeight('m', 0) === null && KD.weightForHeight('m', NaN) === null, '키별 몸무게 — 범위 밖은 null');
+  ok(['m', 'f'].every((s) => { let p = 0; for (let c = 97; c <= 160; c++) { const w = KD.weightForHeight(s, c).weight; if (w < p) return false; p = w; } return true; }), '키별 몸무게 — 키가 크면 늘 같거나 늘어남');
+  ok(W.Bodyzip.weightForHeight('m', 139).weight === m.weight, '키별 몸무게 — 브라우저 묶음도 같은 값'); }
+
+/* 분유 — 생일로 센 개월과 안내가 같은 숫자를 쓴다 (2026-12-26 점검) */
+{ const FM = await import('../engine/formula.mjs'), T = D.utc(2026, 12, 26), plan = (b, t = T, kg = 8) => FM.formulaPlan(D.diffDays(b, t), kg, 0, D.babyMonths(b, t)), stageOf = (m) => m >= 12 ? 'milk' : m >= 6 ? 'solids' : 'weight';
+  ok(D.babyMonths(D.utc(2025, 12, 26), T) === 12 && plan(D.utc(2025, 12, 26)).stage === 'milk', '첫돌 당일 — 12개월 · 우유 안내', plan(D.utc(2025, 12, 26)));
+  ok(D.babyMonths(D.utc(2026, 6, 26), T) === 6 && plan(D.utc(2026, 6, 26)).stage === 'solids' && D.babyMonths(D.utc(2026, 6, 27), T) === 5.9 && plan(D.utc(2026, 6, 27)).stage === 'weight', '6개월 되는 날과 하루 전 — 6 / 5.9', D.babyMonths(D.utc(2026, 6, 27), T));
+  let bad = []; for (let i = 7; i < 500; i++) { const b = D.addDays(T, -i), m = D.babyMonths(b, T); if (plan(b).stage !== stageOf(m) || Math.floor(m) !== D.ageOn(b, T).months) bad.push(D.iso(b)); }
+  ok(!bad.length, '생후 7~500일 — 보이는 개월과 안내가 늘 같음', bad.slice(0, 5)); }
+
+/* 반려동물 — 나이에 챙길 것 (AVMA 2023) */
+{ const a = P.petCare('dog', 13, 'small'), b = P.petCare('dog', 5, 'small'), c = P.petCare('cat', 11), d = P.petCare('dog', 7, 'large'), e = P.petCare('dog', 0.5);
+  ok(a.senior && /두 번/.test(a.tips[0][1]) && a.stage === '노령기' && !b.senior && b.left === 5 && c.senior && d.senior && !P.petCare('dog', 7, 'medium').senior && e.tips[1][0] === '접종', '반려동물 — 크기별 노령기 10·8·7살, 고양이 11살', [a, b, e]); }
+
+/* 아기 개월수 — 다음 접종·검진 (질병관리청 2026 표준 일정) */
+{ const b = D.utc(2026, 9, 17), at = (y, m, d) => D.babyPlan(b, D.utc(y, m, d)), a = at(2026, 12, 26), W = {}; new Function('window', makeBundle())(W);
+  ok(!a.nowShots.length && a.nextShot.at === '4개월' && D.iso(a.nextShot.from) === '2027-01-17' && a.nextShot.left === 22 && a.nextCheck.check === 2 && !a.nowCheck, '아기 3개월 — 다음 접종·검진 4개월(D-22)', [a.nextShot, a.nextCheck]);
+  const c = at(2027, 1, 17), e = at(2027, 9, 17), g = at(2040, 1, 1), h = at(2026, 10, 1);
+  ok(c.nowShots.length === 5 && c.nowCheck.check === 2 && c.nextShot.at === '6개월' && c.nextCheck.check === 3, '4개월 되는 날 — 접종 5가지·검진 2차', c.nowShots);
+  ok(e.nowShots.length === 7 && e.nowShots.includes('소아마비 3차') && e.nowShots.includes('A형간염 1차') && e.nowCheck.check === 3, '첫돌 — 접종 6가지와 소아마비 3차(6~18개월)', e.nowShots);
+  ok(!g.nowShots.length && !g.nextShot && !g.nextCheck && h.nowCheck.check === 1 && at(2026, 10, 22).nowCheck.check === 1 && !at(2026, 10, 23).nowCheck, '만 13세는 남은 일정 없음 · 1차 검진 14~35일');
+  const starts = [...new Set(D.VACCINES.flatMap((v) => v.doses.map((x) => x[0])))].sort((x, y) => x - y).join(), plan = D.BABY_PLAN.filter((r) => r.shots.length).map((r) => r.m).join();
+  ok(starts === plan && D.CHECKUPS.every((k) => D.BABY_PLAN.some((r) => r.check === k.key && (k.days != null ? r.d === k.days : r.m === k.m))), '아기 일정표와 접종·검진 자료의 시작 시기가 같음', [starts, plan]);
+  ok(W.Bodyzip.babyPlan(b, D.utc(2027, 1, 17)).nowShots.join() === c.nowShots.join(), '아기 일정 — 브라우저 묶음도 같은 값'); }
+
 console.log(`test: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

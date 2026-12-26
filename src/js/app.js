@@ -49,6 +49,7 @@
       if (kgr && /키|몸무게|체중|평균|백분위|성장/.test(t)) { var gi = +kgr[2], gp = kgr[1] === '초' ? 'e' : kgr[1] === '중' ? 'm' : 'h'; if (gp === 'e' || gi <= 3) return { href: '/kids/grade/' + gp + gi + '-' + ksex + '/', label: kgr[1] + gi + ' ' + ksn + ' 평균 키·몸무게' }; }
       /* '5학년 여자 평균 몸무게' — 초·중·고가 없으면 초등학교, 숫자도 없으면 학년별 표 */
       var kgo = t.match(/([1-6])\s*학년/); if (kgo) return { href: '/kids/grade/e' + kgo[1] + '-' + ksex + '/', label: '초' + kgo[1] + ' ' + ksn + ' 평균 키·몸무게' };
+      if (/(몸무게|체중)/.test(t) && /평균/.test(t) && !/학년|개월|살|세/.test(t) && nums.filter(function (x) { return x >= 97 && x <= 174; }).length) return { href: '/kids/weight/', label: '키별 평균 몸무게 (아이)' };
       if (/학년/.test(t) || (/평균/.test(t) && /\d\s*(?:cm|센치|센티)/i.test(t))) return { href: '/kids/grade/', label: '학년별 평균 키·몸무게' };
       var kag = t.match(/(?:만\s*)?(\d{1,2})\s*(?:살|세)/);
       if (kag && +kag[1] >= 3 && +kag[1] <= 18 && /키|몸무게|체중|평균|백분위|성장|또래/.test(t) && !/아빠|엄마|부모/.test(t)) {
@@ -166,14 +167,14 @@
   if (smart) {
     var sin = smart.querySelector('input'), hint = smart.querySelector('[data-hint]'), idle = hint ? hint.textContent : '';
     var show = function () { var r = parseSmart(sin.value); if (!hint) return; if (r) { hint.textContent = '→ ' + r.label; hint.classList.remove('off'); } else { hint.textContent = sin.value.trim() ? '예: 키 170 몸무게 65 · 치킨 칼로리 · 출산예정일 3월 5일' : idle; hint.classList.add('off'); } };
-    sin.addEventListener('input', show);
+    sin.addEventListener('input', show); sin.addEventListener('change', show);
     smart.addEventListener('submit', function (e) { e.preventDefault(); var r = parseSmart(sin.value); if (r) location.href = r.href; else { sin.focus(); show(); } });
     Array.prototype.forEach.call(smart.querySelectorAll('.quick-ex button'), function (bt) { bt.addEventListener('click', function () { sin.value = bt.textContent; show(); sin.focus(); }); });
     if (hint) hint.classList.add('off');
   }
 
   /* 키·몸무게 두 칸 폼 */
-  var hw = document.querySelector('form[data-quick="hw"]');
+  var hw = document.querySelector('form[data-quick="hw"]:not([data-bmi])');   /* data-bmi 는 bmi.js 가 그 자리에서 보여 준다 */
   if (hw) hw.addEventListener('submit', function (e) {
     e.preventDefault();
     /* 페이지가 있는 범위(data-hr·data-wr) 안에서만 옮겨 간다. 몸무게를 비우면 키 페이지로 */
@@ -182,8 +183,6 @@
     var h = parseInt(hi.value, 10), w = parseInt(wi.value, 10), noW = !wi.value.trim();
     var badH = !(h >= hr[0] && h <= hr[1]), badW = !noW && !(w >= wr[0] && w <= wr[1]);
     if (m) { m.hidden = !(badH || badW); m.textContent = badH || badW ? (hi.type === 'hidden' ? '' : '키는 ' + hr.join('~') + 'cm, ') + '몸무게는 ' + wr.join('~') + 'kg 사이로 넣어 주세요.' : ''; }
-    var shown = hw.querySelector('[data-bmi-res]');
-    if ((badH || badW) && shown && !shown.hidden && !shown.querySelector('.bmi-scale').hidden) { m.hidden = true; return; }   /* 표에 없는 키·몸무게라도 그 자리 결과는 나와 있다 */
     if (badH || badW) { (badH && hi.type !== 'hidden' ? hi : wi).focus(); return; }
     location.href = noW ? '/bmi/' + h + '/' : '/bmi/' + h + '/' + w + '/';
   });
@@ -231,6 +230,7 @@
       b.addEventListener('click', function () { sel.value = o.value; Array.prototype.forEach.call(g.children, function (x) { x.className = x === b ? 'on' : ''; x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); sel.dispatchEvent(new Event('change', { bubbles: true })); });
       g.appendChild(b);
     });
+    sel.addEventListener('change', function () { Array.prototype.forEach.call(g.children, function (x, i) { var on = i === sel.selectedIndex; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); });
     sel.hidden = true; sel.parentNode.insertBefore(g, sel.nextSibling);
   });
   /* −/+ 버튼 — .stepper 안의 입력칸을 data-step 만큼 */
@@ -241,5 +241,22 @@
       inp.value = String(Math.max(0, Math.round((cur + st) * 10) / 10));
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     });
+  });
+
+  /* 2026-12-26 뒤로 가기 — 브라우저가 칸의 값만 되돌리고 결과는 처음 값으로 남던 것. 스크립트가 처음 본 값과 달라진 칸이 있으면 다시 계산시킨다.
+   * window.BZ_BACK 이 켜진 동안의 change 는 사람이 고친 것이 아니다: 저장(remember·baby-keep)이나 시각 바꾸기(fasting)를 하지 않는다. 기억하기 체크는 각 스크립트가 맞춘다 */
+  var boxes = Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function (el) { return el.type !== 'hidden' && !el.hasAttribute('data-keep') && !el.hasAttribute('data-baby-keep'); });
+  function now(el) { return el.type === 'checkbox' || el.type === 'radio' ? String(el.checked) : el.value; }
+  var first = boxes.map(now);
+  window.addEventListener('pageshow', function () {
+    var back = boxes.filter(function (el, i) { return now(el) !== first[i]; }), forms = [];
+    first = boxes.map(now);
+    if (!back.length) return;
+    window.BZ_BACK = true;
+    try {
+      back.forEach(function (el) { if (el.form && forms.indexOf(el.form) < 0) { forms.push(el.form); el.form.dispatchEvent(new Event('bz:back')); } });
+      back.forEach(function (el) { el.dispatchEvent(new Event('change', { bubbles: true })); });
+    } finally { window.BZ_BACK = false; }
+    first = boxes.map(now); wideTiles();
   });
 })();

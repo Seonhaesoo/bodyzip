@@ -276,7 +276,7 @@ body.bare { background: transparent; }
 .cal-head span { font-size: 11.5px; color: var(--faint); }
 .cal-next { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
 .cal-next b { color: var(--ink); }
-.cal-box .btn-row { margin: 12px 0 8px; }
+.cal-box .btn-row { margin: 12px 0 8px; flex-wrap: wrap; }
 .cal-box .btn-row .btn { font-size: 13.5px; padding: 0 12px; }
 .cal-how { margin-top: 6px; font-size: 11.5px; line-height: 1.65; color: var(--faint); }
 .cal-how b { color: var(--muted); }
@@ -549,6 +549,35 @@ details.birth .ye-f { margin-top: 8px; }
 .gr-tbl .tbl { padding: 0 10px; } .gr-tbl .tbl td { padding: 0 4px; text-align: center; font-family: var(--sans); } .gr-tbl .tbl th { text-align: center; } .gr-tbl .tbl td:first-child, .gr-tbl .tbl th:first-child { text-align: left; width: 48px; }
 .gr-tbl td a { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 12px 0; } .gr-tbl td a b { font-size: 14.5px; font-weight: 700; } .gr-tbl td a span { font-size: 13.5px; }
 .gr-tbl tr.on td { background: var(--green-tint); } .gr-tbl tr.on td a { color: var(--green-deep); }
+
+/* 2026-12-26 아이 키·몸무게 — 평균 답 카드와 백분위 막대 */
+.avg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+.avg2 > div + div { border-left: 1px solid var(--green-soft); }
+.avg2 b { display: block; font-size: 29px; line-height: 1.35; color: var(--green-deep); white-space: nowrap; } .avg2 b i, .avg2 b em { font-style: normal; } .avg2 b i { font-size: 15px; font-weight: 500; margin-left: 2px; }
+.avg2 span { display: block; font-size: 12.5px; color: var(--muted); }
+.kd-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .kd-4 .ye-f span { font-size: 12px; white-space: nowrap; }
+.kd .res-big b { font-size: 34px; } .kd .res-big b.sm { font-size: 25px; line-height: 1.4; } .nb { white-space: nowrap; } .kd .res-big .unit { margin-left: 6px; } .kd [hidden] { display: none; }
+.kd details.birth { margin: 0; } .kd details.birth > summary { padding: 11px 0; font-size: 13.5px; } .kd .kd-go { width: 100%; } .kd .live-foot { margin-top: 0; }
+.kd .kd-warn { margin-top: 6px; color: var(--ink); }
+.pbar { margin: 10px 0 8px; } .pbar > div { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #E3C77A 0 3%, #A9CDB9 3% 15%, #6FAE8F 15% 85%, #A9CDB9 85% 97%, #E3C77A 97%); }
+.pbar i { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--card); border: 4px solid var(--ink); box-sizing: border-box; }
+.pbar p { display: flex; justify-content: space-between; margin-top: 6px; } .pbar p span { font-size: 11.5px; }
+/* 2026-12-26 반려동물 나이 */
+.pt { gap: 10px; } .pt .ye-grid, .pt .res, .pt .segs { margin-top: 0; } .pt .ye-grid { align-items: start; } .pt .segs button { min-height: 44px; font-size: 14.5px; } .pt .pt-kg { margin-top: 6px; font-size: 12.5px; } .pt .stepper button { width: 46px; min-height: 46px; } .pt .ye-f > input { min-height: 46px; } .pt .res-big b { font-size: 36px; line-height: 1.2; } .pt .res-big .unit { margin-left: 6px; }
+.pt-care { list-style: none; margin: 0; padding: 0; } .pt-care[hidden] { display: none; } .pt-care li { display: flex; gap: 12px; padding: 9px 2px; font-size: 14px; line-height: 1.55; border-bottom: 1px dashed var(--line); } .pt-care li:last-child { border-bottom: 0; } .pt-care b { flex: none; width: 44px; color: var(--green); } .pt-box { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 4px 14px; margin-top: 10px; }
+.avg2 span.avg-w { font-size: 18px; font-weight: 700; color: var(--ink); } .gr-tbl .tbl td > a:only-child { padding: 12px 0; display: block; }
+.avg3 { grid-template-columns: repeat(3, 1fr); } .tbl td.sr { font-weight: 700; color: var(--ink); } .tbl tr.on td.sr { color: var(--green); }
+/* 2026-12-26 /baby/ 개월수 */
+.bb { gap: 10px; } .bb .ye-f input { min-height: 46px; font-size: 18px; } .bb .res { margin-top: 0; } .bb .res-big b { font-size: 36px; line-height: 1.2; } .bb .res p { font-size: 14.5px; } .bb .res p span:not(:empty)::before { content: '· '; } .bb [hidden] { display: none; }
+.bb-part { border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; } .bb-part small { display: block; font-size: 12.5px; color: var(--muted); } .bb-part b { display: block; font-size: 16.5px; line-height: 1.45; color: var(--green-deep); } .bb-part span { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.bb .live-foot { margin-top: 0; } .bb .live-foot a { padding: 11px 0; }
+.bb-plan td:first-child { width: 104px; } .bb-plan td:first-child b, .bb-plan td small { display: block; } .bb-plan td small { font-size: 12px; color: var(--muted); font-weight: 400; } .bb-plan .tbl td:last-child { text-align: left; font-family: var(--sans); line-height: 1.7; white-space: normal; } .bb-plan .tbl th:last-child { text-align: left; } .bb-ck { color: var(--green); font-weight: 700; } .bb-plan tr.on td:last-child { font-weight: 400; color: var(--muted); } .bb-plan .nb.now { font-weight: 700; color: var(--green); } .bb .ye-checks label { min-height: 40px; }
+.bb-plan tr.past td, .bb-plan tr.past .bb-ck { color: var(--ghost); }
+#plan { scroll-margin-top: 80px; }
+#adult, #combo { scroll-margin-top: 80px; }
+[data-live="child"] .ye-f input { min-height: 42px; } [data-live="child"] .live-foot a { padding: 11px 0; }
+.hw-d { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin-top: 10px; padding: 0 14px; } .hw-d > summary { cursor: pointer; padding: 13px 0; font-weight: 700; font-size: 14.5px; color: var(--green); }
+.hw-d .tbl { border: 0; padding: 0; margin: 0 0 8px; } .hw-t td b { display: block; font-size: 15px; } .hw-t td small { color: var(--muted); font-size: 12px; }
 
 /* 2026-12-26 /heart-rate/ 존 1~5 */
 .hr .stepper button { width: 46px; min-height: 46px; } .hr .stepper input { min-height: 46px; } .hr .stepper input::placeholder { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--faint); }

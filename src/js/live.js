@@ -42,20 +42,35 @@
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="baby"]'), function (box) {
+    var ics = box.querySelector('[data-out="ics"]'), plan = document.querySelector('[data-baby-plan]');
+    function part(k, on, small, big, list) {
+      var el = box.querySelector('[data-out="' + k + '"]'); if (!el) return; el.hidden = !on; if (!on) return;
+      el.children[0].textContent = small; el.children[1].textContent = big; el.children[2].textContent = list || ''; el.children[2].hidden = !list;
+    }
+    function day(d) { return (d.getUTCFullYear() !== today().getUTCFullYear() ? d.getUTCFullYear() + '년 ' : '') + M.fmtShort(d); }
+    function check(r) { return '영유아 건강검진 ' + r.check + '차' + (r.dental ? ' · 구강 ' + r.dental + '차' : ''); }
+    function rows(p) {   /* 아래 일정표에 우리 아기 날짜를 채운다 */
+      if (plan) Array.prototype.forEach.call(plan.querySelectorAll('tbody tr'), function (tr, i) { var r = p && p.rows[i]; tr.className = r ? { now: 'on', past: 'past', next: '' }[r.state] : ''; tr.querySelector('small').textContent = r ? r.from.getUTCFullYear() + '. ' + (r.from.getUTCMonth() + 1) + '. ' + r.from.getUTCDate() + '.' : ''; Array.prototype.forEach.call(tr.querySelectorAll('.nb'), function (e, k) { e.className = r && r.shots[k].now ? 'nb now' : 'nb'; }); });
+    }
     bind(box, function () {
-      var b = dateOf(box, 'birth'); if (!b) return;
-      var t = today(), a = M.ageOn(b, t);
-      var link = box.querySelector('[data-out="link"]');
-      if (a.totalDays < 0) { out(box, 'age', '아직 태어나기 전'); out(box, 'days', (-a.totalDays) + '일 남음'); out(box, 'year', '—'); out(box, 'growth', '출산예정일 계산은 임신 메뉴에서.'); if (link) link.hidden = true; var ics0 = box.querySelector('[data-out="ics"]'); if (ics0) ics0.hidden = true; return; }
-      out(box, 'age', a.months + '개월 ' + a.days + '일'); out(box, 'days', num(a.totalDays) + '일째'); out(box, 'weeks', a.weeks + '주');
-      out(box, 'year', a.years + '세 ' + a.remMonths + '개월'); out(box, 'growth', M.growthText(a.months));
-      if (link) { link.hidden = false; if (a.totalDays > 3 * 365) { link.href = '/baby/'; link.textContent = '접종 일정 표는 만 3세까지 제공 →'; } else { link.href = '/baby/' + M.iso(b) + '/'; link.textContent = M.fmt(b) + '생 접종 일정·개월수 표 →'; } }
-      var ics = box.querySelector('[data-out="ics"]');
-      if (ics && M.babyIcs) {
-        ics.hidden = false;
-        if (a.totalDays <= 3 * 365) { ics.href = '/baby/' + M.iso(b) + '/vaccines.ics'; ics.removeAttribute('download'); }
-        else { try { if (ics._url) URL.revokeObjectURL(ics._url); ics._url = URL.createObjectURL(new Blob([M.babyIcs(b)], { type: 'text/calendar;charset=utf-8' })); ics.href = ics._url; ics.download = '아기 예방접종 ' + M.iso(b) + '.ics'; } catch (e) { ics.hidden = true; } }
+      var b = dateOf(box, 'birth'), t = today(), a = b && M.ageOn(b, t);
+      if (!b || a.totalDays < 0 || a.months > 1440) {
+        out(box, 'age', b && a.totalDays < 0 ? '태어나기 ' + num(-a.totalDays) + '일 전' : '생일을 넣어 주세요'); ['days', 'weeks', 'year', 'growth', 'mark'].forEach(function (k) { out(box, k, ''); });
+        part('shot', false); part('check', false); if (ics) ics.hidden = true; rows(null); return;
       }
+      out(box, 'age', (a.months ? a.months + '개월 ' : '') + (a.days || !a.months ? a.days + '일' : '')); out(box, 'days', num(a.totalDays + 1) + '일째'); out(box, 'weeks', a.weeks + '주' + (a.totalDays % 7 ? ' ' + a.totalDays % 7 + '일' : ''));   /* 태어난 날이 1일째 — 100일(생일 + 99일)과 같은 셈법 */
+      out(box, 'year', '만 ' + a.years + '세' + (a.remMonths ? ' ' + a.remMonths + '개월' : '')); out(box, 'growth', M.growthText(a.months));
+      var marks = [['100일', M.addDays(b, 99)], ['200일', M.addDays(b, 199)], ['첫돌', M.addMonths(b, 12)], ['두 돌', M.addMonths(b, 24)], ['세 돌', M.addMonths(b, 36)]].filter(function (m) { return m[1] >= t; })[0];
+      out(box, 'mark', marks ? (M.diffDays(t, marks[1]) ? marks[0] + '까지 D-' + M.diffDays(t, marks[1]) + ' · ' + day(marks[1]) : '오늘이 ' + marks[0] + '이에요') : '');
+      if (box.querySelector('[data-out="shot"]') && M.babyPlan) {
+        var p = M.babyPlan(b, t), s = p.nextShot;
+        if (p.nowShots.length) part('shot', true, '지금 맞는 시기' + (s ? ' · 다음은 ' + day(s.from) + '(' + s.at + ')' : ''), '예방접종 ' + p.nowShots.length + '가지', p.nowShots.join(' · '));
+        else part('shot', true, '다음 예방접종' + (s ? ' · ' + day(s.from) + '부터' : ''), s ? s.at + ' 접종 D-' + num(s.left) : '표준 일정이 모두 지났어요', s ? s.shots.map(function (x) { return x.name; }).join(' · ') : '');
+        if (p.nowCheck) part('check', true, '지금 받는 시기', check(p.nowCheck), ''); else part('check', !!p.nextCheck, '다음 건강검진' + (p.nextCheck ? ' · ' + day(p.nextCheck.from) + '부터' : ''), p.nextCheck ? check(p.nextCheck) + ' D-' + num(p.nextCheck.left) : '');
+        rows(p);
+      }
+      /* 캘린더 파일은 이 화면에서 만든다 — 생일을 주소에 싣지 않는다 */
+      if (ics && M.babyIcs) { ics.hidden = false; try { if (ics._url) URL.revokeObjectURL(ics._url); ics._url = URL.createObjectURL(new Blob([M.babyIcs(b)], { type: 'text/calendar;charset=utf-8' })); ics.href = ics._url; ics.download = '아기 예방접종 일정.ics'; } catch (e) { ics.hidden = true; } }
     });
   });
 
@@ -151,7 +166,6 @@
     bind(box, function () {
       var f = val(box, 'f') || 175, m = val(box, 'm') || 162, c = M.childHeight(f, m);
       out(box, 'boy', c.boy + 'cm'); out(box, 'girl', c.girl + 'cm'); out(box, 'range', '아들 ' + Math.round((c.boy - 8.5) * 10) / 10 + '~' + Math.round((c.boy + 8.5) * 10) / 10);
-      var link = box.querySelector('[data-out="link"]'); if (link) { var ff = Math.max(160, Math.min(190, Math.round(f))), mm = Math.max(150, Math.min(175, Math.round(m))); link.href = '/child-height/' + ff + '-' + mm + '/'; }
     });
   });
 
@@ -198,7 +212,8 @@
   /* /kcal-need/ — 유지·천천히 감량·감량·증량을 고르면 하루 칼로리가 바뀌고, 감량이면 목표 몸무게까지 날수도 낸다(2026-12-26).
    * 하한선(기초대사량과 여 1,200·남 1,500kcal 중 큰 값), 만 19세 미만·저체중은 감량 숫자를 내지 않음 — 셈은 engine kcalGoal·goalPlan */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="goal"]'), function (box) {
-    var toEl = q(box, 'to'), sub = box.querySelector('[data-goal-sub]'), mine = false;
+    var toEl = q(box, 'to'), sub = box.querySelector('[data-goal-sub]'), mine = false, back = false;
+    box.addEventListener('bz:back', function () { back = true; });   /* 뒤로 왔을 때 되살아난 목표가 직접 넣은 값인지는 아래에서 가린다 */
     toEl.addEventListener('input', function () { mine = !!toEl.value.trim(); });
     function say(k, t, warn) { var el = box.querySelector('[data-out="' + k + '"]'); el.textContent = t || ''; el.hidden = !t; el.className = warn ? 'sub warn' : 'sub'; }
     bind(box, function () {
@@ -223,7 +238,9 @@
       if (goal === 'keep') return;
       if (r.capped) say('hint', '하한선에 맞춰 ' + num(-r.add) + 'kcal만 줄였어요.', true);
       sub.hidden = false;
-      if (!mine) { var nr = M.normalRange(cm); toEl.value = String(kg > nr.max ? Math.floor(nr.max) : Math.max(r.minGoal, Math.round((kg - 2) * 10) / 10)); }   /* 직접 넣기 전에는 정상 체중 위쪽, 이미 정상이면 2kg 아래(저체중 선까지) */
+      var nr = M.normalRange(cm), auto = String(kg > nr.max ? Math.floor(nr.max) : Math.max(r.minGoal, Math.round((kg - 2) * 10) / 10));
+      if (back) { back = false; mine = !!toEl.value.trim() && toEl.value !== auto; }
+      if (!mine) toEl.value = auto;   /* 직접 넣기 전에는 정상 체중 위쪽, 이미 정상이면 2kg 아래(저체중 선까지) */
       var to = val(box, 'to'), p = to > 0 ? M.goalPlan(sex, cm, kg, age, to, -r.add, act) : null;
       if (!p || p.dir !== 'lose' || to < r.minGoal) {
         ['diff', 'weeks', 'date', 'perweek'].forEach(function (k) { out(box, k, '—'); });
@@ -260,7 +277,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="percentile"]'), function (box) {
     bind(box, function () {
       var sex = sel(box, 'sex') || 'm', b = dateOf(box, 'birth'), mo = val(box, 'month'), future = !!b && M.diffDays(b, today()) < 0, bad = [];
-      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { mo = Math.round(M.monthsFromDays(dd) * 10) / 10; var mi = q(box, 'month'); if (mi && document.activeElement !== mi) mi.value = mo; } }
+      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { mo = M.babyMonths(b, today()); var mi = q(box, 'month'); if (mi) mi.value = mo; } }
       var over = mo > M.MAX_MONTH + 0.99;
       mo = Math.max(0, Math.min(M.MAX_MONTH, mo || 0));
       if (box.hasAttribute('data-hint')) [['w', 'weight'], ['h', 'length'], ['hc', 'head']].forEach(function (o) { q(box, o[0]).placeholder = M.round(o[1], M.valueAt(o[1], sex, mo, 0)); });   /* 빈 칸은 그 개월 가운데 값에서 −/+ 시작 */
@@ -305,7 +322,7 @@
 
   /* 분유 수유량 (미국소아과학회 1kg당 하루 165ml · 960ml 이내) */
   /* 숫자 한 칸 — 비었거나 숫자가 아니거나 범위 밖이면 null. 쉼표 소수점(5,6)도 받는다 */
-  function numIn(box, k, lo, hi) { var v = sel(box, k).trim().replace(',', '.'); return /^\d+(\.\d*)?$/.test(v) && +v >= lo && +v <= hi ? +v : null; }
+  function numIn(box, k, lo, hi) { var v = sel(box, k).trim().replace(',', '.').replace(/\s*(개월|kg|킬로|㎏)$/i, ''); return /^\d+(\.\d*)?$/.test(v) && +v >= lo && +v <= hi ? +v : null; }
   function clock(d, base) { var h = d.getHours(), m = d.getMinutes(), dd = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(base).setHours(0, 0, 0, 0)) / 864e5); return (dd > 0 ? '내일 ' : dd < 0 ? '어제 ' : '') + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m; }
   /* 다음 수유 시각 — 마지막으로 먹인 시각 + 24시간 ÷ 횟수(첫 주는 2~3시간). 10분 단위로 맞춘다 */
   function feedTimes(box, p, days, fe) {
@@ -334,11 +351,11 @@
     var fed = box.querySelector('[data-fed]'), lastEl = q(box, 'last');
     function calc() {
       var b = dateOf(box, 'birth'), mo = numIn(box, 'mo', 0, 240), kg = numIn(box, 'kg', 1, 20), kgRaw = sel(box, 'kg').trim(), fe = parseInt(sel(box, 'feeds'), 10) || 0, days = mo === null ? null : mo * 30.4375, bad = '';
-      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { days = dd; var mi = q(box, 'mo'); if (mi && document.activeElement !== mi) mi.value = Math.round(dd / 30.4375 * 10) / 10; } else bad = '생년월일이 오늘보다 뒤예요. 다시 확인해 주세요.'; }
+      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { days = dd; mo = M.babyMonths(b, today()); var mi = q(box, 'mo'); if (mi) mi.value = mo; } else bad = '생년월일이 오늘보다 뒤예요. 다시 확인해 주세요.'; }
       else if (days === null) bad = '개월이나 생년월일을 넣으면 분유량이 나옵니다.';
       if (bad) { ['per', 'feeds', 'daily', 'interval'].forEach(function (k) { out(box, k, '—'); }); out(box, 'note', bad); var x0 = box.querySelector('.res-x'); if (x0) x0.hidden = true; feedTimes(box, null); babyRank(box, null, null); return; }
-      var p = M.formulaPlan(days, kg, fe), mm = Math.max(0, Math.min(12, Math.floor(days / 30.4375))), link = box.querySelector('[data-out="link"]');
-      feedTimes(box, p.stage === 'weight' && !kg ? null : p, days, fe); babyRank(box, days / 30.4375, kg);
+      var p = M.formulaPlan(days, kg, fe, mo), mm = Math.max(0, Math.min(12, Math.floor(mo))), link = box.querySelector('[data-out="link"]');
+      feedTimes(box, p.stage === 'weight' && !kg ? null : p, days, fe); babyRank(box, mo, kg);
       if (p.stage === 'week1') { out(box, 'per', '30~60ml'); out(box, 'feeds', '8~12회'); out(box, 'daily', '—'); out(box, 'interval', '2~3시간'); out(box, 'note', '태어나서 1주까지는 1회 30~60ml로 시작해 배고파할 때마다 먹입니다(미국 CDC·소아과학회). 몸무게로 계산하는 하루 총량은 1주가 지난 뒤부터 봅니다.'); }
       else if (p.stage === 'weight') {
         if (!kg) { ['per', 'feeds', 'daily', 'interval'].forEach(function (k) { out(box, k, '—'); }); out(box, 'note', kgRaw ? '몸무게를 kg으로 확인해 주세요(예: 5.6).' : '몸무게를 넣으면 하루 총량과 1회량이 나옵니다.'); }
@@ -352,36 +369,79 @@
     bind(box, calc);
   });
 
+  /* 단위를 붙여 적은 숫자도 읽는다 — 빈칸 null, 못 읽거나 범위 밖이면 NaN. 치는 중인 짧은 숫자는 빈칸처럼 기다린다 */
+  function body(box, k, lo, hi) {
+    var el = q(box, k), v = el ? el.value.trim().replace(',', '.').replace(/\s*(cm|센티|㎝|kg|킬로|㎏)$/i, '') : ''; if (!v) return null;
+    if (document.activeElement === el && /^\d{1,2}$/.test(v) && +v < lo) return null;
+    return /^\d+(\.\d*)?$/.test(v) && +v >= lo && +v <= hi ? +v : NaN;
+  }
+
   /* 어린이·청소년 백분위 (만 3~18세, 2017 소아청소년 성장도표) */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="kids"]'), function (box) {
+    function say(k, t) { var el = box.querySelector('[data-out="' + k + '"]'); if (el) { el.textContent = t || ''; el.hidden = !t; } }
+    function gap(d, u) { d = M.kidsRound(d); return d === 0 ? '평균과 같아요' : '평균보다 ' + Math.abs(d) + u + (u === 'cm' ? (d > 0 ? ' 커요' : ' 작아요') : (d > 0 ? ' 무거워요' : ' 가벼워요')); }
+    var bEl = q(box, 'birth');
+    ['y', 'mo'].forEach(function (k) { q(box, k).addEventListener('input', function () { if (bEl) bEl.value = ''; }); });   /* 나이를 직접 고치면 생년월일보다 그 값을 따른다 */
     bind(box, function () {
-      var sex = sel(box, 'sex') || 'm', b = dateOf(box, 'birth'), months = val(box, 'y') * 12 + val(box, 'mo');
-      if (b) { var dd = M.diffDays(b, today()); if (dd >= 0) { months = dd / 30.4375; var yy = Math.floor(months / 12), mm = Math.floor(months - yy * 12), yi = q(box, 'y'), mi = q(box, 'mo'); if (yi && document.activeElement !== yi) yi.value = yy; if (mi && document.activeElement !== mi) mi.value = mm; } }
-      var h = val(box, 'h'), w = val(box, 'w'), link = box.querySelector('[data-out="link"]'), s2 = sex === 'f' ? 'girl' : 'boy';
-      ['hp', 'wp', 'bp', 'adult'].forEach(function (k) { out(box, k, '—'); });
-      /* 부모 키 칸이 있는 폼(허브·나이별·학년별) — 중간 부모 키와 지금 백분위를 따라간 키를 나란히 */
+      var sex = sel(box, 'sex') || 'm', ko = sex === 'f' ? '여자' : '남자', b = dateOf(box, 'birth'), months = val(box, 'y') * 12 + val(box, 'mo'), bad = [], link = box.querySelector('[data-out="link"]'), s2 = sex === 'f' ? 'girl' : 'boy';
+      if (b) { var dd = M.diffDays(b, today()); if (dd < 0) bad.push('생년월일이 오늘보다 뒤예요.'); else { var ag = M.ageOn(b, today()); months = ag.months + Math.min(0.99, ag.days / 30.4375);   /* 달력으로 센다 — 10번째 생일이면 만 10세 0개월 */ q(box, 'y').value = Math.floor(months / 12); q(box, 'mo').value = Math.floor(months % 12); } }
+      var h = body(box, 'h', 60, 220), w = body(box, 'w', 5, 200);
+      if (h !== h) { bad.push('키는 60~220cm로 넣어 주세요.'); h = null; } if (w !== w) { bad.push('몸무게는 5~200kg으로 넣어 주세요.'); w = null; }
+      if (!b && !/^\s*\d/.test(sel(box, 'y'))) bad.push('만 나이를 숫자로 넣어 주세요.');
+      say('bad', bad.join(' '));
+      ['hp', 'wp', 'bp', 'adult', 'note'].forEach(function (k) { say(k, ''); }); out(box, 'pct', ''); var bar = box.querySelector('[data-out="bar"]'); bar.hidden = true; box.querySelector('[data-out="big"]').className = h || w ? '' : 'sm';
+      function go(href, t) { if (link) { link.href = href; link.textContent = t; } }
       if (q(box, 'pf') && M.adultHeight) {
-        var ah = M.adultHeight(sex, val(box, 'pf'), val(box, 'pm'), months, val(box, 'h')), who = sex === 'f' ? '딸' : '아들';
-        out(box, 'mph', ah.mph == null ? '아빠·엄마 키를 넣으면 부모 키로 본 예상 키가 나옵니다.' : '부모 키로 본 ' + who + ' 예상 키는 약 ' + ah.mph + 'cm(' + ah.lo + '~' + ah.hi + 'cm)입니다.' + (ah.track == null ? '' : ' 지금 백분위대로면 ' + ah.track + 'cm로 ' + (ah.inRange ? '이 범위 안입니다.' : '이 범위 밖입니다. 두 값이 크게 다르면 소아청소년과에서 성장 속도와 뼈 나이를 확인해 보세요.')) + (ah.track == null ? ' 어림값입니다.' : ' 둘 다 어림값입니다.'));
+        var ah = M.adultHeight(sex, val(box, 'pf'), val(box, 'pm'), months, h || 0), who = sex === 'f' ? '딸' : '아들';
+        out(box, 'mph', ah.mph == null ? '두 칸을 모두 넣으면 예상 키가 나와요.' : who + ' 예상 키는 약 ' + ah.mph + 'cm(' + ah.lo + '~' + ah.hi + 'cm)예요.' + (ah.track == null || ah.inRange ? '' : ' 지금 백분위대로 크면 ' + ah.track + 'cm라 차이가 큽니다. 소아청소년과에서 성장 속도를 확인해 보세요.'));
       }
-      if (months < 36) { out(box, 'note', '만 3세 미만은 WHO 기준 아기 성장 백분위에서 봅니다.'); if (link) { link.href = '/baby/percentile/'; link.textContent = '아기 성장 백분위 →'; } return; }
-      if (months >= 228) { out(box, 'note', '만 18세까지 계산합니다. 어른은 BMI로 봅니다.'); if (link) { link.href = '/bmi/'; link.textContent = 'BMI 계산 →'; } return; }
-      var notes = [], y = Math.floor(months / 12);
-      if (h) { var rh = M.kidsCheck('height', sex, months, h); out(box, 'hp', rh.pct + ' · ' + M.kidsRank(rh.pct)); notes.push('키 ' + rh.band.label + ' · 또래 한가운데 ' + rh.median + 'cm'); if (months < 204) out(box, 'adult', M.trackAdult(sex, months, h) + 'cm'); }
-      if (w) { var rw = M.kidsCheck('weight', sex, months, w); out(box, 'wp', rw.pct + ' · ' + M.kidsRank(rw.pct)); notes.push('몸무게 ' + rw.band.label + ' · 한가운데 ' + rw.median + 'kg'); }
-      if (h && w) { var bmi = M.kidsBmi(h, w), rb = M.kidsCheck('bmi', sex, months, bmi); out(box, 'bp', bmi + ' · ' + rb.pct); notes.push('BMI ' + rb.band.label); }
-      out(box, 'note', notes.length ? notes.join(' / ') : '키와 몸무게 가운데 아는 것만 넣어도 됩니다.');
-      if (link) { var rg = M.kidsHeightRange(sex, y), hr = Math.round(h); if (h && hr >= rg[0] && hr <= rg[1]) { link.href = '/kids/' + y + '-' + s2 + '/' + hr + '/'; link.textContent = '만 ' + y + '세 ' + hr + 'cm 자세히 →'; } else { link.href = '/kids/' + y + '-' + s2 + '/'; link.textContent = '만 ' + y + '세 ' + (sex === 'f' ? '여자' : '남자') + ' 백분위표 →'; } }
+      if (!b && !/^\s*\d/.test(sel(box, 'y'))) { out(box, 'who', '키 백분위'); out(box, 'big', '—'); return; }
+      if (months < 36) { out(box, 'who', '만 3세 미만'); out(box, 'big', '아기 백분위에서 봐요'); go('/baby/percentile/', '아기 성장 백분위 →'); return; }
+      var adult = months >= 228, mo = adult ? 222 : months, y = Math.floor(mo / 12), age = '만 ' + Math.floor(months / 12) + '세' + (adult || !Math.floor(months % 12) ? '' : ' ' + Math.floor(months % 12) + '개월');
+      if (adult) { w = null; say('note', '성장도표가 만 18세까지라 만 18세 키와 견준 값이에요. 몸무게는 BMI로 봅니다.'); }
+      out(box, 'who', age + ' ' + ko + (h ? ' · 키 ' + h + 'cm' : w ? ' · 몸무게 ' + w + 'kg' : ' 평균'));
+      if (!h && !w) out(box, 'big', M.kidsRound(M.kidsValue('height', sex, mo, 0)) + 'cm' + (adult ? '' : ' · ' + M.kidsRound(M.kidsValue('weight', sex, mo, 0)) + 'kg'));
+      else {
+        var rh = h ? M.kidsCheck('height', sex, mo, h) : null, rw = w ? M.kidsCheck('weight', sex, mo, w) : null, m = rh || rw, pos = Math.min(99, Math.max(1, Math.round(m.pct)));
+        out(box, 'big', M.kidsRank(m.pct)); out(box, 'pct', '백분위 ' + (m.pct < 0.1 ? '0.1 미만' : m.pct > 99.9 ? '99.9 초과' : m.pct));
+        bar.hidden = false; bar.querySelector('i').style.left = Math.min(98, Math.max(2, m.pct)) + '%'; bar.querySelectorAll('span')[0].textContent = rh ? '작은 쪽' : '가벼운 쪽'; bar.querySelectorAll('span')[2].textContent = rh ? '큰 쪽' : '무거운 쪽';
+        if (rh) { say('hp', '100명 중 작은 순서로 ' + pos + '번째 · ' + gap(h - rh.median, 'cm')); if (rw) say('wp', '몸무게 ' + M.kidsRank(rw.pct) + ' · ' + gap(w - rw.median, 'kg')); }
+        else say('wp', '100명 중 가벼운 쪽에서 ' + pos + '번째쯤 · ' + gap(w - rw.median, 'kg'));
+        if (rh && rw) { var bmi = M.kidsBmi(h, w); say('bp', 'BMI ' + bmi + ' · ' + M.kidsCheck('bmi', sex, mo, bmi).band.label.replace(/ \(.*/, '')); }
+        if (rh && months < 204) say('adult', '이대로 크면 만 18세에 약 ' + M.trackAdult(sex, mo, h) + 'cm');
+        if (!adult && rh && rh.band.key === 'low2') say('note', '3백분위보다 작아요. 병이라는 뜻은 아니지만 소아청소년과에서 성장 상태를 한번 확인해 보세요.');
+      }
+      if (adult) go('/bmi/', 'BMI 보기 →'); else go('/kids/' + y + '-' + s2 + '/', '만 ' + y + '세 ' + ko + ' 백분위표 →');   /* 넣은 키는 주소에 싣지 않는다 */
+    });
+  });
+
+  /* 키만으로 평균 몸무게 — /kids/weight/ */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-live="hw"]'), function (box) {
+    if (!M.weightForHeight) return;
+    var badEl = box.querySelector('[data-out="bad"]');
+    bind(box, function () {
+      var h = body(box, 'h', 60, 220), none = true;
+      ['m', 'f'].forEach(function (s) {
+        var r = h ? M.weightForHeight(s, h) : null; if (r) none = false;
+        out(box, s + 'w', r ? r.weight : '—'); out(box, s + 'r', r ? '정상 ' + r.lo + '~' + r.hi : h ? (h > 150 ? '평균 어른 키보다 커요' : '만 3세보다 작아요') : ''); out(box, s + 'a', r ? M.ageLabel(r.months) + ' 평균 키' : '');
+      });
+      badEl.textContent = h !== h ? '키는 60~220cm로 넣어 주세요.' : h && none ? (h > 150 ? '어른 키라면 BMI 계산기에서 정상 체중을 보세요.' : '만 3세 전이라면 아기 백분위에서 보세요.') : ''; badEl.hidden = !badEl.textContent;
     });
   });
 
   /* 반려동물 나이 */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="petage"]'), function (box) {
-    var kind = box.getAttribute('data-kind') || 'dog';
+    var kind = box.getAttribute('data-kind') || 'dog', care = box.querySelector('[data-out="care"]');
     bind(box, function () {
-      var y = val(box, 'y') || 1, size = sel(box, 'size') || 'small';
-      out(box, 'human', (kind === 'cat' ? M.catAge(y) : M.dogAge(y, size)) + '세'); out(box, 'stage', M.petStage(kind, y, size).split(' —')[0]);
-      if (kind === 'dog') { var lg = M.dogAgeLog(y); out(box, 'log', lg == null ? '— (1살부터)' : lg + '세'); }
+      var size = sel(box, 'size') || 'small', yt = sel(box, 'y').trim().replace(',', '.').replace(/\s*(살|년|세)$/, ''), mt = sel(box, 'mo').trim().replace(/\s*개월$/, ''), num1 = /^\d+(\.\d*)?$/;
+      var good = (yt || mt) && (!yt || num1.test(yt)) && (!mt || (num1.test(mt) && +mt < 12)), y = good ? (+yt || 0) + (+mt || 0) / 12 : 0; if (y > 30) good = false;
+      var name = kind === 'cat' ? '고양이' : { small: '소형견', medium: '중형견', large: '대형견' }[size];
+      if (kind !== 'cat') out(box, 'kg', '다 자란 몸무게 ' + { small: '10kg 미만', medium: '10~25kg', large: '25kg 이상' }[size]);
+      if (!good || !y) { out(box, 'who', name); out(box, 'human', '—'); out(box, 'stage', good ? '' : yt || mt ? '나이는 30살까지, 개월은 0~11로 넣어 주세요' : '나이를 넣어 주세요'); out(box, 'next', ''); care.hidden = true; return; }
+      var h = function (v) { return kind === 'cat' ? M.catAge(v) : M.dogAge(v, size); }, c = M.petCare(kind, y, size), full = Math.floor(y + 1e-9), left = Math.round((y - full) * 12);
+      out(box, 'who', name + ' ' + (full ? full + '살' : '') + (left ? (full ? ' ' : '') + left + '개월' : '') + '이면 사람 나이로'); out(box, 'human', h(y) + '세'); out(box, 'stage', c.stage); out(box, 'next', '다음 생일에는 ' + h(full + 1) + '세');
+      care.hidden = false; care.innerHTML = c.tips.map(function (t) { return '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>'; }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pet-tbl] tbody tr'), function (tr) { tr.className = +tr.getAttribute('data-y') === full ? 'on' : ''; });
     });
   });
 
@@ -457,10 +517,11 @@
   /* 혈압 */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="bp"]'), function (box) {
     bind(box, function () {
-      var s = val(box, 'sys'), d = val(box, 'dia'); if (!s || !d) return;
+      var s = val(box, 'sys'), d = val(box, 'dia'), link = box.querySelector('[data-out="link"]');
+      if (!s || !d) { out(box, 'label', '—'); out(box, 'pulse', '—'); out(box, 'note', '수축기와 이완기를 모두 넣어 주세요.'); if (link) link.hidden = true; return; }
       var r = M.bloodPressure(s, d);
-      out(box, 'label', r.label); out(box, 'pulse', r.pulse + 'mmHg'); out(box, 'note', r.note);
-      var link = box.querySelector('[data-out="link"]');
+      out(box, 'label', r.label); out(box, 'pulse', r.pulse == null ? '—' : r.pulse + 'mmHg'); out(box, 'note', r.note);
+      if (link) link.hidden = r.key === 'ask';
       if (link) link.href = '/bp/' + nearOf(G2.sys, s) + '-' + nearOf(G2.dia, d) + '/';
     });
   });

@@ -48,6 +48,15 @@ export function kidsCheck(measure, sex, months, value) {
 export const kidsRow = (measure, sex, months) => KIDS_PCTS.map((p) => [p, kidsRound(kidsValue(measure, sex, months, KZ[p]))]);
 /* 지금 키 백분위를 만 18세(216개월)까지 그대로 따라간다고 볼 때의 키 — 사춘기가 이르거나 늦으면 크게 달라진다 */
 export const trackAdult = (sex, months, height) => kidsRound(kidsValue('height', sex, 216, kidsZ('height', sex, months, height)));
+/* 키만 알 때의 평균 몸무게 — 그 키가 한가운데(50백분위)인 나이를 찾아 그 나이의 몸무게 50백분위. lo~hi 는 그 나이 BMI 5~85백분위(정상)에 드는 몸무게.
+ * 만 3세 평균 키보다 작거나 만 18세 평균 키보다 크면 null */
+export function weightForHeight(sex, cm) {
+  let a = KIDS_START, b = KIDS_END; const h = (m) => kidsValue('height', sex, m, 0);
+  if (!(cm >= h(a) && cm <= h(b))) return null;
+  for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (h(c) < cm) a = c; else b = c; }
+  const m2 = Math.pow(cm / 100, 2), k = (z) => kidsRound(kidsValue('bmi', sex, b, z) * m2);
+  return { months: Math.round(b), weight: kidsRound(kidsValue('weight', sex, b, 0)), lo: k(KZ[5]), hi: k(KZ[85]) };
+}
 export const kidsBmi = (cm, kg) => Math.round(kg / Math.pow(cm / 100, 2) * 10) / 10;
 
 /* 학년(초1=1 … 고3=12) → 9월 1일 기준 학년 한가운데(7월생) 나이 개월. 같은 학년 1월생은 6개월 많고 12월생은 5개월 적다 */

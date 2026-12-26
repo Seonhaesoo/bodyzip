@@ -26,7 +26,16 @@ export function buildKids(ctx) {
   const med = (m, s, mo) => val(m, s, mo, 0);
   const at = (row, p) => row.find((x) => x[0] === p)[1];
   /* par: 아빠·엄마 키 칸 — 허브·나이별·학년별에만(키별 1,038장은 그대로) */
-  const form = (s, months, h = '', w = '', par = false) => `<form class="quick live" data-live="kids" style="margin-top:14px"><div class="live-head"><b>우리 아이 계산</b><span>2017 소아청소년 성장도표</span></div><div class="ye-grid"><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m"${s === 'm' ? ' selected' : ''}>남자</option><option value="f"${s === 'f' ? ' selected' : ''}>여자</option></select></label><label class="ye-f"><span>생년월일 (넣으면 나이 자동)</span><input data-k="birth" type="date" value=""></label><label class="ye-f"><span>나이 (만 세)</span><input data-k="y" type="text" inputmode="numeric" value="${Math.floor(months / 12)}"></label><label class="ye-f"><span>개월</span><input data-k="mo" type="text" inputmode="numeric" value="${Math.round(months % 12)}"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="decimal" value="${h}"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value="${w}"></label>${par ? '<label class="ye-f"><span>아빠 키 (cm · 선택)</span><input data-k="pf" type="text" inputmode="decimal" value=""></label><label class="ye-f"><span>엄마 키 (cm · 선택)</span><input data-k="pm" type="text" inputmode="decimal" value=""></label>' : ''}</div><div class="tiles"><div class="tile"><small>키 백분위</small><span class="num" data-out="hp">—</span></div><div class="tile"><small>몸무게 백분위</small><span class="num" data-out="wp">—</span></div><div class="tile"><small>BMI · 백분위</small><span class="num" data-out="bp">—</span></div></div><p class="sub" style="margin-top:8px" data-out="note"></p>${par ? '<p class="sub" style="margin-top:6px" data-out="mph"></p>' : ''}<div class="live-foot"><span>이 백분위대로 크면 만 18세 <b class="num" data-out="adult">—</b></span><a data-out="link" href="/kids/">표 보기 →</a></div></form>`;
+  /* 2026-12-26 화면 개편 — '상위 몇 %'를 크게, 막대 위 자리로 한눈에. 부모 키는 접어 두고 /child-height/ 로 가는 버튼을 결과 바로 아래에 */
+  const form = (s, months, h = '', w = '', par = false) => `<form class="quick live calc gr kd" data-live="kids"><div class="live-head"><b>우리 아이는 몇 번째?</b><span>저장하지 않아요</span></div>
+<div class="gr-top"><label class="ye-f"><span>생년월일</span><input data-k="birth" type="date" value=""></label><div><select data-k="sex" data-seg="tight" aria-label="성별"><option value="m"${s === 'm' ? ' selected' : ''}>남자</option><option value="f"${s === 'f' ? ' selected' : ''}>여자</option></select></div></div>
+<div class="ye-grid kd-4"><label class="ye-f"><span>만 나이</span><input data-k="y" type="text" inputmode="numeric" value="${Math.floor(months / 12)}"></label><label class="ye-f"><span>개월</span><input data-k="mo" type="text" inputmode="numeric" value="${Math.round(months % 12)}"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="decimal" value="${h}" placeholder="키"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value="${w}" placeholder="몸무게"></label></div>
+<p class="sub warn" data-out="bad" role="status" hidden></p>
+<div class="res"><small data-out="who"></small><div class="res-big"><b data-out="big">—</b><span class="unit" data-out="pct"></span></div><div class="pbar" data-out="bar" hidden><div><i></i></div><p><span>작은 쪽</span><span>한가운데</span><span>큰 쪽</span></p></div><p data-out="hp" hidden></p><p data-out="wp" hidden></p><p data-out="bp" hidden></p><p data-out="adult" hidden></p><p class="kd-warn" data-out="note" hidden></p></div>
+${par ? '<a class="btn kd-go" href="/child-height/">부모 키로 예상 키 보기</a><details class="birth"><summary>여기에 아빠·엄마 키 넣기</summary><div class="ye-grid g2"><label class="ye-f"><span>아빠 키 (cm)</span><input data-k="pf" type="text" inputmode="decimal" value=""></label><label class="ye-f"><span>엄마 키 (cm)</span><input data-k="pm" type="text" inputmode="decimal" value=""></label></div><p class="sub" data-out="mph"></p></details>' : ''}<div class="live-foot"><a href="/kids/weight/">이 키엔 몇 kg? →</a><a data-out="link" href="/kids/">표 보기 →</a></div></form>`;
+  /* 검색어의 답(평균 키·몸무게)을 첫 화면에 크게 */
+  const answer = (H, W, swap, tail) => `<div class="res avg2"><div><small>평균 키</small><b>${at(H, 50)}<i>cm</i></b><span>정상 ${at(H, 3)}~${at(H, 97)}</span></div><div><small>평균 몸무게</small><b>${at(W, 50)}<i>kg</i></b><span>정상 ${at(W, 3)}~${at(W, 97)}</span></div></div>
+<div class="ck-go">${swap}${tail}</div>`;
   const pctTable = (s, mo) => { const H = K.kidsRow('height', s, mo), W = K.kidsRow('weight', s, mo), B = K.kidsRow('bmi', s, mo); return table(['백분위', '키 (cm)', '몸무게 (kg)', 'BMI'], K.KIDS_PCTS.map((p, i) => ({ cells: [`${p}`, String(H[i][1]), String(W[i][1]), String(B[i][1])], cls: p === 50 ? 'on' : '' }))); };
 
   /* ---------- 키별 (나이·성별·키) ---------- */
@@ -82,14 +91,14 @@ ${NOTE}`;
     const gradeHint = grades.length ? `학년으로는 ${grades.map((g) => K.GRADES[g - 1]).join('~')} 나이` : y < 7 ? '초등학교 들어가기 전' : '고등학교 졸업 무렵';
     const obese = Math.min(25, at(BM, 95)), hRef = at(H, 50);
     const url = ageUrl(y, s);
-    const title = `만 ${y}세 ${kid(s, y)} 평균 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg — 백분위표 (2017 성장도표)`;
-    const desc = `만 ${y}세 ${kid(s, y)}의 50백분위는 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg·BMI ${at(BM, 50)}입니다. 정상 범위(3~97백분위)는 키 ${at(H, 3)}~${at(H, 97)}cm, 몸무게 ${at(W, 3)}~${at(W, 97)}kg. BMI ${at(BM, 85)} 이상 과체중·${obese} 이상 비만. 우리 아이 키·몸무게를 넣으면 백분위가 바로.`;
+    const title = `${y}살(만 ${y}세) ${kid(s, y)} 평균 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg — 백분위표`;
+    const desc = `만 ${y}세 ${y < 13 ? kidShort(s, y) : kid(s, y)} 평균 키는 ${at(H, 50)}cm, 평균 몸무게는 ${at(W, 50)}kg입니다. 키 ${at(H, 3)}~${at(H, 97)}cm, 몸무게 ${at(W, 3)}~${at(W, 97)}kg 사이면 정상 범위예요. 우리 아이 키를 넣으면 또래 중 몇 번째인지 바로 나옵니다. 질병관리청 2017 성장도표 기준.`;
     const body = `
 ${crumb([['/kids/', '아이 키 백분위'], [null, `만 ${y}세 ${kidShort(s, y)}`]])}
-<h1 class="title">만 ${y}세 ${kid(s, y)} 키·몸무게</h1>
-<p class="meta">만 ${y}세 0개월 기준 · ${gradeHint} · 질병관리청 2017 소아청소년 성장도표</p>
-${tiles([{ label: '키 50백분위', value: `${at(H, 50)}cm` }, { label: '몸무게 50백분위', value: `${at(W, 50)}kg` }, { label: 'BMI 50백분위', value: `${at(BM, 50)}` }])}
-${lead(`만 ${y}세 ${kid(s, y)}의 한가운데(50백분위)는 키 <b>${at(H, 50)}cm</b>, 몸무게 <b>${at(W, 50)}kg</b>입니다. 키는 3백분위 ${at(H, 3)}cm부터 97백분위 ${at(H, 97)}cm까지가 정상 범위이고, 만 ${y}세 6개월이 되면 한가운데가 ${med('height', s, mid)}cm로 올라갑니다. 우리 아이 키와 몸무게를 넣으면 정확한 백분위와 비만도가 나옵니다.`)}
+<h1 class="title">만 ${y}세 ${kid(s, y)} 평균 <span class="nb">키·몸무게</span></h1>
+<p class="meta">만 ${y}세 생일 기준 · ${gradeHint} · 질병관리청 2017 소아청소년 성장도표</p>
+${answer(H, W, `<a href="${ageUrl(y, other(s))}">만 ${y}세 ${kid(other(s), y)}</a>`, y < 18 ? `<a href="${ageUrl(y + 1, s)}">만 ${y + 1}세 ${kidShort(s, y + 1)}</a>` : `<a href="/kids/#adult">어른 키 백분위</a>`)}
+${lead(`만 ${y}세 6개월이 되면 평균 키는 ${med('height', s, mid)}cm, 평균 몸무게는 ${med('weight', s, mid)}kg이 됩니다. 여기서 평균은 또래 100명을 세웠을 때 한가운데(50백분위) 값이에요.`)}
 ${form(s, mid, '', '', true)}
 ${section('백분위표', `만 ${y}세 0개월 ${kidShort(s, y)}`, pctTable(s, m0))}
 ${section('개월별 한가운데', '50백분위', table(['나이', '키', '몸무게'], [0, 3, 6, 9].map((k) => Math.min(K.KIDS_END, m0 + k)).map((mo) => ({ cells: [K.ageLabel(mo), `${med('height', s, mo)}cm`, `${med('weight', s, mo)}kg`] }))))}
@@ -103,7 +112,7 @@ ${section('이어서', null, list([
   { href: '/child-height/', title: '부모 키로 예상 키', sub: '아빠·엄마 키 조합표 · 위 계산기에 넣어도 나옵니다' },
 ]))}
 ${NOTE}`;
-    write(url, shell({ og: 'kids', url, modified: '2026-11-11', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'kids', url, modified: '2026-12-26', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 학년별 ---------- */
@@ -113,13 +122,13 @@ ${NOTE}`;
     const gn = K.GRADE_NAMES[g - 1], gs = K.GRADES[g - 1], ay = Math.floor(mid / 12), y = ay;
     const url = gradeUrl(g, s);
     const title = `${gn} ${s === 'f' ? '여자' : '남자'} 평균 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg — ${gs} 백분위표`;
-    const desc = `${gs} ${kid(s, y)}(9월 기준 대략 ${K.ageLabel(young)}~${K.ageLabel(old)}, 한가운데 ${K.ageLabel(mid)})의 성장도표 50백분위는 키 ${at(H, 50)}cm·몸무게 ${at(W, 50)}kg입니다. 정상 범위 키 ${at(H, 3)}~${at(H, 97)}cm. 1월생과 12월생 차이, 우리 아이 백분위 계산.`;
+    const desc = `${gn} ${s === 'f' ? '여자' : '남자'} 평균 키는 ${at(H, 50)}cm, 평균 몸무게는 ${at(W, 50)}kg입니다. 키 ${at(H, 3)}~${at(H, 97)}cm, 몸무게 ${at(W, 3)}~${at(W, 97)}kg 사이면 정상 범위예요. 1월생과 12월생의 차이도 함께 보고, 우리 아이가 ${gs} 또래 중 몇 번째인지 계산해 보세요.`;
     const body = `
 ${crumb([['/kids/', '아이 키 백분위'], ['/kids/grade/', '학년별'], [null, `${gs} ${kidShort(s, y)}`]])}
-<h1 class="title">${gn} ${kid(s, y)} 키·몸무게</h1>
-<p class="meta">9월 1일 기준 학년 한가운데(7월생) ${K.ageLabel(mid)} · 질병관리청 2017 소아청소년 성장도표</p>
-${tiles([{ label: '키 50백분위', value: `${at(H, 50)}cm` }, { label: '몸무게 50백분위', value: `${at(W, 50)}kg` }, { label: 'BMI 50백분위', value: `${at(BM, 50)}` }])}
-${lead(`${gn} ${kid(s, y)}는 9월 1일 기준으로 대략 ${K.ageLabel(young)}(12월생)부터 ${K.ageLabel(old)}(1월생)까지 섞여 있습니다. 학년 한가운데 나이(${K.ageLabel(mid)})의 성장도표 50백분위는 키 <b>${at(H, 50)}cm</b>, 몸무게 <b>${at(W, 50)}kg</b>이고, 정상 범위(3~97백분위)는 키 ${at(H, 3)}~${at(H, 97)}cm입니다. 같은 반이라도 1월생과 12월생은 한가운데 키가 ${K.kidsRound(med('height', s, old) - med('height', s, young))}cm 차이 납니다.`)}
+<h1 class="title">${gn} ${s === 'f' ? '여자' : '남자'} 평균 <span class="nb">키·몸무게</span></h1>
+<p class="meta">9월 1일, 7월생(${K.ageLabel(mid)}) 기준 · 질병관리청 2017 소아청소년 성장도표</p>
+${answer(H, W, `<a href="${gradeUrl(g, other(s))}">${gs} ${s === 'f' ? '남자' : '여자'}</a>`, g < 12 ? `<a href="${gradeUrl(g + 1, s)}">${K.GRADES[g]} ${s === 'f' ? '여자' : '남자'}</a>` : '<a href="/kids/#adult">어른 키 백분위</a>')}
+${lead(`같은 반이라도 1월생과 12월생은 평균 키가 ${K.kidsRound(med('height', s, old) - med('height', s, young))}cm 차이 납니다. 생일을 함께 보세요.`)}
 ${section('생일에 따라', '같은 학년 · 50백분위', table(['생일', '9월 1일 나이', '키', '몸무게'], [['1월생', old], ['7월생', mid], ['12월생', young]].map(([lb, mo]) => ({ cells: [lb, K.ageLabel(mo), `${med('height', s, mo)}cm`, `${med('weight', s, mo)}kg`], cls: mo === mid ? 'on' : '' }))))}
 ${form(s, mid, '', '', true)}
 ${section('백분위표', `${gs} ${kidShort(s, y)} · ${K.ageLabel(mid)}`, pctTable(s, mid))}
@@ -129,10 +138,10 @@ ${section('이어서', null, list([
   { href: gradeUrl(g, other(s)), title: `${gn} ${kid(other(s), y)} 평균 키`, sub: '' },
   { href: ageUrl(ay, s), title: `만 ${ay}세 ${kid(s, y)} 백분위표`, sub: '나이별' },
   { href: '/kids/grade/', title: '초1~고3 평균 키·몸무게 한눈에', sub: '남녀 한 표 · 우리 아이와 견주기' },
-  { href: '/kids/', title: '아이 키 백분위 계산기', sub: '생년월일·키·몸무게로' },
+  { href: '/kids/weight/', title: '키별 평균 몸무게', sub: '이 키면 보통 몇 kg' },
 ]))}
 <p class="note">학년 평균은 성장도표를 학년 한가운데 나이에 맞춰 읽은 값이라, 교육부 학생건강검사의 실측 평균과는 조금 다를 수 있습니다. ${SRC} <a href="/method/">계산 기준 보기</a></p>`;
-    write(url, shell({ og: 'kids', url, modified: '2026-11-11', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'kids', url, modified: '2026-12-26', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 학년별 한눈에 (2026-12-26) — /kids/grade/ ---------- */
@@ -165,6 +174,30 @@ ${section('이어서', null, list([{ href: '/kids/', title: '아이 키 백분�
 <p class="note">여기서 평균은 성장도표의 50백분위(한가운데 값)를 학년 한가운데 나이에 맞춰 읽은 값이라, 교육부 학생건강검사의 실측 평균과는 조금 다를 수 있습니다. ${SRC} <a href="/method/">계산 기준 보기</a></p>` }));
   }
 
+  /* ---------- 키별 평균 몸무게 (2026-12-26) — /kids/weight/ 한 장. '139cm 평균 몸무게'처럼 나이 없이 키만 아는 사람용 ---------- */
+  {
+    const wf = (s, cm) => K.weightForHeight(s, cm), cell = (s, cm) => { const r = wf(s, cm); return r ? `<b>${r.weight}kg</b><small>${r.lo}~${r.hi}</small>` : '—'; };
+    const block = (a, b, open) => `<details class="hw-d"${open ? ' open' : ''}><summary>${a}~${b}cm</summary><div class="fs-t hw-t">${table(['키', '남자', '여자'], range(a, b).map((cm) => ({ cells: [`${cm}cm`, cell('m', cm), cell('f', cm)] })))}</div></details>`;
+    const e = (cm) => `${cm}cm는 남자 ${wf('m', cm).weight}kg·여자 ${wf('f', cm).weight}kg`;
+    write('/kids/weight/', shell({ og: 'kids', url: '/kids/weight/', modified: '2026-12-26', nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'],
+      title: '키별 평균 몸무게 — 100cm부터 170cm까지 아이 키에 맞는 몸무게 (남·여)',
+      desc: `키 ${e(139)}이 평균입니다. ${e(120)}, ${e(150)}. 나이를 몰라도 키만 넣으면 평균 몸무게와 정상 범위가 나오는 어린이·청소년 표예요. 질병관리청 2017 성장도표 기준.`,
+      body: `
+${crumb([['/kids/', '아이 키 백분위'], [null, '키별 몸무게']])}
+<h1 class="title">키별 평균 몸무게</h1>
+<p class="meta">어린이·청소년 · 질병관리청 2017 소아청소년 성장도표</p>
+<form class="quick live calc gr" data-live="hw"><div class="live-head"><b>이 키면 보통 몇 kg?</b><span>저장하지 않아요</span></div>
+<label class="ye-f"><span>아이 키 (cm)</span><input data-k="h" type="text" inputmode="decimal" value="139"></label>
+<p class="sub warn" data-out="bad" role="status" hidden></p>
+<div class="res avg2"><div><small>남자</small><b><em data-out="mw">${wf('m', 139).weight}</em><i>kg</i></b><span data-out="mr">정상 ${wf('m', 139).lo}~${wf('m', 139).hi}</span><span data-out="ma">${K.ageLabel(wf('m', 139).months)} 평균 키</span></div><div><small>여자</small><b><em data-out="fw">${wf('f', 139).weight}</em><i>kg</i></b><span data-out="fr">정상 ${wf('f', 139).lo}~${wf('f', 139).hi}</span><span data-out="fa">${K.ageLabel(wf('f', 139).months)} 평균 키</span></div></div>
+<div class="live-foot"><a href="/kids/">나이로 백분위 보기 →</a><a href="/kids/grade/">학년별 평균 →</a></div></form>
+${section('키별 표', '작은 숫자는 정상 범위(kg)', block(97, 119) + block(120, 139, true) + block(140, 159, true) + block(160, 174))}
+${ad()}
+${section('어떻게 계산했나요', null, `<div class="doc"><p><b>그 키가 평균인 나이를 찾아, 그 나이의 평균 몸무게를 적었습니다.</b> 139cm는 여자 ${K.ageLabel(wf('f', 139).months)}, 남자 ${K.ageLabel(wf('m', 139).months)}의 평균 키예요.</p><p><b>정상 범위는 비만도(BMI)로 봅니다.</b> 같은 나이 BMI 5~85백분위에 드는 몸무게입니다. 또래보다 많이 크거나 작은 아이는 <a href="/kids/">나이까지 넣어 보는 계산기</a>가 더 정확해요.</p></div>`)}
+${section('이어서', null, list([{ href: '/kids/', title: '키 백분위 계산기', sub: '우리 아이는 상위 몇 %' }, { href: '/kids/grade/', title: '학년별 평균 키·몸무게', sub: '초1~고3 한 표' }, { href: '/child-height/', title: '부모 키로 예상 키', sub: '아빠·엄마 키로 어른 키' }]))}
+${NOTE}` }));
+  }
+
   /* ---------- 계산기 (허브) ---------- */
   /* '상위 몇 %' 읽는 법 · 백분위와 평균 · 예상 성인 키 — 숫자는 모두 성장도표 LMS 와 엔진에서 계산 */
   const RM = 120, RP = [3, 10, 25, 50, 75, 90, 97];
@@ -184,15 +217,17 @@ ${section('이어서', null, list([{ href: '/kids/', title: '아이 키 백분�
 <p><b>얼마나 맞나요?</b> 둘 다 어림값입니다. 부모 키 공식은 실제 어른 키의 약 95%가 예상값 ±${K.MPH_RANGE}cm 안에 들어가는 정도라, 위 예의 아들은 ${exM.lo}~${exM.hi}cm 어디든 될 수 있습니다. 백분위를 따라간 값은 사춘기가 이르면 높게, 늦으면 낮게 나옵니다. 정확한 예측은 소아청소년과에서 손목 X선으로 뼈 나이를 보고 합니다.</p>
 <p>위 계산기에 아빠·엄마 키를 넣으면 두 값이 함께 나옵니다. 공식 출처는 Tanner·Goldstein·Whitehouse(1970, Archives of Disease in Childhood)입니다. <a href="/child-height/">부모 키 조합표 →</a></p>
 </div>`;
-  write('/kids/', shell({ og: 'kids', url: '/kids/', modified: '2026-11-11', title: '아이 키 백분위 계산기 — 만 3~18세 키·몸무게·BMI가 또래 몇 번째 (2017 성장도표)', desc: '생년월일(또는 나이)과 키·몸무게를 넣으면 또래 100명 중 몇 번째인지(백분위·상위 몇 %), 비만도(BMI 백분위), 예상 성인 키가 나옵니다. 아빠·엄마 키를 넣으면 부모 키로 본 예상 키도 함께. 나이별·학년별 평균 키 표. 질병관리청 2017 소아청소년 성장도표 기준.', nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'], body: `
+  const AD = 222, adRow = (s, cm) => K.kidsRank(K.kidsCheck('height', s, AD, cm).pct);
+  write('/kids/', shell({ og: 'kids', url: '/kids/', modified: '2026-12-26', title: '키 백분위 계산기 — 우리 아이 키 상위 몇 %? 남자·여자 키 백분위표', desc: `나이와 키를 넣으면 또래 100명 중 몇 번째인지 바로 나옵니다. 다 자란 만 18세 기준으로 남자 175cm는 ${adRow('m', 175)}, 180cm는 ${adRow('m', 180)}, 여자 165cm는 ${adRow('f', 165)}예요. 몸무게·비만도 백분위와 부모 키로 보는 예상 키까지. 질병관리청 2017 성장도표 기준.`, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/', '홈'], [null, '아이 키 백분위']])}
-<h1 class="title">아이 키 백분위</h1>
-<p class="meta">만 3~18세 · 키·몸무게·BMI · 질병관리청 2017 소아청소년 성장도표 · 만 3세 미만은 <a href="/baby/percentile/">아기 성장 백분위</a></p>
+<h1 class="title">키 백분위 계산기</h1>
+<p class="meta">만 3~18세 · 질병관리청 2017 성장도표 · 만 3세 전은 <a href="/baby/percentile/">아기 백분위</a></p>
 ${form('m', 126, '', '', true)}
-${lead('백분위는 같은 성별·나이 아이 100명을 작은 순서로 세웠을 때 몇 번째인지입니다. 50이 한가운데이고 3~97 사이면 정상 범위입니다. 생년월일을 넣으면 개월까지 맞춰 계산하고, 키와 몸무게를 함께 넣으면 비만도(BMI 백분위)도 나옵니다.')}
+${lead('백분위는 같은 성별·나이 100명을 작은 순서로 세웠을 때 몇 번째인지예요. 50이 한가운데, 3~97 사이면 정상 범위입니다.')}
+<div id="adult">${section('다 자란 키는 상위 몇 %?', '만 18세 남자·여자 키 백분위', `<div class="fs-t">${table(['키', '남자', '여자'], range(30, 38).map((k) => k * 5).map((cm) => ({ cells: [`${cm}cm`, adRow('m', cm), adRow('f', cm)] })))}</div><p class="sub" style="margin-top:8px">만 18세 6개월 기준이에요. 한가운데는 남자 ${med('height', 'm', AD)}cm, 여자 ${med('height', 'f', AD)}cm. 성장도표가 만 18세까지라 어른도 이 값과 견줍니다. 나이가 많을수록 또래 평균은 이보다 조금 작아요.</p>`)}</div>
 ${section('우리 아이는 상위 몇 %?', '100에서 백분위를 빼면 됩니다 · 예: 만 10세 키', table(['백분위', '또래 100명 중', '남자 키', '여자 키'], RP.map((p) => ({ cells: [`${p}`, rankLabel(p), `${HM[p]}cm`, `${HF[p]}cm`], cls: p === 50 ? 'on' : '' }))) + `<p class="sub" style="margin-top:8px">75백분위는 100명 중 75명보다 크다는 뜻이라 상위 25%입니다. 50보다 작으면 "하위 몇 %"로 읽습니다. 위 계산기에 키를 넣으면 우리 아이의 상위·하위 %가 바로 나옵니다.</p>`)}
 ${section('나이별 평균 키·몸무게', '만 N세 0개월 · 50백분위 · 누르면 백분위표', table(['나이', '남자 키', '남자 몸무게', '여자 키', '여자 몸무게'], K.KIDS_AGES.map((y) => ({ cells: [`만 ${y}세`, `<a href="${ageUrl(y, 'm')}">${med('height', 'm', y * 12)}cm</a>`, `${med('weight', 'm', y * 12)}kg`, `<a href="${ageUrl(y, 'f')}">${med('height', 'f', y * 12)}cm</a>`, `${med('weight', 'f', y * 12)}kg`] }))))}
-${section('초1~고3 평균 키·몸무게', null, list([{ href: '/kids/grade/', title: '학년별로 한눈에 보기', sub: '남녀 한 표 · 키를 넣으면 몇 학년 평균쯤인지' }]))}
+${section('초1~고3 평균 키·몸무게', null, list([{ href: '/kids/grade/', title: '학년별로 한눈에 보기', sub: '남녀 한 표 · 키를 넣으면 몇 학년 평균쯤인지' }, { href: '/kids/weight/', title: '키별 평균 몸무게', sub: '이 키면 보통 몇 kg' }]))}
 ${section('학년별 평균 키', '남자', chipsWrap(K.GRADES.map((x, i) => ({ label: x, href: gradeUrl(i + 1, 'm') }))))}
 ${section('학년별 평균 키', '여자', chipsWrap(K.GRADES.map((x, i) => ({ label: x, href: gradeUrl(i + 1, 'f') }))))}
 ${ad()}

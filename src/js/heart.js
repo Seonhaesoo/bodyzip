@@ -4,7 +4,7 @@
   var f = document.querySelector('[data-heart]'); if (!f) return;
   var age = f.querySelector('[data-k="age"]'), rest = f.querySelector('[data-k="rest"]');
   function o(k) { return f.querySelector('[data-out="' + k + '"]'); }
-  function read(el, r) { var v = el.value.trim(); return /^\d{1,3}(\.\d*)?$/.test(v) && +v >= r[0] && +v <= r[1] ? +v : null; }
+  function read(el, r) { var v = el.value.trim().replace(/\s*(만|세|살|회|bpm)\s*$/i, ''); return /^\d{1,3}(\.\d*)?$/.test(v) && +v >= r[0] && +v <= r[1] ? +v : null; }
   function rg(a) { return a[0] + '~' + a[1]; }
   function draw() {
     var a = read(age, E.HR_AGE), r = read(rest, E.HR_REST), i, box = o('more');
@@ -18,7 +18,7 @@
     if (!mid) { o('restbad').textContent = '안정 심박수는 ' + E.HR_REST[0] + '~' + E.HR_REST[1] + ' 사이로 넣어 주세요. 비워 둬도 됩니다.'; return; }
     o('mid').textContent = rg(mid); o('high').textContent = rg(E.reserveRange(a, r, E.HRR_HIGH)); o('watch').textContent = rg(E.reserveRange(a, r, [60, 70]));
   }
-  [age, rest].forEach(function (el) { el.addEventListener('input', draw); });
+  [age, rest].forEach(function (el) { el.addEventListener('input', draw); el.addEventListener('change', draw); });
   f.addEventListener('submit', function (e) { e.preventDefault(); draw(); });
   draw();
 })();

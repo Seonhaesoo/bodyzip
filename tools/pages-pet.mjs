@@ -19,7 +19,15 @@ export function buildPet(ctx) {
 
   /* ---------- 나이 ---------- */
   const ageUrl = (kind, y) => `/pet/${kind}-age/${y}/`;
-  const ageForm = (kind, y) => `<form class="quick live" data-live="petage" data-kind="${kind}" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>${kindName(kind)} 나이 → 사람 나이</span></div><div class="ye-grid"><label class="ye-f"><span>${kindName(kind)} 나이 (년)</span><input data-k="y" type="text" inputmode="decimal" value="${y}"></label>${kind === 'dog' ? `<label class="ye-f"><span>크기</span><select data-k="size">${P.DOG_SIZES.map((s) => `<option value="${s.key}">${s.label}</option>`).join('')}</select></label>` : ''}</div><div class="tiles"><div class="tile"><small>사람 나이로</small><span class="num" data-out="human"></span></div><div class="tile"><small>시기</small><span class="num" data-out="stage"></span></div>${kind === 'dog' ? '<div class="tile"><small>후성유전 공식 (참고)</small><span class="num" data-out="log"></span></div>' : '<div class="tile"><small>1살 = 사람 15세</small><span class="num">2살 = 24세</span></div>'}</div></form>`;
+  /* 2026-12-26 화면 개편 — 크기는 버튼, 결과는 크게, 그 나이에 챙길 것을 바로 아래에 */
+  const careList = (tips) => tips.map(([k, t]) => `<li><b>${k}</b><span>${t}</span></li>`).join('');
+  const ageForm = (kind, y) => `<form class="quick live calc pt" data-live="petage" data-kind="${kind}">${kind === 'dog' ? `<div><select data-k="size" data-seg="tight" aria-label="크기"><option value="small">소형견</option><option value="medium">중형견</option><option value="large">대형견</option></select><p class="sub pt-kg" data-out="kg">다 자란 몸무게 10kg 미만</p></div>` : ''}
+<div class="ye-grid g2"><div class="ye-f"><span>${kindName(kind)} 나이 (살)</span><div class="stepper"><button type="button" data-step="-1" aria-label="나이 줄이기">−</button><input data-k="y" type="text" inputmode="decimal" value="${y}" aria-label="${kindName(kind)} 나이"><button type="button" data-step="1" aria-label="나이 늘리기">+</button></div></div><label class="ye-f"><span>개월 (몰라도 돼요)</span><input data-k="mo" type="text" inputmode="numeric" value="" placeholder="0"></label></div>
+<div class="res"><small data-out="who">사람 나이로</small><div class="res-big"><b data-out="human">${kind === 'cat' ? P.catAge(y) : P.dogAge(y, 'small')}세</b><span class="unit" data-out="stage">${P.petCare(kind, y).stage}</span></div><p data-out="next"></p></div>
+<ul class="pt-care" data-out="care">${careList(P.petCare(kind, y).tips)}</ul></form>`;
+  const ageTable = (kind, on, short) => { const Y = kind === 'dog' ? DOG_YEARS : CAT_YEARS; return `<div class="tbl" data-pet-tbl><table><thead><tr>${(kind === 'dog' ? ['나이', '소형견', '중형견', '대형견'] : ['나이', '사람 나이', '시기']).map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${Y.map((k) => `<tr data-y="${k}"${k === on ? ' class="on"' : ''}><td><a href="${ageUrl(kind, k)}">${k}살</a></td>${kind === 'dog' ? ['small', 'medium', 'large'].map((s) => `<td${k >= P.seniorAt('dog', s) ? ' class="sr"' : ''}>${P.dogAge(k, s)}세</td>`).join('') : `<td>${P.catAge(k)}세</td><td>${P.petStage('cat', k).split(' —')[0]}</td>`}</tr>`).join('')}</tbody></table></div>`; };
+  const AVMA = '<a href="https://ebusiness.avma.org/files/ProductDownloads/mcm-client-brochures-senior-pets-2023.pdf" target="_blank" rel="noopener">미국수의사회(AVMA) 노령 반려동물 안내(2023)</a>';
+  const seniorSec = (kind, all = true) => section(kind === 'dog' ? '노령견이 되면' : '노령묘가 되면', kind === 'dog' ? '소형견 10살 · 중형견 8살 · 대형견 7살 무렵부터' : '11살 무렵부터', `${all ? `<ul class="pt-care pt-box">${careList(P.SENIOR_CARE[kind])}</ul>` : ''}<div class="doc"><p><b>이런 변화가 보이면 병원에 가 보세요.</b> ${P.SENIOR_SIGNS}.</p></div><p class="note">${AVMA}를 바탕으로 정리했습니다. 품종과 건강 상태에 따라 다르니 검진 주기는 다니는 병원과 정하세요.</p>`);
   for (const kind of ['dog', 'cat']) {
     const YEARS = kind === 'dog' ? DOG_YEARS : CAT_YEARS;
     for (const y of YEARS) {
@@ -30,41 +38,37 @@ export function buildPet(ctx) {
       const desc = kind === 'dog' ? `강아지 ${y}살은 사람 나이로 소형견 ${h}세, 중형견 ${hm}세, 대형견 ${hl}세에 해당합니다(1살 15세, 2살 24세, 이후 크기별 4·5·6세씩). 소형견 기준 ${P.petStage('dog', y, 'small')}.` : `고양이 ${y}살은 사람 나이로 약 ${h}세입니다(1살 15세, 2살 24세, 이후 해마다 4세씩). ${P.petStage('cat', y)}.`;
       const body = `
 ${crumb([['/pet/', '반려동물'], [`/pet/${kind}-age/`, `${kindName(kind)} 나이`], [null, `${y}살`]])}
-<h1 class="title">${kindName(kind)} ${y}살은 사람 나이로</h1>
+<h1 class="title">${kindName(kind)} ${y}살은 사람 나이로 몇 살?</h1>
 <p class="meta">1살 = 15세 · 2살 = 24세 · 이후 ${kind === 'dog' ? '소형 4 · 중형 5 · 대형 6세씩' : '해마다 4세씩'}</p>
-${kind === 'dog' ? tiles([{ label: '소형견', value: `${h}세` }, { label: '중형견', value: `${hm}세` }, { label: '대형견', value: `${hl}세` }]) : tiles([{ label: '사람 나이로', value: `${h}세` }, { label: '시기', value: P.petStage('cat', y).split(' —')[0] }, { label: '다음 생일이면', value: `${P.catAge(y + 1)}세` }])}
-${lead(kind === 'dog' ? `강아지 ${y}살은 사람으로 치면 소형견 <b>${h}세</b>, 중형견 ${hm}세, 대형견 ${hl}세 정도입니다. 큰 개일수록 빨리 늙어 같은 나이라도 사람 나이가 높습니다. 소형견 기준으로 ${P.petStage('dog', y, 'small')}.` : `고양이 ${y}살은 사람으로 치면 약 <b>${h}세</b>입니다. 첫 두 해에 24세까지 자라고 그 뒤로는 해마다 4세씩 더합니다. ${P.petStage('cat', y)}.`)}
-${ageForm(kind, y)}
-${section('나이별', kind === 'dog' ? '소형 · 중형 · 대형' : '사람 나이', table(kind === 'dog' ? ['나이', '소형견', '중형견', '대형견'] : ['나이', '사람 나이', '시기'], YEARS.map((k) => ({ cells: kind === 'dog' ? [`<a href="${ageUrl(kind, k)}">${k}살</a>`, `${P.dogAge(k, 'small')}세`, `${P.dogAge(k, 'medium')}세`, `${P.dogAge(k, 'large')}세`] : [`<a href="${ageUrl(kind, k)}">${k}살</a>`, `${P.catAge(k)}세`, P.petStage('cat', k).split(' —')[0]], cls: k === y ? 'on' : '' }))))}
+${kind === 'dog' ? `<div class="res avg2 avg3"><div><small>소형견</small><b>${h}<i>세</i></b></div><div><small>중형견</small><b>${hm}<i>세</i></b></div><div><small>대형견</small><b>${hl}<i>세</i></b></div></div>` : `<div class="res avg2"><div><small>사람 나이로</small><b>${h}<i>세</i></b></div><div><small>시기</small><b>${P.petStage('cat', y).split(' —')[0].replace(/ \(.*/, '')}</b></div></div>`}
+<div class="ck-go">${y > 1 ? `<a href="${ageUrl(kind, y - 1)}">← ${y - 1}살</a>` : ''}${y < YEARS.length ? `<a href="${ageUrl(kind, y + 1)}">${y + 1}살 →</a>` : ''}</div>
+${kind === 'dog' ? lead(y >= 3 ? `큰 개일수록 빨리 나이 들어요. 같은 ${y}살이라도 대형견은 소형견보다 사람 나이로 ${hl - h}세 많습니다.` : `두 살까지는 크기와 상관없이 사람 나이가 같아요. 세 살부터 큰 개가 더 빨리 나이 듭니다.`) : ''}
+${section(`${y}살에 챙길 것`, kind === 'dog' ? '크기와 개월수를 고르면 바뀌어요' : '개월수까지 넣으면 더 정확해요', ageForm(kind, y))}
+${y >= P.seniorAt(kind, 'large') ? seniorSec(kind, false) : ''}
+${section('나이별 표', kind === 'dog' ? '사람 나이 · 굵은 글씨는 노령기' : '사람 나이와 시기', ageTable(kind, y))}
 ${ad()}
 ${section('알아두면 좋은 것', null, `<div class="doc">
 <p><b>"1년 = 7살"은 틀린 공식입니다.</b> ${kindName(kind)}는 첫 1~2년에 성장을 거의 끝내기 때문에 어릴 때는 훨씬 빨리, 그 뒤로는 천천히 나이를 먹습니다. 그래서 1살을 15세, 2살을 24세로 봅니다.</p>
-${kind === 'dog' ? '<p><b>큰 개가 더 빨리 늙습니다.</b> 대형견은 7세부터 노령견 관리(연 2회 검진, 관절·심장)를 시작하고, 소형견은 10세 무렵부터입니다.</p><p><b>2019년 UCSD 연구</b>는 DNA 메틸화로 사람 나이 = 16 × ln(개 나이) + 31이라는 공식을 냈습니다(래브라도 기준). 1살이 31세, 4살이 53세로 어릴 때 더 가파릅니다. 위 표와 함께 참고로 보세요.</p>' : '<p><b>실내 고양이는 15~20년</b>을 삽니다. 11세부터 노령묘로 보고 신장·갑상선·치아 검진을 6개월마다 권합니다.</p>'}
+${kind === 'dog' ? '<p><b>큰 개가 더 빨리 늙습니다.</b> 대형견은 7세부터 노령견 관리를 시작하고, 소형견은 10세 무렵부터입니다.</p><p><b>2019년 UCSD 연구</b>는 DNA 메틸화로 사람 나이 = 16 × ln(개 나이) + 31이라는 공식을 냈습니다(래브라도 기준). 1살이 31세, 4살이 53세로 어릴 때 더 가파릅니다. 위 표와 함께 참고로 보세요.</p>' : '<p><b>실내 고양이는 15~20년</b>을 삽니다. 11세부터 노령묘로 보고 신장·갑상선·치아 검진을 6개월마다 권합니다.</p>'}
 </div>`)}
 ${section('이어서', null, list([{ href: `/pet/${kind}-food/`, title: `${kindName(kind)} 사료량 계산`, sub: '몸무게·상태별 하루 그램' }, { href: `/pet/${kind}-vaccine/`, title: `${kindName(kind)} 예방접종 일정`, sub: '생일로 날짜 · 캘린더 파일' }, { href: `/pet/${kind === 'dog' ? 'cat' : 'dog'}-age/`, title: `${kindName(kind === 'dog' ? 'cat' : 'dog')} 나이 환산`, sub: '' }]))}
 ${NOTE('미국수의사회(AVMA) 지침(중형견 기준 1살 15세·2살 24세·이후 해마다 5세)을 크기별 4·5·6세로 나눈 통용 공식입니다. 품종·건강 상태에 따라 다릅니다.')}`;
-      write(url, shell({ url, title, desc, body, nav: 'pet', scripts: ['/js/engine.js', '/js/live.js'] }));
+      write(url, shell({ url, title, desc, body, nav: 'pet', modified: '2026-12-26', scripts: ['/js/engine.js', '/js/live.js'] }));
     }
-    write(`/pet/${kind}-age/`, shell({ url: `/pet/${kind}-age/`, modified: '2026-11-11', title: kind === 'dog' ? '강아지 나이 계산기 — 사람 나이로 환산 (소형·중형·대형견 표)' : '고양이 나이 계산기 — 사람 나이로 환산 (1~25살 표)', desc: kind === 'dog' ? '강아지 나이를 사람 나이로 바꿉니다. 1살 15세, 2살 24세, 이후 소형견 4세·중형견 5세·대형견 6세씩. 1~20살 표와 노령견 시기.' : '고양이 나이를 사람 나이로 바꿉니다. 1살 15세, 2살 24세, 이후 해마다 4세씩. 1~25살 표와 노령묘 시기.', nav: 'pet', scripts: ['/js/engine.js', '/js/live.js'], body: `
+    write(`/pet/${kind}-age/`, shell({ url: `/pet/${kind}-age/`, modified: '2026-12-26', title: kind === 'dog' ? '강아지 나이 계산기 — 소형견·중형견·대형견 사람 나이 표 (1~20살)' : '고양이 나이 계산기 — 사람 나이로 환산 (1~25살 표)', desc: kind === 'dog' ? `소형견 10살은 사람 나이로 ${P.dogAge(10, 'small')}세, 중형견은 ${P.dogAge(10, 'medium')}세, 대형견은 ${P.dogAge(10, 'large')}세입니다. 나이와 크기를 고르면 사람 나이와 그 나이에 챙길 검진·사료·생활이 나옵니다. 1~20살 표도 한눈에.` : `고양이 5살은 사람 나이로 ${P.catAge(5)}세, 10살은 ${P.catAge(10)}세, 15살은 ${P.catAge(15)}세입니다. 나이를 넣으면 그 나이에 챙길 검진·사료·생활까지 나옵니다. 1~25살 표와 노령묘 시기.`, nav: 'pet', scripts: ['/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/pet/', '반려동물'], [null, `${kindName(kind)} 나이`]])}
-<h1 class="title">${kindName(kind)} 나이 → 사람 나이</h1>
-<p class="meta">1살 = 15세 · 2살 = 24세 · 이후 ${kind === 'dog' ? '크기별 4·5·6세씩' : '해마다 4세씩'}</p>
+<h1 class="title">${kindName(kind)} 나이 계산기</h1>
 ${ageForm(kind, 5)}
-${section('사람 나이로 바꾸는 법', null, kind === 'dog'
-  ? `<p>"강아지 1년은 사람의 7년"이라는 공식은 요즘 잘 쓰지 않아요. 강아지는 첫 두 해에 아주 빨리 자라고, 그 뒤로는 몸집에 따라 속도가 달라지기 때문이에요. 통용되는 계산은 <b>첫돌을 사람의 15세, 두 살을 24세</b>로 보고, 세 살부터는 해마다 소형견 4세, 중형견 5세, 대형견 6세씩 더하는 방식이에요. 그래서 같은 10살이라도 소형견은 56세, 대형견은 72세로 차이가 나요.</p>
-<p>큰 개일수록 빨리 늙는 이유는 몸집이 클수록 성장 속도가 빠르고 심장과 관절에 부담이 커서라고 봐요. 소형견은 10살, 중형견은 8살, 대형견은 7살 무렵부터 노령견으로 보고(수명의 마지막 4분의 1을 노령기로 보는 미국동물병원협회 AAHA 기준) 건강검진 주기를 1년에 두 번으로 늘리는 것이 좋아요. 품종과 건강 상태에 따라 다르니 정확한 판단은 수의사와 상의하세요.</p>`
-  : `<p>고양이는 몸집 차이가 크지 않아 강아지보다 계산이 단순해요. 통용되는 계산은 <b>첫돌을 사람의 15세, 두 살을 24세</b>로 보고, 세 살부터는 해마다 4세씩 더하는 방식이에요. 5살이면 36세, 10살이면 56세, 15살이면 76세쯤이에요. 실내에서 지내는 고양이는 바깥 고양이보다 오래 사는 편이라 15살을 넘기는 일도 흔해요.</p>
-<p>고양이는 7살 무렵부터 중년, 11살부터 노령묘로 봐요. 이 시기부터는 신장·갑상선·치아 문제가 늘어나니 검진 주기를 1년에 두 번으로 늘리고, 물 마시는 양과 몸무게 변화를 살펴 주세요. 품종과 건강 상태에 따라 다르니 정확한 판단은 수의사와 상의하세요.</p>`)}
-${section('자주 묻는 질문', null, kind === 'dog'
-  ? `<h3>강아지 1살은 사람 나이로 몇 살인가요?</h3><p>약 15세로 봐요. 첫돌이면 사람의 청소년기에 해당해요. 2살은 24세, 그 뒤로는 크기에 따라 해마다 4~6세씩 더해요.</p>
-<h3>소형견·중형견·대형견은 어떻게 나누나요?</h3><p>보통 다 자란 몸무게로 나눠요. 10kg 아래를 소형견, 10~25kg을 중형견, 25kg 이상을 대형견으로 보는 기준을 썼어요.</p>
-<h3>강아지는 몇 살부터 노령견인가요?</h3><p>소형견 10살, 중형견 8살, 대형견 7살 무렵부터예요. 사람 나이로 치면 ${P.dogAge(10, 'small')}세, ${P.dogAge(8, 'medium')}세, ${P.dogAge(7, 'large')}세쯤이에요.</p>`
-  : `<h3>고양이 1살은 사람 나이로 몇 살인가요?</h3><p>약 15세로 봐요. 2살은 24세, 그 뒤로는 해마다 4세씩 더해요.</p>
-<h3>고양이는 몇 살부터 노령묘인가요?</h3><p>11살 무렵부터 노령묘로 봐요. 사람 나이로 60세쯤이에요. 7살부터는 중년으로 보고 검진을 챙기기 시작하면 좋아요.</p>
-<h3>고양이 20살은 사람 나이로 몇 살인가요?</h3><p>약 96세예요. 20살을 넘기는 고양이도 있지만 드문 편이고, 이때는 반년마다 검진을 권해요.</p>`)}
-${lead(kind === 'dog' ? '강아지 5살은 소형견 기준 사람 36세입니다. 나이를 누르면 크기별 환산과 그 시기에 챙길 것이 나옵니다.' : '고양이 5살은 사람 36세입니다. 나이를 누르면 환산과 그 시기에 챙길 것이 나옵니다.')}
-${section('나이별 한눈에', kind === 'dog' ? '사람 나이 · 소형 · 중형 · 대형' : '사람 나이와 시기', table(kind === 'dog' ? ['나이', '소형견', '중형견', '대형견'] : ['나이', '사람 나이', '시기'], [1, 2, 3, 5, 7, 8, 10, 12, 15, 18, 20].map((k) => ({ cells: kind === 'dog' ? [`<a href="${ageUrl(kind, k)}">${k}살</a>`, `${P.dogAge(k, 'small')}세`, `${P.dogAge(k, 'medium')}세`, `${P.dogAge(k, 'large')}세`] : [`<a href="${ageUrl(kind, k)}">${k}살</a>`, `${P.catAge(k)}세`, P.petStage('cat', k).split(' —')[0]] }))) + `<p class="sub" style="margin-top:8px">${kind === 'dog' ? `계산 예: 소형견 12살 = 24 + 4 × (12 − 2) = ${P.dogAge(12, 'small')}세, 대형견 12살 = 24 + 6 × (12 − 2) = ${P.dogAge(12, 'large')}세. 노령견으로 보는 때는 소형견 10살(${P.dogAge(10, 'small')}세), 중형견 8살(${P.dogAge(8, 'medium')}세), 대형견 7살(${P.dogAge(7, 'large')}세)부터입니다.` : `계산 예: 12살 = 24 + 4 × (12 − 2) = ${P.catAge(12)}세. 11살(${P.catAge(11)}세)부터 노령묘로 봅니다.`}</p>`)}
-${section('나이별', null, wrapChips(YEARS.map((k) => ({ label: `${k}살`, href: ageUrl(kind, k) }))))}
+${section('나이별 한눈에', kind === 'dog' ? '사람 나이 · 굵은 글씨는 노령기 · 나이를 누르면 자세히' : '사람 나이와 시기 · 나이를 누르면 자세히', ageTable(kind, 5))}
+${seniorSec(kind)}
+${section('어떻게 계산하나요', null, kind === 'dog' ? `<div class="doc">
+<p><b>첫돌은 15세, 두 살은 24세로 봅니다.</b> 세 살부터는 해마다 소형견 4세, 중형견 5세, 대형견 6세씩 더해요. 소형견 12살이면 24 + 4 × 10 = ${P.dogAge(12, 'small')}세입니다.</p>
+<p><b>"1년은 7살"은 요즘 쓰지 않아요.</b> 첫 두 해에 거의 다 자라고, 그 뒤로는 몸집이 클수록 빨리 나이 들기 때문입니다.</p>
+<p><b>크기는 다 자란 몸무게로 나눴어요.</b> 10kg 아래가 소형견, 10~25kg이 중형견, 25kg부터 대형견입니다.</p>
+</div>` : `<div class="doc">
+<p><b>첫돌은 15세, 두 살은 24세로 봅니다.</b> 세 살부터는 해마다 4세씩 더해요. 12살이면 24 + 4 × 10 = ${P.catAge(12)}세입니다.</p>
+<p><b>20살이면 ${P.catAge(20)}세예요.</b> 몸집 차이가 크지 않아 강아지처럼 크기로 나누지 않습니다.</p>
+</div>`)}
 ${ad()}
 ${section('이어서', null, list([{ href: `/pet/${kind}-food/`, title: `${kindName(kind)} 사료량`, sub: '몸무게별' }, { href: `/pet/${kind}-vaccine/`, title: `${kindName(kind)} 예방접종 일정`, sub: '캘린더 파일' }, { href: `/pet/${kind === 'dog' ? 'cat' : 'dog'}-age/`, title: `${kindName(kind === 'dog' ? 'cat' : 'dog')} 나이 환산`, sub: '사람 나이로' }]))}
 ${NOTE('미국수의사회(AVMA) 지침(중형견 기준 1살 15세·2살 24세·이후 해마다 5세)을 크기별 4·5·6세로 나눈 통용 공식입니다(고양이는 해마다 4세). 품종·건강 상태에 따라 다릅니다.')}` }));

@@ -9,8 +9,8 @@
   function months() {
     var b = $('dp-birth').value;
     if (b) {
-      var d = (Date.now() - Date.parse(b + 'T00:00:00')) / 864e5;
-      if (d >= 0) { var m = Math.round(d / 30.4375 * 10) / 10; $('dp-mo').value = m; return m; }
+      var p = b.split('-').map(Number), n = new Date(Date.now() + 324e5), bd = B.utc(p[0], p[1], p[2]), t = B.utc(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate());
+      if (bd <= t) { var m = B.babyMonths(bd, t); $('dp-mo').value = m; return m; }
     }
     return numOf('dp-mo');
   }

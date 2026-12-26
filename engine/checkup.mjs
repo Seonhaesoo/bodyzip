@@ -12,6 +12,8 @@ export const BP_LEVELS = [
 ];
 const bpLevel = (k) => BP_LEVELS.find((x) => x.key === k);
 export function bloodPressure(sys, dia) {
+  /* 두 칸을 바꿔 넣은 값으로는 판정하지 않는다 — 80/120 을 '고혈압 위기'로 읽던 것(2026-12-26) */
+  if (!(sys > dia)) return { sys, dia, pulse: null, key: 'ask', label: '두 칸이 바뀌지 않았나요?', note: '앞 칸이 수축기(높은 쪽), 뒤 칸이 이완기(낮은 쪽)예요. 바로 넣으면 판정이 나옵니다.', isolated: false, high: false };
   let key;
   if (sys >= 180 || dia >= 120) key = 'crisis';
   else if (sys >= 160 || dia >= 100) key = 'stage2';
@@ -123,5 +125,5 @@ export function summary(v, sex = 'm') {
   if (v.ggt) rows.push({ name: '감마지티피', value: v.ggt, unit: 'IU/L', ...ggt(v.ggt, sex) });
   if (v.uric) rows.push({ name: '요산', value: v.uric, unit: 'mg/dL', ...uric(v.uric, sex) });
   const worst = rows.reduce((a, r) => Math.max(a, BAD[r.key] || 0), 0);
-  return { rows, worst, text: worst >= 3 ? '진료가 필요한 수치가 있습니다' : worst === 2 ? '한 번 더 확인이 필요한 수치가 있습니다' : worst === 1 ? '관리가 필요한 구간이 있습니다' : rows.length ? '모두 정상 범위입니다' : '수치를 넣어 주세요' };
+  return { rows, worst, text: worst === 0 && rows.some((r) => r.key === 'ask') ? '혈압 두 칸을 다시 확인해 주세요' : worst >= 3 ? '진료가 필요한 수치가 있습니다' : worst === 2 ? '한 번 더 확인이 필요한 수치가 있습니다' : worst === 1 ? '관리가 필요한 구간이 있습니다' : rows.length ? '모두 정상 범위입니다' : '수치를 넣어 주세요' };
 }

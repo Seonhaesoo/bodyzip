@@ -101,7 +101,7 @@
   });
   var clear = box.querySelector('[data-act="clear"]');
   if (clear) clear.addEventListener('click', function () { if (confirm('기록을 모두 지울까요?')) { save([]); render(); } });
-  Array.prototype.forEach.call(box.querySelectorAll('[data-k="h"], [data-k="goal"]'), function (el) { el.addEventListener('input', render); });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-k="h"], [data-k="goal"]'), function (el) { el.addEventListener('input', render); el.addEventListener('change', render); });
   var dt = box.querySelector('[data-k="date"]'); if (dt && !dt.value) dt.value = today();
   render();
 })();

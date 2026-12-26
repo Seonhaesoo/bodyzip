@@ -74,6 +74,11 @@ export function ageOn(birth, date) {
   const total = diffDays(birth, date);
   return { months, days, totalDays: total, weeks: Math.floor(total / 7), years: Math.floor(months / 12), remMonths: months % 12 };
 }
+/* 생일로 센 개월(소수 한 자리) — 달력으로 센다. 일수 ÷ 30.4375 를 반올림하면 돌날 '12개월'이라 적고 11개월 안내가 나온다. 화면의 개월과 안내는 이 값 하나로 고른다 */
+export function babyMonths(birth, date) {
+  const a = ageOn(birth, date), len = diffDays(addMonths(birth, a.months), addMonths(birth, a.months + 1));
+  return Math.floor((a.months + a.days / len) * 10 + 1e-6) / 10;
+}
 /* 달 더하기 — 29~31일생은 그 달 말일로 (1월 31일 + 1개월 = 2월 28일) */
 export function addMonths(dt, m) {
   const y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + m;
@@ -91,7 +96,7 @@ export const VACCINES = [
   { name: '로타바이러스', doses: [[2, '2개월'], [4, '4개월'], [6, '6개월 (5가 백신만)']] },
   { name: 'MMR (홍역·유행성이하선염·풍진)', doses: [[12, '12~15개월'], [48, '만 4~6세']] },
   { name: '수두', doses: [[12, '12~15개월']] },
-  { name: 'A형간염', doses: [[12, '12~23개월'], [18, '1차 6개월 뒤']] },
+  { name: 'A형간염', doses: [[12, '12~35개월'], [18, '1차 6개월 뒤']] },
   { name: '일본뇌염 (불활성화)', doses: [[12, '12~23개월 1·2차'], [24, '24~35개월'], [72, '만 6세'], [144, '만 12세']] },
   { name: '인플루엔자', doses: [[6, '6개월부터 매년 (첫해 2회)']] },
   { name: 'Tdap · HPV', doses: [[132, '만 11~12세']] },
@@ -107,6 +112,40 @@ export const CHECKUPS = [
   { key: 7, label: '7차 (54~60개월)', m: 54, dental: '4차 (54~65개월)' },
   { key: 8, label: '8차 (66~71개월)', m: 66 },
 ];
+/* 시기별 한 줄 — [시작 개월, 표시, [[백신, 이 개월이 되기 전날까지 권장 시기], …], 검진 회차, 구강검진 회차]. 1차 검진만 생후 14일 시작
+ * 질병관리청 「표준 예방접종 일정표(2026)」·영유아 건강검진 시기와 맞춘 값. 독감은 6개월부터 해마다라 '지금'에서는 뺀다(end 7) */
+export const BABY_PLAN = [
+  { m: 0, at: '태어나서', shots: [['BCG', 1], ['B형간염 1차', 1]] },
+  { d: 14, at: '14~35일', shots: [], check: 1, until: 36 },
+  { m: 1, at: '1개월', shots: [['B형간염 2차', 2]] },
+  { m: 2, at: '2개월', shots: [['DTaP 1차', 3], ['소아마비 1차', 3], ['뇌수막염(Hib) 1차', 3], ['폐렴구균 1차', 3], ['로타바이러스 1차', 3]] },
+  { m: 4, at: '4개월', shots: [['DTaP 2차', 5], ['소아마비 2차', 5], ['뇌수막염(Hib) 2차', 5], ['폐렴구균 2차', 5], ['로타바이러스 2차', 5]], check: 2, end: 7 },
+  { m: 6, at: '6개월', shots: [['B형간염 3차', 7], ['DTaP 3차', 7], ['소아마비 3차', 19], ['뇌수막염(Hib) 3차', 7], ['폐렴구균 3차', 7], ['로타바이러스 3차(5가만)', 7], ['독감(해마다)', 7]] },
+  { m: 9, at: '9개월', shots: [], check: 3, end: 13 },
+  { m: 12, at: '12개월(돌)', shots: [['MMR 1차', 16], ['수두', 16], ['뇌수막염(Hib) 4차', 16], ['폐렴구균 4차', 16], ['A형간염 1차', 36], ['일본뇌염 1·2차', 24]] },
+  { m: 15, at: '15개월', shots: [['DTaP 4차', 19]] },
+  { m: 18, at: '18개월', shots: [['A형간염 2차', 36]], check: 4, end: 25, dental: 1 },
+  { m: 24, at: '24개월(두 돌)', shots: [['일본뇌염 3차', 36]] },
+  { m: 30, at: '30개월', shots: [], check: 5, end: 37, dental: 2 },
+  { m: 42, at: '42개월', shots: [], check: 6, end: 49, dental: 3 },
+  { m: 48, at: '만 4세', shots: [['DTaP 5차', 84], ['소아마비 4차', 84], ['MMR 2차', 84]] },
+  { m: 54, at: '54개월', shots: [], check: 7, end: 61, dental: 4 },
+  { m: 66, at: '66개월', shots: [], check: 8, end: 72 },
+  { m: 72, at: '만 6세', shots: [['일본뇌염 4차', 84]] },
+  { m: 132, at: '만 11세', shots: [['Tdap 6차', 156], ['HPV', 156]] },
+  { m: 144, at: '만 12세', shots: [['일본뇌염 5차', 156]] },
+];
+/* 생일과 오늘 → 줄마다 날짜와 지남·지금·앞으로, 지금 맞을 시기인 접종, 다음 접종·검진 */
+export function babyPlan(birth, today) {
+  const rows = BABY_PLAN.map((r) => {
+    const from = r.d != null ? addDays(birth, r.d) : addMonths(birth, r.m), open = (end) => from <= today && today < addMonths(birth, end);
+    const shots = r.shots.map(([name, end]) => ({ name, now: open(end) }));
+    const checkNow = !!r.check && from <= today && today < (r.until ? addDays(birth, r.until) : addMonths(birth, r.end));
+    return { at: r.at, from, left: diffDays(today, from), shots, check: r.check || 0, dental: r.dental || 0, checkNow, state: from > today ? 'next' : shots.some((s) => s.now) || checkNow ? 'now' : 'past' };
+  });
+  const nowShots = [].concat(...rows.map((r) => r.shots.filter((s) => s.now).map((s) => s.name)));
+  return { rows, nowShots, nextShot: rows.find((r) => r.left > 0 && r.shots.length) || null, nowCheck: rows.find((r) => r.checkNow) || null, nextCheck: rows.find((r) => r.left > 0 && r.check) || null };
+}
 export const checkupDates = (birth) => CHECKUPS.map((c) => ({ ...c, date: c.days != null ? addDays(birth, c.days) : addMonths(birth, c.m) }));
 export function vaccineDates(birth) {
   return VACCINES.map((v) => ({ name: v.name, doses: v.doses.map(([m, label]) => ({ label, date: addMonths(birth, m) })) }));

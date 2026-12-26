@@ -28,5 +28,6 @@
   keep.checked = !!old;
   if (old) fields.forEach(function (x) { var v = clean(x[0], old[x[0]]); if (v !== null) x[1].value = v; });
   keep.addEventListener('change', save);
-  fields.forEach(function (x) { ['input', 'change'].forEach(function (t) { x[1].addEventListener(t, function () { if (keep.checked) save(); }); }); });
+  fields.forEach(function (x) { ['input', 'change'].forEach(function (t) { x[1].addEventListener(t, function () { if (keep.checked && !window.BZ_BACK) save(); }); }); });
+  window.addEventListener('pageshow', function () { keep.checked = !!read(); });   /* 뒤로 왔을 때 다른 화면에서 껐거나 켠 것을 따른다 */
 })();

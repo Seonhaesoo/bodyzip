@@ -40,7 +40,8 @@
   }
   /* 개월을 손으로 고치면 생년월일은 비운다 — 안 그러면 −/+ 가 먹지 않는다 */
   if (el.mo && el.birth) el.mo.addEventListener('input', function () { el.birth.value = ''; });
-  function later() { if (keep.checked) setTimeout(save, 0); }
+  function later() { if (keep.checked && !window.BZ_BACK) setTimeout(save, 0); }
+  window.addEventListener('pageshow', function () { keep.checked = !!read(); });   /* 뒤로 왔을 때 다른 화면에서 껐거나 켠 것을 따른다 */
   keep.addEventListener('change', function () { save(); });
   Object.keys(el).forEach(function (k) { if (el[k]) ['input', 'change'].forEach(function (t) { el[k].addEventListener(t, later); }); });
   /* 분유량 화면에서 '남아면 · 여아면'을 누르면 성별까지 이어 준다(기억하기를 켰을 때만) */

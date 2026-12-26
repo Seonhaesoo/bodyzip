@@ -78,7 +78,7 @@
       });
     });
   }
-  if (q) { q.addEventListener('input', search); box.addEventListener('submit', function (e) { e.preventDefault(); search(); }); }
+  if (q) { q.addEventListener('input', search); q.addEventListener('change', search); box.addEventListener('submit', function (e) { e.preventDefault(); search(); }); }
   Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (el) {
     el.addEventListener('input', function () { saveProfile(); render(); });
     el.addEventListener('change', function () { saveProfile(); render(); });

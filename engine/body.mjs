@@ -14,6 +14,11 @@ export function bmiCat(b) {
   for (const [lim, label, key] of BMI_CATS) if (b < lim) return { label, key };
   return { label: BMI_CATS[BMI_CATS.length - 1][1], key: 'ob3' };
 }
+/* 키·몸무게 칸 읽기 — '170cm'·'65 kg'·'65,5' 도 받는다. 숫자로 못 읽으면 null */
+export function readBody(v) {
+  const t = String(v == null ? '' : v).trim().replace(/\s*(cm|센티미터|센티|㎝|kg|킬로그램|킬로|키로|㎏)\.?$/i, '').replace(',', '.');
+  return /^\d{1,3}(\.\d*)?$/.test(t) ? Number(t) : null;
+}
 export const bmiOf = (cm, kg) => { const b = bmi(cm, kg); return { bmi: b, ...bmiCat(b) }; };
 
 /* 정상 범위 18.5 ≤ BMI < 23 — 몸무게(kg) 소수 첫째 자리 */

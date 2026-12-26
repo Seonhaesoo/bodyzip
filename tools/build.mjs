@@ -67,7 +67,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
-  { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다.' },
+  { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
   { date: '2026-11-11', text: '분유 수유량에 개월별 1회량 범위와 계산 예시, 소아청소년과에 가야 할 신호를 더했습니다. 아기 성장 백분위와 아이 키 백분위에 "상위 몇 %"로 읽는 법과 백분위·평균의 차이를 더하고, 아이 키 백분위 계산기에 아빠·엄마 키를 넣으면 부모 키로 본 예상 키(중간 부모 키, ±8.5cm)가 함께 나오게 했습니다. 강아지·고양이 사료량과 나이 계산기에 계산 예시와 표를 더하고, 강아지 나이 페이지의 노령견 기준 문장을 소형 10살·중형 8살·대형 7살로 바로잡았습니다.' },
@@ -292,6 +292,11 @@ ${NOTE_BMI}`;
   write(url, shell({ url, title, desc, body, nav: 'bmi', noindex: 'google' }));
 }
 
+/* BMI 결과 칸 — /bmi/ 와 /bmi/{키}/ 의 폼 안에서 bmi.js 가 채운다 */
+const BMI_RES = `<div class="res bmi-res" data-bmi-res aria-live="polite" hidden><small data-out="cap"></small><div class="res-big"><span class="num" data-out="big"></span><span class="unit" data-out="unit"></span></div>
+<div class="bmi-scale" aria-hidden="true" hidden><div><i></i></div><p><span>저체중</span><span>정상</span><span>전단계</span><span>1단계</span><span>2단계~</span></p></div>
+<p class="bmi-go" data-out="go"></p><p data-out="range"></p>
+<div class="bmi-next" hidden><a href="/diet/"></a><a href="/guide/waist-belly/">허리둘레도 보기</a></div><div class="fs-t" data-bmi-more hidden><div class="tbl"><table><thead><tr><th>달라지면</th><th>몸무게</th><th>BMI</th><th>판정</th></tr></thead><tbody></tbody></table></div><p data-out="std"></p></div></div>`;
 function heightPage(h) {
   const url = bmiUrl(h), r = B.normalRange(h), swM = B.standardWeight(h, 'm'), swF = B.standardWeight(h, 'f');
   const rows = []; for (let w = WMIN; w <= WMAX; w += 2) { const b = B.bmiOf(h, w); rows.push({ cls: b.key === 'ok' ? 'on' : '', cells: [`<a href="${bmiUrl(h, w)}">${w}kg</a>`, String(b.bmi), b.label] }); }
@@ -303,14 +308,15 @@ ${crumb([['/bmi/', 'BMI'], [null, `${h}cm`]])}
 <p class="meta">정상 ${r.min}~${r.max}kg · 표준체중 남 ${swM}kg · 여 ${swF}kg · 브로카 ${B.broca(h)}kg</p>
 ${lead(`키 ${h}cm이면 BMI 18.5~22.9에 해당하는 정상 체중은 ${r.min}kg에서 ${r.max}kg 사이입니다. 표준체중(BMI 22·21)은 남성 ${swM}kg, 여성 ${swF}kg이고, ${k1(23 * Math.pow(h / 100, 2))}kg부터 비만 전단계, ${k1(25 * Math.pow(h / 100, 2))}kg부터 1단계 비만으로 봅니다.`)}
 ${hero({ label: '정상 체중 범위', value: `${r.min}~${r.max}`, unit: 'kg', sub: `BMI 18.5~22.9 · 표준체중 남 ${swM}kg · 여 ${swF}kg` })}
-<form class="quick" data-quick="hw" data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>몸무게를 넣으면 바로</label><div class="quick-row"><div class="quick-in"><input type="hidden" name="h" value="${h}"><input name="w" type="text" inputmode="numeric" placeholder="65"><span>kg</span></div><button class="btn" type="submit">BMI 보기</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p></form>
+<form class="quick" data-quick="hw" data-bmi data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>몸무게를 넣으면 바로</label><div class="quick-row"><div class="quick-in"><input type="hidden" name="h" value="${h}"><input name="w" type="text" inputmode="numeric" placeholder="65"><span>kg</span></div><button class="btn" type="submit">BMI 보기</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>
+${BMI_RES}</form>
 ${section('몸무게별 BMI', `키 ${h}cm · 2kg 간격 · 몸무게를 누르면 상세`, table(['몸무게', 'BMI', '판정'], rows))}
 ${ad()}
 ${section('구간 경계', null, tiles([{ label: '이 아래는 저체중', value: `${k1(18.5 * Math.pow(h / 100, 2))}kg` }, { label: '여기부터 비만 전단계', value: `${k1(23 * Math.pow(h / 100, 2))}kg` }, { label: '여기부터 1단계 비만', value: `${k1(25 * Math.pow(h / 100, 2))}kg` }]))}
 ${section('기초대사량 (표준체중 기준)', `남 ${swM}kg · 여 ${swF}kg`, table(['나이', '남 기초대사량', '여 기초대사량'], AGES.map((a) => ({ cells: [`${a}세`, num(B.bmr('m', h, swM, a)), num(B.bmr('f', h, swF, a))] }))))}
 ${section('키가 바뀌면', '정상 체중 범위', chips(neighbors(HEIGHTS, h, 3).map((x) => { const rr = B.normalRange(x); return { label: `${x}cm`, value: `${rr.min}~${rr.max}`, href: bmiUrl(x), on: x === h }; })))}
 ${NOTE_BMI}`;
-  write(url, shell({ url, title, desc, body, nav: 'bmi' }));
+  write(url, shell({ url, title, desc, body, nav: 'bmi', scripts: ['/js/bmi.js'] }));
 }
 
 function bmiIndex() {
@@ -320,10 +326,7 @@ ${crumb([['/', '홈'], [null, 'BMI']])}
 <h1 class="title">BMI 계산표 — 키별 정상 체중과 표준체중</h1>
 <p class="meta">대한비만학회 2022 기준 · 키 140~200cm · 몸무게 ${WMIN}~${WMAX}kg</p>
 <form class="quick" data-quick="hw" data-bmi data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="decimal" placeholder="65"><span>kg</span></div><button class="btn" type="submit">자세히</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>
-<div class="res bmi-res" data-bmi-res aria-live="polite" hidden><small data-out="cap"></small><div class="res-big"><span class="num" data-out="big"></span><span class="unit" data-out="unit"></span></div>
-<div class="bmi-scale" aria-hidden="true" hidden><div><i></i></div><p><span>저체중</span><span>정상</span><span>전단계</span><span>1단계</span><span>2단계~</span></p></div>
-<p class="bmi-go" data-out="go"></p><p data-out="range"></p>
-<div class="bmi-next" hidden><a href="/diet/"></a><a href="/guide/waist-belly/">허리둘레도 보기</a></div></div>${KEEP}</form>
+${BMI_RES}${KEEP}</form>
 ${lead('BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 한국 기준으로 18.5 미만은 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25 이상 비만입니다. 키를 누르면 몸무게별 BMI 표와 나이별 기초대사량이 나옵니다.')}
 ${section('키별 정상 체중', 'kg · 5cm 간격 (사이 키는 검색창에)', table(['키', '정상 체중', '표준체중 남', '표준체중 여'], rows))}
 ${ad()}
@@ -662,7 +665,7 @@ ${crumb([['/baby/', '아기 개월수'], [null, D.fmt(birth)]])}
 <h1 class="title">${D.fmt(birth)}생 아기</h1>
 <p class="meta">${D.wd(birth)} 출생 · 초등학교 입학 ${D.schoolYear(birth)}년 3월 · 접종 일정은 질병관리청 표준 일정</p>
 <form class="quick live" data-live="baby" style="margin-top:14px"><div class="live-head"><b>오늘 기준</b><span>생일을 바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>생년월일</span><input data-k="birth" type="date" value="${D.iso(birth)}"></label></div><div class="tiles"><div class="tile"><small>개월수</small><span class="num" data-out="age"></span></div><div class="tile"><small>생후</small><span class="num" data-out="days"></span></div><div class="tile"><small>만 나이</small><span class="num" data-out="year"></span></div></div><p class="sub" style="margin-top:8px" data-out="growth"></p></form>
-${lead(`${D.fmt(birth)}에 태어난 아기는 이 페이지를 만든 ${D.fmtShort(TODAY)} 기준 <b>${age.months}개월 ${age.days}일</b>, 생후 ${num(age.totalDays)}일째입니다(위 상자는 열 때마다 오늘로 다시 계산). 100일은 ${D.fmt(marks[0][1])}, 첫돌은 ${D.fmt(marks[2][1])}이고 초등학교는 ${D.schoolYear(birth)}년 3월에 입학합니다.`)}
+${lead(`${D.fmt(birth)}에 태어난 아기는 이 페이지를 만든 ${D.fmtShort(TODAY)} 기준 <b>${age.months}개월 ${age.days}일</b>, 생후 ${num(age.totalDays + 1)}일째입니다(위 상자는 열 때마다 오늘로 다시 계산). 100일은 ${D.fmt(marks[0][1])}, 첫돌은 ${D.fmt(marks[2][1])}이고 초등학교는 ${D.schoolYear(birth)}년 3월에 입학합니다.`)}
 ${section('기념일', null, tiles(marks.slice(0, 3).map(([l, dt]) => ({ label: l, value: `${dt.getUTCFullYear()}.${dt.getUTCMonth() + 1}.${dt.getUTCDate()}` }))) + tiles(marks.slice(3).concat([['초등 입학', D.utc(D.schoolYear(birth), 3, 2)]]).map(([l, dt]) => ({ label: l, value: `${dt.getUTCFullYear()}.${dt.getUTCMonth() + 1}.${dt.getUTCDate()}` }))))}
 ${section('예방접종 일정', '국가예방접종(무료) 표준 일정 · 날짜는 접종 시작 시기 · 지난 접종은 흐리게 · ＋는 구글 캘린더에 하나씩 추가', `<div class="tbl"><table><thead><tr><th>백신</th><th>시기</th><th>날짜</th><th>캘린더</th></tr></thead><tbody>${rows.map((r) => `<tr${r.past ? ' style="color:var(--ghost)"' : ''}>${r.cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
 <div class="cal-box">
@@ -687,17 +690,28 @@ ${section('이어서', null, list([{ href: `/baby/card/?birth=${D.iso(birth)}`, 
 function babyIndex(dates) {
   const byMonth = {};
   for (const dt of dates) { const k = `${dt.getUTCFullYear()}년 ${dt.getUTCMonth() + 1}월`; (byMonth[k] = byMonth[k] || []).push(dt); }
+  const planRow = (r) => `<tr><td><b>${r.at}</b><small></small></td><td>${r.shots.map(([n]) => `<span class="nb">${n}</span>`).join(' · ')}${r.check ? `${r.shots.length ? '<br>' : ''}<span class="bb-ck">건강검진 ${r.check}차${r.dental ? ` · 구강 ${r.dental}차` : ''}</span>` : ''}</td></tr>`;
+  const part = (k) => `<div class="bb-part" data-out="${k}" hidden><small></small><b></b><span></span></div>`;
+  /* 2026-12-26 화면 개편 — 개월수를 크게, 다음 접종·검진을 바로 아래에. 생일별 페이지 1,096장으로 가는 날짜 칩은 접어 둔다 */
   const body = `
 ${crumb([['/', '홈'], [null, '아기 개월수']])}
-<h1 class="title">아기 개월수·예방접종 일정</h1>
-<p class="meta">생년월일로 · 오늘 몇 개월 · 100일·돌 · 국가예방접종 날짜</p>
-<form class="quick live" data-live="baby" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>생일을 넣으면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>생년월일</span><input data-k="birth" type="date" value="${D.iso(D.addDays(TODAY, -100))}"></label></div><div class="tiles"><div class="tile"><small>개월수</small><span class="num" data-out="age"></span></div><div class="tile"><small>생후</small><span class="num" data-out="days"></span></div><div class="tile"><small>만 나이</small><span class="num" data-out="year"></span></div></div><p class="sub" style="margin-top:8px" data-out="growth"></p><div class="live-foot"><a data-out="link" href="/baby/">접종 일정 표 →</a><a data-out="ics" href="/baby/">캘린더 파일(.ics) 받기 →</a></div></form>
-${lead('아기의 생년월일을 넣으면 오늘 몇 개월 며칠인지, 100일과 돌이 언제인지, 국가예방접종을 언제 맞아야 하는지 날짜로 나옵니다. 접종·건강검진·100일·돌을 캘린더 파일 하나로 받아 아이폰·구글 캘린더에 넣을 수 있고, 아래에서 생일을 누르면 그 아기의 전체 일정표가 열립니다.')}
-${Object.entries(byMonth).map(([k, list]) => section(k, null, `<div class="chips" style="flex-wrap:wrap;overflow:visible">${list.map((dt) => `<a class="chip" style="min-width:0;padding:4px 8px" href="${babyUrl(dt)}">${dt.getUTCDate()}일</a>`).join('')}</div>`)).join('\n')}
+<h1 class="title">아기 개월수 계산기</h1>
+<form class="quick live calc bb" data-live="baby"><label class="ye-f"><span>아기 생일</span><input data-k="birth" type="date" value="${D.iso(D.addDays(TODAY, -100))}"></label>
+<div class="res"><small>오늘</small><div class="res-big"><b data-out="age"></b></div><p><b data-out="days"></b> <span data-out="weeks"></span> <span data-out="year"></span></p><p data-out="mark"></p></div>
+${part('shot')}${part('check')}
+${BABY_KEEP('분유량·성장 백분위')}
+<div class="live-foot"><a href="#plan">우리 아기 일정표 ↓</a><a data-out="ics" href="/baby/" hidden>캘린더에 넣기 (.ics)</a></div></form>
+<div id="plan">${section('예방접종·건강검진 일정', '생일을 넣으면 날짜가 채워져요 · 날짜는 그 시기가 시작되는 날', `<div class="fs-t bb-plan" data-baby-plan><div class="tbl"><table><thead><tr><th>시기</th><th>할 것</th></tr></thead><tbody>${D.BABY_PLAN.map(planRow).join('')}</tbody></table></div></div>`)}</div>
+<p class="note">접종은 질병관리청 <a href="https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuLv=1&menuCd=115" target="_blank" rel="noopener">표준 예방접종 일정표(2026)</a>, 검진은 질병관리청 <a href="https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=131" target="_blank" rel="noopener">영유아 건강검진 안내</a> 기준입니다. 이미 맞은 접종은 알 수 없으니 예방접종도우미에서 기록을 확인하고, 백신 종류나 아기 상태에 따른 날짜는 소아청소년과와 정하세요.</p>
 ${ad()}
+${section('개월수 세는 법', null, `<div class="doc">
+<p><b>개월수는 달력으로 셉니다.</b> 태어난 날짜와 같은 날이 돌아올 때마다 1개월이에요. 9월 17일생은 10월 17일에 1개월이 됩니다.</p>
+<p><b>100일은 태어난 날을 1일째로 셉니다.</b> 그래서 생일에 99일을 더한 날이 100일이에요.</p>
+</div>`)}
+<details class="hw-d"><summary>생일별 일정표에서 찾기</summary>${Object.entries(byMonth).map(([k, list]) => `<p class="sub">${k}</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${list.map((dt) => `<a class="chip" style="min-width:0;padding:4px 8px" href="${babyUrl(dt)}">${dt.getUTCDate()}일</a>`).join('')}</div>`).join('\n')}</details>
 ${babyChain('/baby/')}
-${section('함께 보면 좋은 것', null, list([{ href: '/baby/formula/', title: '분유 수유량 계산기', sub: '개월·몸무게로 1회량과 하루 총량' }, { href: '/baby/diaper/', title: '기저귀 단계 몸무게표', sub: '몸무게로 맞는 단계 · 다음 단계는 언제' }, { href: '/baby/percentile/', title: '아기 성장 백분위', sub: '몸무게·키가 또래 100명 중 몇 번째' }, { href: '/baby/month/', title: '개월별 발달', sub: '0~36개월' }, { href: '/kids/', title: '아이 키 백분위', sub: '만 3세부터 · 부모 키로 예상 키까지' }]))}`;
-  write('/baby/', shell({ url: '/baby/', modified: '2026-11-11', title: '아기 개월수 계산기 — 생년월일로 오늘 몇 개월·예방접종 일정·100일 돌', desc: '아기 생년월일을 넣으면 오늘 개월수와 생후 일수, 100일·첫돌 날짜, 국가예방접종 표준 일정 날짜가 나옵니다.', body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+${section('함께 보면 좋은 것', null, list([{ href: '/baby/month/', title: '개월별 발달', sub: '0~36개월 평균 키·몸무게' }, { href: '/baby/formula/', title: '분유 수유량 계산기', sub: '개월·몸무게로 1회량과 하루 총량' }, { href: '/baby/percentile/', title: '아기 성장 백분위', sub: '몸무게·키가 또래 100명 중 몇 번째' }, { href: '/baby/card/', title: '100일·돌 카드 만들기', sub: '카톡·인스타용 이미지' }, { href: '/kids/', title: '아이 키 백분위', sub: '만 3세부터 · 부모 키로 예상 키까지' }]))}`;
+  write('/baby/', shell({ url: '/baby/', modified: '2026-12-26', title: '아기 개월수 계산기 — 오늘 몇 개월 며칠, 다음 예방접종·영유아검진 날짜', desc: '아기 생일만 넣으면 오늘 몇 개월 며칠인지, 태어난 지 며칠째인지 바로 나옵니다. 다음 예방접종과 영유아 건강검진 날짜, 100일·돌까지 남은 날도 함께. 질병관리청 2026 표준 일정 기준.', body, nav: 'baby', scripts: ['/js/engine.js', '/js/baby-keep.js', '/js/live.js'] }));
 }
 
 /* ---------- 홈 ---------- */

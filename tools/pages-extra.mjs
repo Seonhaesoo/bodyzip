@@ -4,6 +4,8 @@ import * as B from '../engine/body.mjs';
 import * as K from '../engine/kcal.mjs';
 import * as D from '../engine/dates.mjs';
 import * as X from '../engine/extra.mjs';
+import { valueAt } from '../engine/growth.mjs';
+import { kidsValue, kidsRound } from '../engine/kids.mjs';
 import { num } from '../engine/fmt.mjs';
 import { FOODS } from '../data/foods.mjs';
 import { EXERCISES } from '../data/exercises.mjs';
@@ -128,38 +130,42 @@ ${section('이어서', null, list([{ href: '/due-date/', title: '출산예정일
   /* ---------- 아기 개월별 발달 ---------- */
   const monthUrl = (m) => `/baby/month/${m}/`;
   const mLabel = (m) => m === 0 ? '신생아(0개월)' : `${m}개월`;
-  const mHead = (m) => m === 0 ? '신생아 (0개월)' : `아기 ${m}개월`;
+  /* '2살 키'로도 찾는다 — 두 돌·세 돌은 살로도 적는다 */
+  const mHead = (m) => m === 0 ? '신생아(0개월)' : m === 24 || m === 36 ? `${m / 12}살(${m}개월) 아기` : m === 12 ? '돌(12개월) 아기' : `${m}개월 아기`;
+  /* 평균(50백분위) — 만 3세 미만 WHO 표준, 만 3세부터 2017 성장도표(/kids/3-boy/ 와 같은 값) */
+  const mAvg = (m, s) => m < 36 ? [valueAt('length', s, m, 0), valueAt('weight', s, m, 0)].map(kidsRound) : [kidsValue('height', s, m, 0), kidsValue('weight', s, m, 0)].map(kidsRound);
+  const G_SRC = '평균은 질병관리청 「2017 소아청소년 성장도표」의 50백분위입니다(만 3세 미만은 같은 도표가 쓰는 WHO 성장 표준).';
   BM.forEach((x, i) => {
     const m = x.m, url = monthUrl(m);
     let birth = D.addMonths(TODAY, -m); if (birth < babyMin) birth = babyMin;
     const prev = i > 0 ? [monthUrl(BM[i - 1].m), mLabel(BM[i - 1].m)] : null, next = i < BM.length - 1 ? [monthUrl(BM[i + 1].m), mLabel(BM[i + 1].m)] : null;
-    const title = `${mHead(m)} 발달 — 평균 키 ${x.h}cm·몸무게 ${x.w}kg, 할 수 있는 것·수유·수면·예방접종`;
-    const desc = `${mLabel(m)} 아기: ${x.dev} 먹이기 ${x.feed}, 잠 ${x.sleep}.${x.vac ? ` 접종·검진: ${x.vac}.` : ''}`.slice(0, 200);
+    const [bh, bw] = mAvg(m, 'm'), [gh, gw] = mAvg(m, 'f');
+    const title = `${mHead(m)} 평균 키·몸무게 — 남아 ${bh}cm·${bw}kg, 여아 ${gh}cm·${gw}kg`;
+    const desc = `${mHead(m)} 평균 키는 남아 ${bh}cm·여아 ${gh}cm, 몸무게는 남아 ${bw}kg·여아 ${gw}kg입니다. ${x.dev} 먹이기·잠·예방접종까지 한 장에서 봅니다.`;
     const body = `
 ${crumb([['/baby/', '아기'], ['/baby/month/', '개월별 발달'], [null, mLabel(m)]])}
-<h1 class="title">${mHead(m)}</h1>
-<p class="meta">평균은 질병관리청 2017 성장도표 남아 50백분위 부근 · 여아는 약 1~2cm·0.5kg 작음 · 개인차 큼</p>
-${tiles([{ label: '평균 키', value: `${x.h}cm` }, { label: '평균 몸무게', value: `${x.w}kg` }, { label: '하루 잠', value: x.sleep.split(' ')[0] }])}
-${lead(`${m === 0 ? '신생아는' : `${m}개월 아기는`} ${x.dev}`)}
+<h1 class="title">${mHead(m)} 평균 <span class="nb">키·몸무게</span></h1>
+<div class="res avg2"><div><small>남아</small><b>${bh}<i>cm</i></b><span class="avg-w">${bw}kg</span></div><div><small>여아</small><b>${gh}<i>cm</i></b><span class="avg-w">${gw}kg</span></div></div>
+<div class="ck-go">${m < 36 ? `<a href="/baby/percentile/">우리 아기는 몇 번째?</a>` : '<a href="/kids/">우리 아이는 몇 번째?</a>'}</div>
+${section('이 시기 아기는', null, `<div class="doc"><p>${x.dev}</p></div>`)}
 ${section('돌봄 포인트', null, `<div class="doc"><p>${x.care}</p></div>`)}
-${section('먹이기 · 잠', null, table(['항목', '이 시기'], [{ cells: ['먹이기', x.feed] }, { cells: ['잠', x.sleep] }, { cells: ['예방접종 · 검진', x.vac || '이번 달 정해진 접종 없음'] }]))}
+${section('먹이기 · 잠 · 접종', null, `<ul class="pt-care pt-box"><li><b>먹이기</b><span>${x.feed}</span></li><li><b>잠</b><span>${x.sleep}</span></li><li><b>접종</b><span>${x.vac || '이번 달 정해진 접종 없음'}</span></li></ul>`)}
 ${ad()}
 ${section('내 아기 날짜로 보기', `${D.fmtShort(TODAY)} 기준 ${mLabel(m)}이면 생일은 ${D.fmt(birth)} 무렵`, list([{ href: `/baby/${D.iso(birth)}/`, title: `${D.fmt(birth)}생 아기 일정표`, sub: '접종 날짜 · 100일·돌 · 오늘 개월수' }, { href: '/baby/', title: '다른 생일로 계산', sub: '생년월일을 넣으면 바로' }]))}
 ${pager(prev, next)}
 ${section('개월별', null, wrapChips(BM.map((y) => ({ label: y.m === 0 ? '신생아' : `${y.m}개월`, href: monthUrl(y.m), on: y.m === m }))))}
 ${section('이어서', null, list([...(m <= 12 ? [{ href: `/baby/formula/${m}/`, title: `${mLabel(m)} 분유량`, sub: '몸무게별 1회량 · 하루 횟수' }] : []), { href: '/guide/baby-vaccines/', title: '예방접종 일정 총정리', sub: '언제 무엇을 맞나 · 미뤄도 되나' }, { href: '/child-height/', title: '아이 키 예측', sub: '부모 키로 계산' }, { href: `${SISTERS.saju}/`, title: '아기 사주 (사주첩)', sub: '태어난 시각까지 넣으면' }]))}
-<p class="note">발달 시기는 평균이며 아기마다 몇 주에서 몇 달까지 차이가 납니다. 걱정되는 점은 영유아 건강검진에서 소아과 의사와 상의하세요. 접종 일정은 질병관리청 표준 예방접종 일정표 기준입니다.</p>`;
-    write(url, shell({ url, title, desc, body, nav: 'baby' }));
+<p class="note">${G_SRC} 발달 시기는 평균이며 아기마다 몇 주에서 몇 달까지 차이가 납니다. 걱정되는 점은 영유아 건강검진에서 소아과 의사와 상의하세요. 접종 일정은 질병관리청 표준 예방접종 일정표 기준입니다.</p>`;
+    write(url, shell({ url, title, desc, body, nav: 'baby', modified: '2026-12-26' }));
   });
-  write('/baby/month/', shell({ url: '/baby/month/', title: '아기 개월별 발달 — 0~36개월 평균 키·몸무게, 할 수 있는 것, 수유·수면·접종', desc: '신생아부터 36개월까지 개월별로 평균 키·몸무게, 이 시기에 하는 것(뒤집기·앉기·걷기·말), 돌봄 포인트, 수유·수면, 예방접종과 검진을 정리했습니다.', nav: 'baby', body: `
+  const M12 = [mAvg(12, 'm'), mAvg(12, 'f')], M24 = [mAvg(24, 'm'), mAvg(24, 'f')];
+  write('/baby/month/', shell({ url: '/baby/month/', modified: '2026-12-26', title: '아기 개월별 평균 키·몸무게 표 — 신생아부터 2살·3살까지 남아·여아', desc: `돌 아기 평균 키는 남아 ${M12[0][0]}cm·여아 ${M12[1][0]}cm, 2살(24개월)은 남아 ${M24[0][0]}cm·여아 ${M24[1][0]}cm입니다. 신생아부터 36개월까지 평균 키와 몸무게를 한 표로 보고, 개월을 누르면 그 시기 발달·수유·수면·접종이 나옵니다.`, nav: 'baby', body: `
 ${crumb([['/baby/', '아기'], [null, '개월별 발달']])}
-<h1 class="title">아기 개월별 발달</h1>
-<p class="meta">0~36개월 · 평균 키·몸무게 · 발달 · 돌봄 · 접종</p>
-${lead('개월을 누르면 그 시기 아기의 평균 키·몸무게, 할 수 있는 것, 돌봄 포인트, 수유·수면 양, 예방접종이 나옵니다. 생일로 정확한 개월수를 알고 싶으면 아기 개월수 계산기를 쓰세요.')}
-${section('첫돌까지', null, wrapChips(BM.filter((y) => y.m <= 12).map((y) => ({ label: y.m === 0 ? '신생아' : `${y.m}개월`, href: monthUrl(y.m) }))))}
-${section('돌 이후', null, wrapChips(BM.filter((y) => y.m > 12).map((y) => ({ label: `${y.m}개월`, href: monthUrl(y.m) }))))}
+<h1 class="title">아기 개월별 평균 <span class="nb">키·몸무게</span></h1>
+<p class="meta">0~36개월 · 개월을 누르면 발달·수유·수면·접종</p>
+<div class="gr-tbl">${table(['개월', '남아', '여아'], BM.map((y) => ({ cells: [`<a href="${monthUrl(y.m)}">${y.m === 0 ? '신생아' : y.m % 12 ? `${y.m}개월` : `${y.m / 12 === 1 ? '돌' : `${y.m / 12}살`}`}</a>`, ...['m', 'f'].map((s) => { const [h, w] = mAvg(y.m, s); return `<b>${h}cm</b> <span>${w}kg</span>`; })], cls: y.m && y.m % 12 === 0 ? 'on' : '' })))}</div>
+<p class="note">${G_SRC} 두 돌 전에는 누워서 잰 키예요. 며칠 차이까지 맞춰 보려면 <a href="/baby/percentile/">성장 백분위</a>에 생일을 넣으세요.</p>
 ${ad()}
-${section('평균 키·몸무게', '남아 50백분위 부근 · 여아는 약 1~2cm·0.5kg 작음 · cm · kg', table(['개월', '키', '몸무게', '잠'], BM.map((y) => ({ cells: [`<a href="${monthUrl(y.m)}">${mLabel(y.m)}</a>`, y.h, y.w, y.sleep.split(' ')[0]] }))))}
 ${section('이어서', null, list([{ href: '/baby/', title: '아기 개월수 계산기', sub: '생년월일로 오늘 몇 개월·접종 날짜' }, { href: '/guide/baby-vaccines/', title: '예방접종 일정 총정리', sub: '서재' }]))}` }));
 
   /* ---------- 걸음 수 ---------- */
@@ -242,7 +248,7 @@ ${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 
   /* ---------- 아이 키 예측 ---------- */
   const chUrl = (f, m) => `/child-height/${f}-${m}/`;
   const chCard = `<div class="card-wrap" data-card="child"><div class="card-prev"><img alt="아이 예상 키 카드"><canvas hidden></canvas></div><div class="btn-row"><button type="button" class="btn" data-act="save">결과 카드 저장</button><button type="button" class="btn btn-share" data-act="share">바로 공유</button></div><p class="cal-how">위 계산기 숫자로 그린 카드입니다. 아빠·엄마 키를 바꾸면 카드도 바뀝니다.</p></div>`;
-  const chForm = (f, m) => `<form class="quick live" data-live="child" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>부모 키(cm)</span></div><div class="ye-grid"><label class="ye-f"><span>아빠 키</span><input data-k="f" type="text" inputmode="numeric" value="${f}"></label><label class="ye-f"><span>엄마 키</span><input data-k="m" type="text" inputmode="numeric" value="${m}"></label></div><div class="tiles"><div class="tile"><small>아들 예상</small><span class="num" data-out="boy"></span></div><div class="tile"><small>딸 예상</small><span class="num" data-out="girl"></span></div><div class="tile"><small>범위 (±8.5cm)</small><span class="num" data-out="range"></span></div></div><div class="live-foot"><a data-out="link" href="/child-height/">이 조합 표 →</a></div></form>`;
+  const chForm = (f, m) => `<form class="quick live" data-live="child" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>부모 키(cm)</span></div><div class="ye-grid"><label class="ye-f"><span>아빠 키</span><input data-k="f" type="text" inputmode="numeric" value="${f}"></label><label class="ye-f"><span>엄마 키</span><input data-k="m" type="text" inputmode="numeric" value="${m}"></label></div><div class="tiles"><div class="tile"><small>아들 예상</small><span class="num" data-out="boy"></span></div><div class="tile"><small>딸 예상</small><span class="num" data-out="girl"></span></div><div class="tile"><small>범위 (±8.5cm)</small><span class="num" data-out="range"></span></div></div><div class="live-foot"><a href="/child-height/#combo">다른 키 조합 표 →</a></div></form>`;
   for (const f of FATHERS) for (const m of MOTHERS) {
     const url = chUrl(f, m), c = X.childHeight(f, m);
     const title = `아빠 ${f}cm 엄마 ${m}cm 아이 예상 키 — 아들 ${c.boy}cm · 딸 ${c.girl}cm (부모 키로 계산)`;
@@ -277,6 +283,7 @@ ${crumb([['/', '홈'], [null, '아이 키 예측']])}
 ${chForm(175, 162)}
 ${chCard}
 ${lead('아이의 최종 키는 유전이 70~80%를 결정합니다. 부모 키로 어림하는 가장 단순한 방법이 중간 부모 키 공식이며, 실제 키는 예측값 앞뒤 8.5cm 안에 약 95%가 들어갑니다. 아래 표에서 아빠 키를 고르면 엄마 키별 페이지가 열립니다.')}
+<div id="combo"></div>
 ${section('아빠 키 × 엄마 키', '아들 예상 키 · cm', `<div class="tbl"><table><thead><tr><th>아빠 \\ 엄마</th>${[150, 155, 160, 165, 170, 175].map((m) => `<th>${m}</th>`).join('')}</tr></thead><tbody>${[160, 165, 170, 175, 180, 185, 190].map((f) => `<tr><td>${f}cm</td>${[150, 155, 160, 165, 170, 175].map((m) => `<td><a href="${chUrl(f, m)}">${X.childHeight(f, m).boy}</a></td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
 ${section('딸 예상 키', 'cm', `<div class="tbl"><table><thead><tr><th>아빠 \\ 엄마</th>${[150, 155, 160, 165, 170, 175].map((m) => `<th>${m}</th>`).join('')}</tr></thead><tbody>${[160, 165, 170, 175, 180, 185, 190].map((f) => `<tr><td>${f}cm</td>${[150, 155, 160, 165, 170, 175].map((m) => `<td><a href="${chUrl(f, m)}">${X.childHeight(f, m).girl}</a></td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
 ${ad()}
@@ -430,7 +437,7 @@ ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량·하
   /* 2026-12-13 화면 개편 — 방문 1위 페이지라 내 칼로리 계산기를 맨 위로. 성별·활동량은 큰 버튼(select[data-seg]), 결과는 하루 필요 칼로리 한 숫자를 크게,
    * 목표 몸무게·기간은 그 아래 이어서. 계산은 그대로 live.js goal (data-k 이름 그대로) */
   const ACT_SHORT = { sedentary: '거의 안 함', light: '주 1~3회', moderate: '주 3~5회', active: '주 6~7회', very: '육체노동' };
-  const goalForm = `<form class="quick live calc" data-live="goal"><div class="live-head"><b>내 하루 칼로리</b><span>숫자를 바꾸면 바로 계산</span></div><select data-k="sex" data-seg aria-label="성별"><option value="f">여자</option><option value="m">남자</option></select><div class="ye-grid g3"><label class="ye-f"><span>나이</span><input data-k="age" type="text" inputmode="numeric" value="30"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="162"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value="65"></label></div><div class="calc-lab">얼마나 움직이나요</div><select data-k="act" data-seg="tight" aria-label="활동량">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${ACT_SHORT[a.key] || a.label}</option>`).join('')}</select><div class="calc-lab">어떻게 하고 싶나요</div><select data-k="goal" data-seg aria-label="목표">${X.KCAL_GOALS.map((g) => `<option value="${g.key}">${g.label}</option>`).join('')}</select><div class="res" aria-live="polite"><small data-out="cap">지금 몸무게를 유지하려면 하루</small><div class="res-big"><span class="num" data-out="intake">${num(G5.tdee)}</span><span class="unit">kcal</span></div><p data-out="why">기초대사량 ${num(G5.bmr)}kcal에 활동량을 더한 값</p></div><p class="sub" data-out="hint" hidden></p><div class="calc-sub" data-goal-sub hidden><b>목표 몸무게까지 며칠 걸릴까</b><div class="ye-grid g2"><label class="ye-f"><span>목표 몸무게 (kg)</span><input data-k="to" type="text" inputmode="decimal" autocomplete="off" placeholder="60"></label></div><div class="tiles"><div class="tile"><small>뺄 몸무게</small><span class="num" data-out="diff">—</span></div><div class="tile"><small>걸리는 기간</small><span class="num" data-out="weeks">—</span></div><div class="tile"><small>오늘 시작하면</small><span class="num" data-out="date">—</span></div></div><p class="sub" data-out="tohint" hidden></p><div class="live-foot"><span>한 주에 <b class="num" data-out="perweek">—</b>kg · 1kg ≈ 7,700kcal(근사치)</span><a href="/diet/">주별 계획 보기 →</a></div></div>${ctx.KEEP}</form>`;
+  const goalForm = `<form class="quick live calc" data-live="goal"><div class="live-head"><b>내 하루 칼로리</b><span>숫자를 바꾸면 바로 계산</span></div><select data-k="sex" data-seg aria-label="성별"><option value="f">여자</option><option value="m">남자</option></select><div class="ye-grid g3"><label class="ye-f"><span>나이</span><input data-k="age" type="text" inputmode="numeric" value="30"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="162"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value="65"></label></div><div class="calc-lab">얼마나 움직이나요</div><select data-k="act" data-seg="tight" aria-label="활동량">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${ACT_SHORT[a.key] || a.label}</option>`).join('')}</select><div class="calc-lab">어떻게 하고 싶나요</div><select data-k="goal" data-seg aria-label="목표">${X.KCAL_GOALS.map((g) => `<option value="${g.key}">${g.label}</option>`).join('')}</select><div class="res" aria-live="polite"><small data-out="cap">지금 몸무게를 유지하려면 하루</small><div class="res-big"><span class="num" data-out="intake">${num(G5.tdee)}</span><span class="unit">kcal</span></div><p data-out="why">기초대사량 ${num(G5.bmr)}kcal에 활동량을 더한 값</p></div><p class="sub" data-out="hint" hidden></p><div class="calc-sub" data-goal-sub hidden><b>목표 몸무게까지 며칠 걸릴까</b><div class="ye-grid g2"><label class="ye-f"><span>목표 몸무게 (kg)</span><input data-k="to" type="text" inputmode="decimal" placeholder="60"></label></div><div class="tiles"><div class="tile"><small>뺄 몸무게</small><span class="num" data-out="diff">—</span></div><div class="tile"><small>걸리는 기간</small><span class="num" data-out="weeks">—</span></div><div class="tile"><small>오늘 시작하면</small><span class="num" data-out="date">—</span></div></div><p class="sub" data-out="tohint" hidden></p><div class="live-foot"><span>한 주에 <b class="num" data-out="perweek">—</b>kg · 1kg ≈ 7,700kcal(근사치)</span><a href="/diet/">주별 계획 보기 →</a></div></div>${ctx.KEEP}</form>`;
   write('/kcal-need/', shell({ url: '/kcal-need/', modified: '2026-12-26', title: '나이별 하루 권장 칼로리표 — 남녀 1세부터 75세 이상까지 (한국인 영양소 섭취기준 2020)', desc: `한국인 영양소 섭취기준(2020)의 에너지 필요추정량을 나이·성별로 정리했습니다. 성인 남성 19~29세 2,600kcal, 여성 2,000kcal 등. 목표 체중까지 걸리는 기간 계산기: 162cm 65kg 여성이 58kg까지 하루 500kcal 줄이면 ${G5.weeks}주.`, nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/bmr/', '대사량'], [null, '나이별 권장 칼로리']])}
 <h1 class="title">나이별 하루 권장 칼로리</h1>

@@ -33,8 +33,8 @@ export function perRange(months, kg) {
 export const solidsDaily = (m) => { const s = SOLIDS[m]; return s && s.feeds ? [Math.min(DAY_MAX, s.feeds[0] * SOLID_PER[0]), Math.min(DAY_MAX, s.feeds[1] * SOLID_PER[1])] : null; };
 
 /* 생후 일수·몸무게 → 수유 계획. feeds를 주면 그 횟수로 1회량을 나눈다 */
-export function formulaPlan(days, kg, feeds) {
-  const months = days / 30.4375;
+/* months: 생일로 셈한 개월(babyMonths). 없으면 일수로 어림 */
+export function formulaPlan(days, kg, feeds, months = days / 30.4375) {
   if (days < 7) return { stage: 'week1', months, per: FIRST_WEEK.per, feeds: FIRST_WEEK.feeds, daily: null };
   if (months < 6) {
     const n = feeds || feedsFor(months), raw = kg * ML_PER_KG, daily = dailyFor(kg);

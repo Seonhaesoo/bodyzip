@@ -81,15 +81,15 @@
   };
   Array.prototype.forEach.call(f.querySelectorAll('[data-act]'), function (b) { b.addEventListener('click', function () { acts[b.getAttribute('data-act')](b); }); });
   Array.prototype.forEach.call(f.querySelectorAll('[data-min]'), function (b) { b.addEventListener('click', function () { var m = E.minOf(at.value); at.value = E.hhmm((m === null ? 720 : m) + +b.getAttribute('data-min')); changed(); }); });
-  function changed() { plan(); if (data.run) store(); }
+  function changed() { plan(); if (data.run && !window.BZ_BACK) store(); }
   [hSel, mSel].forEach(function (s) { s.addEventListener('change', function () {
     /* 첫 끼 ↔ 마지막 끼를 바꾸면 시간표는 그대로 두고 시각만 바꿔 적는다 */
-    if (s === mSel) { var m = E.minOf(at.value), eat = (24 - hSel.value) * 60; if (m !== null) at.value = E.hhmm(mSel.value === 'last' ? m + eat : m - eat); }
+    if (s === mSel && !window.BZ_BACK) { var m = E.minOf(at.value), eat = (24 - hSel.value) * 60; if (m !== null) at.value = E.hhmm(mSel.value === 'last' ? m + eat : m - eat); }
     changed();
   }); });
-  at.addEventListener('input', changed);
+  at.addEventListener('input', changed); at.addEventListener('change', changed);
   /* 늦게 눌렀을 때 — 시작 시각을 고친다. 지금보다 뒤면 어제로 본다 */
-  from.addEventListener('change', function () { var m = E.minOf(from.value); if (m === null || !data.run) { run(); return; } var d = new Date(data.run.s); d.setHours(Math.floor(m / 60), m % 60, 0, 0); if (d > new Date()) d.setDate(d.getDate() - 1); data.run.s = d.getTime(); store(); from.blur(); run(); });
+  from.addEventListener('change', function () { var m = E.minOf(from.value); if (m === null || !data.run || window.BZ_BACK) { run(); return; } var d = new Date(data.run.s); d.setHours(Math.floor(m / 60), m % 60, 0, 0); if (d > new Date()) d.setDate(d.getDate() - 1); data.run.s = d.getTime(); store(); from.blur(); run(); });
   f.addEventListener('submit', function (e) { e.preventDefault(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) all(); });
   setInterval(all, 15000);

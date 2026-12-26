@@ -55,7 +55,7 @@
       msg('‘' + b.textContent + '’을 담았습니다. 먹은 만큼 + · − 로 고치세요.');
     });
   });
-  if (wEl) wEl.addEventListener('input', render);
+  if (wEl) { wEl.addEventListener('input', render); wEl.addEventListener('change', render); }
   function act(name, fn) { var b = box.querySelector('[data-act="' + name + '"]'); if (b) b.addEventListener('click', fn); }
   act('reset', function () { q = {}; render(); msg(''); });
   act('today', function () {

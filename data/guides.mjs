@@ -25,7 +25,10 @@ export const GUIDES = [
 <h2>어떻게 볼 것인가</h2>
 <p>BMI는 키와 몸무게만 보기 때문에 근육량을 모릅니다. 운동을 꾸준히 하는 사람은 BMI 24~25여도 체지방률이 낮을 수 있습니다. 그래서 대한비만학회도 BMI와 함께 <b>허리둘레</b>(남 90cm·여 85cm 이상이면 복부비만)를 같이 보라고 합니다. BMI가 23~25이고 허리둘레가 기준 안이면 급하게 살을 뺄 이유는 적고, 반대로 BMI가 정상인데 허리둘레가 기준을 넘으면(마른 비만) 관리가 필요합니다.</p>
 <p>정리하면, 한국 기준은 "병이 시작되기 전에 경고하는" 기준입니다. 비만 전단계는 진단이 아니라 관리 구간으로 읽으면 됩니다. 내 키의 정상 범위는 <a href="/bmi/">BMI 계산표</a>에서 바로 볼 수 있습니다.</p>` },
-  { slug: 'bmr-diet', title: '기초대사량보다 적게 먹으면 왜 살이 안 빠지나', desc: '기초대사량과 하루 필요 칼로리의 차이, 안전한 감량 속도, 500kcal 결손의 의미를 계산으로 설명합니다.', body: `
+  { slug: 'bmr-diet', updated: '2026-12-26', title: '기초대사량보다 적게 먹으면 왜 살이 안 빠지나', desc: '처음엔 빨리 빠지지만 오래 두고 보면 차이가 없고 근육이 함께 줄어듭니다. 저열량식은 여성 하루 1,200~1,500kcal, 남성 1,500~1,800kcal. 800kcal 이하는 의사와 함께할 때만 합니다.', body: `
+<p><b>처음에는 빨리 빠지지만 오래가지 않습니다.</b> 하루 800kcal 이하로 줄여도 길게 보면 저열량식과 감량 차이가 없고, 이만큼 줄이는 방법은 검사를 받고 전문가와 함께할 때만 씁니다. 탄수화물이 너무 모자라면 몸이 단백질을 헐어 써서 근육도 줄어듭니다.</p>
+<table class="tbl-inline"><tr><th>하루 섭취</th><th>여성</th><th>남성</th></tr><tr><td>저열량식</td><td>1,200~1,500kcal</td><td>1,500~1,800kcal</td></tr><tr><td>초저열량식</td><td colspan="2">800kcal 이하 · 의료진과 함께할 때만</td></tr></table>
+<p><small>출처: <a href="https://synapse.koreamed.org/articles/1516079616" target="_blank" rel="noopener">Journal of Korean Diabetes 2022;23(3)</a> · <a href="https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6547" target="_blank" rel="noopener">질병관리청 국가건강정보포털</a></small></p>
 <p>"하루 1,000kcal만 먹는데 살이 안 빠져요"라는 말은 흔합니다. 기초대사량(BMR)보다 적게 먹는 기간이 길어지면 몸은 근육을 줄여 대사량을 낮추고, 같은 식사량으로도 체중이 멈춥니다.</p>
 <h2>두 숫자</h2>
 <p><b>기초대사량</b>은 누워만 있어도 쓰는 에너지입니다. 성인 여성 1,200~1,400kcal, 남성 1,500~1,800kcal 정도이고, <a href="/bmr/">Mifflin-St Jeor 식</a>으로 계산합니다. 여기에 활동량 계수(사무직 1.2, 주 3회 운동 1.55…)를 곱한 것이 <b>하루 필요 칼로리(TDEE)</b>입니다. 살은 TDEE보다 적게 먹을 때 빠지지, BMR보다 적게 먹어야 빠지는 게 아닙니다.</p>
