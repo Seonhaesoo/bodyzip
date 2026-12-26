@@ -89,6 +89,23 @@ ok(X.bacLevel(0.02).startsWith('단속 기준 미만') && X.bacLevel(0.05).start
   const u = X.goalPlan('f', 150, 42, 25, 40, 500, 'sedentary'); ok(u.unsafe && u.weeks === null && u.intake === 1200, '필요 칼로리가 하한선에 붙으면 기간 안 냄', JSON.stringify(u));
   ok(X.goalPlan('f', 162, 65, 30, 65).dir === 'same' && X.goalPlan('f', 162, 65, 30, 70).dir === 'gain' && X.goalPlan('f', 162, 65, 30, 70).weeks === 0, '목표가 같거나 크면 감량 계산 안 함'); }
 { const p = X.dietPlan(75, 66, 500); ok(p.diff === 9 && p.weeks === 19.8 && p.days === 139 && p.perWeek === 0.45, '9kg 감량 500kcal → 19.8주·139일', JSON.stringify(p)); }
+/* 감량 계획(/diet/) — 막아야 할 입력과 하한선, 4주마다 다시 셈 */
+{ const S = (o) => X.dietSchedule({ sex: 'f', cm: 162, kg: 65, age: 30, target: 60, ...o });
+  const a = S({}), g = X.goalPlan('f', 162, 65, 30, 60, 500, 'light');
+  ok(a.status === 'ok' && a.intake === g.intake && a.days >= g.days && a.days < g.days * 1.1 && a.marks.at(-1).kg === 60 && a.marks[0].kg === 65, '계획 첫 칼로리는 goalPlan 과 같고 날짜는 조금 더 걸림', JSON.stringify([a.intake, a.days, g.days]));
+  ok(S({ age: 15 }).status === 'minor' && S({ age: 18 }).status === 'minor' && S({ age: 19 }).status === 'ok' && S({ pregnant: true }).status === 'doctor', '만 19세 미만·임신이면 계획 안 냄');
+  const low = S({ target: 45 }); ok(low.status === 'low' && low.minGoal === 48.6 && low.canFix && S({ target: 48.6 }).status === 'ok' && 48.6 / 1.62 ** 2 >= 18.5, 'BMI 18.5 아래 목표는 48.6kg까지만', JSON.stringify(low));
+  ok(S({ target: 70 }).status === 'gain' && S({ target: 65 }).status === 'same' && S({ kg: 47, target: 45 }).status === 'under', '목표가 크거나 같음·이미 저체중');
+  ok(S({ kg: NaN }).bad.join() === 'kg' && S({ cm: 1.62 }).bad.join() === 'cm' && S({ age: NaN }).status === 'input', '빈 칸·엉뚱한 값');
+  ok(X.dietSchedule({ sex: 'm', cm: 155, kg: 50, age: 70, target: 47, act: 'sedentary' }).status === 'hard', '하한선 때문에 못 줄이면 hard');
+  let n = 0, bad = '';
+  for (const sex of ['m', 'f']) for (const act of B.ACTIVITY.map((x) => x.key)) for (const cm of [145, 160, 185]) for (const kg of [50, 70, 110, 200]) for (const age of [19, 45, 80]) for (const deficit of [300, 700, 5000]) {
+    const m2 = (cm / 100) ** 2, target = Math.max(kg * 0.8, Math.ceil(185 * m2) / 10), p = X.dietSchedule({ sex, act, cm, kg, age, target, deficit });
+    if (p.status !== 'ok') continue; n++;
+    const rows = X.dietRows(p), drop = p.marks.slice(1).every((m, i) => p.marks[i].kg - m.kg <= 0.75 && m.kg <= p.marks[i].kg);
+    if (!drop || p.steps.some((s) => s.intake < s.bmr || s.intake < X.MIN_INTAKE[sex] || s.deficit > 700) || rows.length > 20 || rows[0].day !== 0 || rows.at(-1).day !== p.days) bad = JSON.stringify([sex, act, cm, kg, age, deficit, rows.length]);
+  }
+  ok(n > 300 && !bad, `계획 ${n}가지 — 하한선·700kcal·표 20줄 안`, bad); }
 ok(X.dietPlan(5, 0, 1000).days === 39 && X.dietPlan(5, 0, 300).days === 129, '5kg 1000/300kcal 39·129일');
 ok(X.KCAL_NEED.length === 11 && X.KCAL_NEED[6][1] === 2600 && X.KCAL_NEED[6][2] === 2000, '권장 칼로리 19~29세 2,600/2,000');
 /* 데이터 */

@@ -396,12 +396,29 @@ ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량·하
 ${NOTE('체지방 1kg ≈ 7,700kcal 가정. 실제 감량 속도는 체성분·대사 적응·수분 변화에 따라 달라집니다.')}`;
     write(url, shell({ url, title, desc, body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
-  write('/diet/', shell({ og: 'diet', url: '/diet/', modified: '2026-11-25', title: '다이어트 기간 계산기 — 목표 체중까지 몇 주 걸리나 (하루 500kcal 기준 감량 kg별 표)', desc: '지금 몸무게와 목표 몸무게를 넣으면 하루 줄이는 칼로리별로 걸리는 기간과 목표 날짜가 나옵니다. 1~30kg 감량 표, 500kcal을 만드는 운동·음식.', nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'], body: `
+  /* 2026-12-26 감량 계획 — 몸무게·키·나이·활동량으로 하루 먹을 칼로리·도착 날짜·주별 몸무게. 셈은 engine dietSchedule, 화면은 src/js/diet-plan.js. 처음 값은 빌드 때 계산한 보기(/kcal-need/ 와 같은 사람) */
+  const PLAN = { sex: 'f', cm: 162, kg: 65, age: 30, target: 60, deficit: 500, act: 'light' }, PL = X.dietSchedule(PLAN), md = (d) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  const PACT = { sedentary: '거의 안 함', light: '주 1~3회', moderate: '주 3~5회', active: '주 6~7회', very: '육체노동' };
+  const inp = (k, lab, v, mode = 'decimal') => `<label class="ye-f"><span>${lab}</span><input data-k="${k}" type="text" inputmode="${mode}" autocomplete="off" value="${v}"></label>`;
+  const planRow = (m) => ({ cells: [m.day === 0 ? '시작' : m.day === PL.days ? '목표' : `${m.day / 7}주 뒤`, md(D.addDays(TODAY, m.day)), `${m.kg.toFixed(1)}kg`, m.day === PL.days ? '—' : num(m.intake)] });
+  const planForm = `<form class="quick live calc" data-diet-plan><div class="live-head"><b>내 감량 계획</b><span>숫자를 바꾸면 바로 계산</span></div>
+<div class="ye-grid g2">${inp('w', '지금 몸무게 (kg)', PLAN.kg)}${inp('to', '목표 몸무게 (kg)', PLAN.target)}</div>
+<div class="ye-grid g3">${inp('h', '키 (cm)', PLAN.cm)}${inp('age', '만 나이', PLAN.age, 'numeric')}<label class="ye-f"><span>성별</span><select data-k="sex"><option value="f">여자</option><option value="m">남자</option></select></label></div>
+<div class="calc-lab">운동을 얼마나 하나요</div><select data-k="act" data-seg aria-label="활동량">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === PLAN.act ? ' selected' : ''}>${PACT[a.key]}</option>`).join('')}</select>
+<div class="calc-lab">하루에 얼마나 줄일까요</div><select data-k="def" data-seg aria-label="하루 줄일 칼로리">${X.GOAL_DEFICITS.map((d) => `<option value="${d}"${d === 500 ? ' selected' : ''}>${d}kcal</option>`).join('')}</select>
+<div class="ye-grid g2"><label class="ye-f"><span>시작일</span><input data-k="start" type="date" value="${D.iso(TODAY)}"></label></div>
+<div class="ye-checks" style="margin-top:12px"><label><input type="checkbox" data-k="preg"><b style="font-weight:inherit">임신 중이거나 수유 중이에요</b></label></div>
+<div class="res" data-plan-res><div data-plan-ok><small>하루에 먹을 칼로리</small><div class="res-big"><span class="num" data-out="intake">${num(PL.intake)}</span><span class="unit">kcal</span></div><p>목표 도착 <b data-out="date">${D.fmt(D.addDays(TODAY, PL.days))}</b> · <span data-out="weeks">약 ${Math.ceil(PL.weeks)}주</span></p></div><p data-plan-msg role="status" hidden></p><div data-plan-fix style="margin-top:10px" hidden><button class="btn" type="button"></button></div></div>
+<p class="sub" data-out="hint" hidden></p>
+${ctx.KEEP}
+</form>
+<div data-plan-table>${section('주별 몸무게', '4주마다 줄어든 몸무게로 칼로리를 다시 셈해요', table(['언제', '날짜', '몸무게', '하루 kcal'], X.dietRows(PL).map(planRow)))}</div>`;
+  write('/diet/', shell({ og: 'diet', url: '/diet/', modified: '2026-12-26', title: '다이어트 기간 계산기 — 목표 몸무게까지 하루 몇 kcal, 며칠 걸릴까', desc: '지금 몸무게와 목표 몸무게, 키, 나이, 활동량을 넣으면 하루 먹을 칼로리와 목표 날짜, 주별 몸무게가 나와요. 1~30kg 감량 기간표도 있어요.', nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/diet-plan.js'], body: `
 ${crumb([['/', '홈'], [null, '다이어트 기간']])}
 <h1 class="title">목표 체중까지 몇 주</h1>
-<p class="meta">체지방 1kg ≈ 7,700kcal · 하루 500kcal 결손 = 주 0.45kg</p>
-${dietForm(75, 68)}
-${lead('하루 500kcal을 덜 먹으면 일주일에 3,500kcal, 체지방 약 0.45kg이 빠집니다. 5kg이면 11주, 10kg이면 22주입니다. 아래에서 뺄 kg을 누르면 결손 칼로리별 기간과 목표 날짜, 500kcal을 만드는 방법이 나옵니다.')}
+<p class="meta">하루 먹을 칼로리 · 목표 날짜 · 주별 몸무게</p>
+${planForm}
+<p class="note">기초대사량(Mifflin-St Jeor) × 활동계수에서 줄일 칼로리를 뺀 값이에요. 기초대사량이나 여 1,200·남 1,500kcal 아래로는 내리지 않고, 목표는 정상 체중(BMI 18.5)까지만 받아요. 하루 700kcal를 줄여도 한 주 0.64kg이라 <a href="https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html" target="_blank" rel="noopener">미국 CDC</a>가 말하는 한 주 1~2파운드(약 0.45~0.9kg)를 넘지 않아요. 1kg ≈ 7,700kcal은 어림값이라 실제 날짜는 달라질 수 있어요. 약을 먹고 있거나 앓는 병이 있으면 먼저 의사와 상의하세요. <a href="/method/">계산 기준</a></p>
 ${section('감량 kg별 기간', '하루 500kcal · 오늘 시작', table(['뺄 몸무게', '기간', '날수', '목표일'], DIET_KG.map((kg) => { const q = X.dietPlan(kg, 0, 500), e = D.addDays(TODAY, q.days); return { cells: [`<a href="${dietUrl(kg)}">${kg}kg</a>`, `${q.weeks}주`, `${q.days}일`, `${e.getUTCFullYear()}.${e.getUTCMonth() + 1}.${e.getUTCDate()}`], cls: kg === 5 ? 'on' : '' }; })))}
 ${section('새해 1월 1일에 시작하면', '2027-01-01 시작 · 체지방 1kg ≈ 7,700kcal로 어림한 그날까지 빠지는 양', table(['그날까지', '날수', '하루 300kcal', '하루 500kcal', '하루 750kcal'], [['설 연휴 전 (2월 5일)', '2027-02-05'], ['3월 1일', '2027-03-01'], ['봄 (5월 1일)', '2027-05-01'], ['여름휴가 (7월 15일)', '2027-07-15']].map(([lab, d]) => { const n = Math.round((Date.parse(d) - Date.parse('2027-01-01')) / 864e5); return { cells: [lab, `${n}일`, ...[300, 500, 750].map((k) => `${(n * k / 7700).toFixed(1)}kg`)] }; })) + '<p class="note">새해 목표는 하루 500kcal(주 0.45kg) 안쪽이 오래 갑니다. 하루 섭취가 기초대사량(여 1,200·남 1,500kcal) 아래로 내려가면 근육이 먼저 빠지고 요요가 오기 쉽습니다. 내 기초대사량은 <a href="/bmr/">기초대사량 계산기</a>로 확인하세요.</p>')}
 ${ad()}

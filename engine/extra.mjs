@@ -93,6 +93,41 @@ export function goalPlan(sex, cm, kg, age, target, deficit = 500, act = 'light')
   const weeks = weeksFor(diff, eff), days = Math.ceil(diff * 7700 / eff);
   return { ...base, dir: 'lose', deficit: eff, intake: t - eff, capped, unsafe: false, weeks, days, perWeek: Math.round(eff * 7 / 7700 * 100) / 100, big: diff > kg * 0.1 || weeks > 26 };
 }
+/* 새해 감량 계획(/diet/) — goalPlan 을 4주마다 줄어든 몸무게로 다시 셈해 이어 붙인다. 하한선·결손 상한(700kcal)은 goalPlan 과 같다.
+ * status: doctor(임신·수유) · minor(만 19세 미만) · input(빈 칸·범위 밖) · under(지금 저체중) · gain/same · low(목표가 BMI 18.5 아래) · hard(하한선 때문에 못 줄임) · ok */
+export const DIET_MIN_AGE = 19, DIET_MIN_BMI = 18.5, DIET_RECALC_DAYS = 28;
+export function dietSchedule({ sex, cm, kg, age, target, deficit = 500, act = 'light', pregnant = false }) {
+  if (pregnant) return { status: 'doctor' };
+  if (age >= 1 && age < DIET_MIN_AGE) return { status: 'minor' };
+  const within = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  const bad = [['age', within(age, DIET_MIN_AGE, 120)], ['cm', within(cm, 120, 230)], ['kg', within(kg, 30, 300)], ['target', within(target, 10, 300)]].filter((x) => !x[1]).map((x) => x[0]);
+  if (bad.length) return { status: 'input', bad };
+  const m2 = Math.pow(cm / 100, 2), minGoal = Math.ceil(DIET_MIN_BMI * m2 * 10 - 1e-9) / 10;
+  if (kg / m2 < DIET_MIN_BMI) return { status: 'under', minGoal };
+  if (target < minGoal) return { status: 'low', minGoal, canFix: minGoal < kg };
+  if (target >= kg) return { status: target === kg ? 'same' : 'gain', minGoal, tdee: tdee(bmr(sex, cm, kg, age), act) };
+  const want = Math.min(deficit, Math.max(...GOAL_DEFICITS)), marks = [{ day: 0, kg }], steps = [];
+  let w = kg, day = 0, intake = 0;
+  while (w > target + 1e-9) {
+    if (day % DIET_RECALC_DAYS === 0) {
+      const p = goalPlan(sex, cm, w, age, 0, want, act);
+      if (p.unsafe) return { status: 'hard', minGoal, tdee: p.tdee, floor: p.floor, reached: Math.round(w * 10) / 10 };
+      intake = p.intake;
+      steps.push({ day, intake, tdee: p.tdee, bmr: p.bmr, floor: p.floor, deficit: p.deficit, capped: p.capped });
+    }
+    w -= (tdee(bmr(sex, cm, w, age), act) - intake) / 7700;
+    day += 1;
+    if (day % 7 === 0 && w > target + 1e-9) marks.push({ day, kg: Math.round(w * 10) / 10 });
+  }
+  marks.push({ day, kg: target });
+  const diff = Math.round((kg - target) * 10) / 10;
+  return { status: 'ok', minGoal, diff, days: day, weeks: Math.round(day / 7 * 10) / 10, intake: steps[0].intake, first: steps[0], steps, marks, capped: steps.some((s) => s.capped), perWeek: Math.round(steps[0].deficit * 7 / 7700 * 100) / 100, big: diff > kg * 0.1 || day > 182 };
+}
+/* 표에 보일 줄 — 14주까지는 매주, 28주까지는 2주, 그보다 길면 4주(아주 길면 더 넓게) 간격. 시작과 목표일은 늘 넣는다 */
+export function dietRows(p) {
+  const wk = p.days / 7, gap = wk <= 14 ? 1 : wk <= 28 ? 2 : Math.max(4, Math.ceil(wk / 60) * 4), last = p.marks.length - 1;
+  return p.marks.filter((m, i) => i === last || (m.day / 7) % gap === 0).map((m) => ({ ...m, intake: p.steps[Math.min(p.steps.length - 1, Math.floor(m.day / DIET_RECALC_DAYS))].intake }));
+}
 
 /* ---------- 나이별 하루 권장 칼로리 — 한국인 영양소 섭취기준(2020) 에너지 필요추정량 ---------- */
 export const KCAL_NEED = [
