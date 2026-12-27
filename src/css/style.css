@@ -739,3 +739,4 @@ details.more { margin-top: 4px; } details.more > summary { display: inline-flex;
 .pw-l { margin-top: 12px; } .pw-l summary { min-height: 40px; display: flex; align-items: center; font-size: 13.5px; color: var(--green); cursor: pointer; } [data-live="flu"] .c2-send, [data-live="pregweight"] .c2-send { margin-top: 10px; }
 .c2-hit { color: #A34E26; } .c2-r dt small { color: var(--faint); font-size: 12px; margin-left: 4px; }
 #dp-tips .sub { margin: 10px 0 0; font-size: 13.5px; line-height: 1.65; }
+.qa.qa2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

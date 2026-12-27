@@ -77,6 +77,11 @@ export const PAGES = [
       { h: '이 숫자는 따로 보세요', p: ['<a href="/anemia/">혈색소(빈혈)</a>', '<a href="/glucose/">공복혈당</a>', '<a href="/cholesterol/">콜레스테롤·중성지방</a>', '<a href="/liver/">간수치 AST·ALT·감마지티피</a>', '<a href="/uric/">요산</a>'] },
       { h: '읽을 때', p: ['<b>결과지에 적힌 참고 범위가 먼저예요.</b> 병원마다 기계가 달라 조금씩 달라요.', '백혈구 6.5, 혈소판 250처럼 적힌 것은 천 단위예요. 그대로 넣어도 돼요.', '조금 벗어난 것 하나로 병을 알 수는 없어요. 다시 재거나 다른 결과와 함께 봐야 해요.', '많이 벗어났거나 열, 멍, 어지럼, 가슴 두근거림이 있으면 결과지를 들고 병원에 가세요.'] }],
     src: `참고 범위와 높고 낮은 까닭은 질병관리청 국가건강정보포털 ${A('https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5446', '총혈구검사')}와 ${A('https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5531', '임상 화학 검사')}를 따랐습니다.` },
+  { key: 'ftnd', url: '/nicotine-test/', nav: 'all', og: 'quit', h1: '니코틴 의존도 검사', title: '니코틴 의존도 테스트 — 6문항 자가진단, 담배 중독 점수', desc: '여섯 가지 질문에 답하면 담배에 얼마나 매여 있는지 10점 만점으로 바로 나옵니다. 보건소 금연클리닉에서 쓰는 파거스트롬 검사이며, 답은 어디에도 저장되지 않습니다.',
+    meta: '보건소 금연클리닉에서도 쓰는 여섯 질문 · 답은 저장하지 않아요', opts: [['1시간 뒤', '1시간 안', '30분 안', '5분 안'], ['아니요', '예'], ['아니요', '예'], ['10개비 까지', '11~20 개비', '21~30 개비', '31개비 부터'], ['아니요', '예'], ['아니요', '예']], more: [
+      { h: '점수 보는 법', t: T(['점수', '니코틴 의존도'], [['0~3점', '낮음'], ['4~6점', '중간'], ['7~10점', '높음']]), note: '6점부터는 니코틴 패치나 껌, 전문가 상담을 함께 쓰라고 권해요.' },
+      { h: '끊기로 했다면', p: ['끊을 날을 정하고 <a href="/quit-smoking/">금연 계산기</a>에 넣어 두세요. 모은 돈과 몸의 변화를 볼 수 있어요.', '담배, 라이터, 재떨이를 모두 치우세요.', '당분간 담배 피우는 술자리는 피하세요.', '금연상담전화 <a href="tel:1544-9030">1544-9030</a>과 보건소 금연클리닉은 무료예요.'] }],
+    src: `여섯 문항은 파거스트롬 니코틴 의존도 검사(FTND)이고, 점수 구간은 ${A('https://www.nhis.or.kr/magazin/mobile/201701/c05.html', '국민건강보험공단이 옮긴 보건소 금연클리닉 상담 매뉴얼')}입니다. 국가암정보센터처럼 다섯 단계로 나누는 곳도 있습니다.` },
   { key: 'waist', url: '/waist/', nav: 'bmi', og: 'bmi', h1: '허리둘레 계산기', title: '허리둘레 기준 계산기 — 남자 90cm·여자 85cm, 복부비만과 인치 환산', desc: '허리둘레와 키를 넣으면 복부비만인지, 기준까지 몇 cm 남았는지, 키에 견준 비율(0.5)까지 나옵니다. 바지 인치 환산표와 바르게 재는 법도 있습니다.',
     meta: '남자 90cm · 여자 85cm부터 복부비만', more: [
       { h: '이렇게 재세요', p: ['두 발을 조금 벌리고 서서 숨을 편하게 내쉬어요.', '<b>갈비뼈 맨 아래와 골반 맨 위의 가운데</b>에 줄자를 둘러요. 배꼽이나 바지 허리선이 아니에요.', '살이 눌리지 않게 재요.'] },
@@ -172,7 +177,7 @@ export function form(p, today) {
   const c = C.CALCS[p.key], vals = {};
   const parts = c.fields.map(([k, name, kind, def, x, more]) => {
     vals[k] = kind === 'date' ? C.isoOf(C.plus(today, def)) : def;
-    if (kind === 'ans') return `<fieldset class="qz"><legend><i>${k.slice(1)}</i>${name}</legend><div class="qa">${p.opts.map((t, i) => `<label><input type="radio" name="${k}" value="${i}"><span>${t}</span></label>`).join('')}</div></fieldset>`;
+    if (kind === 'ans') return `<fieldset class="qz"><legend><i>${k.slice(1)}</i>${name}</legend><div class="qa${[].concat(p.opts[+k.slice(1) - 1]).length === 2 ? ' qa2' : ''}">${(Array.isArray(p.opts[0]) ? p.opts[+k.slice(1) - 1] : p.opts).map((t, i) => `<label><input type="radio" name="${k}" value="${i}"><span>${t}</span></label>`).join('')}</div></fieldset>`;
     const show = (Array.isArray(x) || typeof x === 'number' ? more : x) || {}, hide = show.show && !show.show.slice(1).includes(vals[show.show[0]]);
     const wide = kind === 'seg' || kind === 'sel' || kind === 'date';
     const inner = kind === 'seg' || kind === 'sel' ? `<select data-k="${k}"${kind === 'seg' ? ' data-seg="tight"' : ''} aria-label="${name}">${x.map(([v, t]) => `<option value="${v}"${v === def ? ' selected' : ''}>${t}</option>`).join('')}</select>` : kind === 'date' ? `<input data-k="${k}" type="date" value="${vals[k]}"${p.later ? ' data-later' : ''} aria-label="${name}">` : kind === 'step' ? `<div class="stepper"><button type="button" data-step="-${x}" aria-label="${name} 줄이기">−</button>${num(k, def, name)}<button type="button" data-step="${x}" aria-label="${name} 늘리기">+</button></div>` : num(k, def, name, 'decimal');

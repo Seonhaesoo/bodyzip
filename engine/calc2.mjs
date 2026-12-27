@@ -325,6 +325,13 @@ function cbc(v) {
   if (n !== v.val) rows.unshift(['바꿔 읽으면', `${n.toLocaleString('en-US')} ${r[2]}`]);
   return { cap: `${r[1].split(' (')[0]} ${v.val.toLocaleString('en-US')}${who}`, big: st, unit: '', tone: why ? 'warn' : st === '낮아요' ? '' : 'ok', sub: why || (st === '범위 안이에요' ? '참고 범위에 들어가요.' : '근거로 쓴 자료에는 낮을 때 설명이 없어요. 걱정되면 병원에 물어보세요.'), rows };
 }
+/* ---------- 니코틴 의존도 ---------- 파거스트롬 검사(FTND) 여섯 문항, 구간은 국민건강보험공단이 옮긴 한국건강증진개발원 보건소 금연클리닉 상담 매뉴얼(0~3, 4~6, 7~10). 보기의 차례가 곧 점수 */
+export const FTND_Q = ['아침에 일어나서 첫 담배를 언제 피우나요?', '금연 구역에서 담배를 참기 어렵나요?', '하루 중 아침 첫 담배가 가장 맛있나요?', '하루에 몇 개비 피우나요?', '오후보다 오전에 더 자주 피우나요?', '아파서 누워 있는 날에도 피우나요?'];
+function ftnd(v) {
+  const a = answers(v, 6); if (a.length < 6) return { wait: `${a.length} / 6` };
+  const s = a.reduce((x, y) => x + y, 0), k = s >= 7 ? 2 : s >= 4 ? 1 : 0;
+  return { cap: `${s}점 (10점 만점)`, big: ['의존도가 낮아요', '의존도가 중간이에요', '의존도가 높아요'][k], unit: '', tone: k > 1 ? 'warn' : '', sub: ['마음먹고 끊어 볼 만한 때예요. 담배와 라이터부터 치워 보세요.', s === 6 ? '6점부터는 니코틴 패치나 껌, 금연 상담을 함께 쓰는 것이 좋아요.' : '혼자 참기보다 상담을 받으며 끊는 것이 좋아요.', '의지만으로는 힘들어요. 병원이나 보건소에서 약과 상담을 함께 받으세요.'][k], rows: [['무료 금연상담전화', '<a href="tel:1544-9030">1544-9030</a>'], ['보건소 금연클리닉', '가까운 보건소에서 무료']] };
+}
 export const CALCS = {
   pace: { run: pace, fields: [['race', '거리', 'seg', '10', [...RACES, ['x', '직접']]], ['dist', '몇 km', 'num', '15', { show: ['race', 'x'] }], ['mode', '무엇을 알고 있나요', 'seg', 'pace', [['pace', '페이스'], ['time', '걸린 시간']]], ['pm', '1km에 (분)', 'num', '6', { show: ['mode', 'pace'] }], ['ps', '(초)', 'num', '0', { show: ['mode', 'pace'] }], ['hh', '시간', 'num', '1', { show: ['mode', 'time'] }], ['mm', '분', 'num', '0', { show: ['mode', 'time'] }], ['ss', '초', 'num', '0', { show: ['mode', 'time'] }]] },
   rm: { run: rm, fields: [['w', '든 무게 (kg)', 'step', '60', 2.5], ['r', '몇 번 들었나요', 'step', '5', 1]] },
@@ -338,6 +345,7 @@ export const CALCS = {
   milk: { run: milk, fields: [['where', '어디에 두나요', 'sel', 'fridge', MILK.map((x) => [x[0], x[1]])], ['date', '날짜', 'date', 0], ['hour', '시각', 'sel', '9', Array.from({ length: 24 }, (_, h) => [String(h), hourKo(h)])]] },
   avg: { run: avg, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'sel', '30', AVG.map((x) => [x[0], x[1]])], ['h', '내 키 (cm)', 'num', '172'], ['w', '내 몸무게 (kg)', 'num', '70']] },
   cbc: { run: cbc, fields: [['item', '검사 항목', 'sel', 'wbc', BLOOD.map((x) => [x[0], x[1]])], ['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']], { show: ['item', 'rbc', 'hct'] }], ['val', '결과지 숫자', 'num', '']] },
+  ftnd: { run: ftnd, quiz: FTND_Q, fields: FTND_Q.map((q, i) => ['q' + (i + 1), q, 'ans', '']) },
   waist: { run: waist, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '86'], ['h', '키 (cm)', 'num', '172']] },
   dogpreg: { run: dogpreg, fields: [['pet', '누구인가요', 'seg', 'dog', [['dog', '강아지'], ['cat', '고양이']]], ['date', '교배한 날', 'date', -30]] },
   a1c: { run: a1c, fields: [['a', '당화혈색소 (%)', 'step', '5.8', 0.1]] },
