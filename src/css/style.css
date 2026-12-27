@@ -727,3 +727,4 @@ details.more { margin-top: 4px; } details.more > summary { display: inline-flex;
 @media (max-width: 640px) { .ff-c:not(.ff-s) { flex-wrap: nowrap; overflow-x: auto; margin-inline: -18px; padding-inline: 18px; scrollbar-width: none; } .ff-c:not(.ff-s)::-webkit-scrollbar { display: none; } .ff-c button { flex: none; } }
 .tbl tr.cut { display: none; } .tbl-more { display: block; width: 100%; min-height: 46px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--green); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 @media print { .tbl tr.cut { display: table-row; } .tbl-more { display: none; } }
+.hero .num, .hero b, .hero-v { font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.02em; }
