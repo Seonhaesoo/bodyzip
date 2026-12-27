@@ -220,7 +220,6 @@ ${section('이어서', null, list([{ href: '/exercise/', title: '운동별 소�
 
   /* ---------- 수면 ---------- */
   const sleepUrl = (min) => `/sleep/${slot(min)}/`;
-  const sleepForm = (wake) => `<form class="quick live" data-live="sleep" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>일어날 시각</span><input data-k="wake" type="time" value="${hhmm(wake)}"></label><label class="ye-f"><span>눕는 시각 (기본 지금)</span><input data-k="bed" type="time" value=""></label></div><div class="tiles"><div class="tile"><small>취침 6주기 (9시간)</small><span class="num" data-out="b6"></span></div><div class="tile"><small>5주기 (7.5시간)</small><span class="num" data-out="b5"></span></div><div class="tile"><small>4주기 (6시간)</small><span class="num" data-out="b4"></span></div></div><div class="tiles"><div class="tile"><small>지금 누우면 · 6주기</small><span class="num" data-out="n6"></span></div><div class="tile"><small>5주기</small><span class="num" data-out="n5"></span></div><div class="tile"><small>4주기</small><span class="num" data-out="n4"></span></div></div></form>`;
   for (const wake of WAKES) {
     const url = sleepUrl(wake), bt = X.bedtimes(Math.floor(wake / 60), wake % 60);
     const title = `${hhmm(wake)}에 일어나려면 몇 시에 자야 할까 — 취침 ${bt[1].time} (5주기 7.5시간) · ${bt[0].time} (6주기)`;
@@ -229,9 +228,8 @@ ${section('이어서', null, list([{ href: '/exercise/', title: '운동별 소�
 ${crumb([['/sleep/', '수면'], [null, `${hhmm(wake)} 기상`]])}
 <h1 class="title">${hhmm(wake)}에 일어나려면</h1>
 <p class="meta">90분 수면 주기 × n + 잠드는 데 15분 · 얕은 잠 단계에서 깨도록</p>
-${tiles(bt.slice(0, 3).map((b) => ({ label: `${b.cycles}주기 · ${b.hours}시간`, value: b.time })))}
+${sleepFirst(wake)}
 ${lead(`${hhmm(wake)}에 개운하게 일어나려면 <b>${bt[1].time}</b>(5주기, 7.5시간) 또는 <b>${bt[0].time}</b>(6주기, 9시간)에 눕는 것이 좋습니다. 늦었다면 ${bt[2].time}(4주기, 6시간)이 다음 후보입니다. 잠드는 데 걸리는 15분을 이미 뺀 시각입니다.`)}
-${sleepForm(wake)}
 ${section('취침 시각 후보', `${hhmm(wake)} 기상`, table(['주기', '수면 시간', '눕는 시각'], bt.map((b) => ({ cells: [`${b.cycles}주기`, `${b.hours}시간`, b.time], cls: b.cycles === 5 ? 'on' : '' }))))}
 ${ad()}
 ${section('기상 시각별', null, wrapChips(WAKES.map((t) => ({ label: hhmm(t), href: sleepUrl(t), on: t === wake }))))}
@@ -242,7 +240,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 수면 주기 계산', sub: '서재 · 몇 시에 자야 개운할까' }, { href: '/bmr/', title: '기초대사량', sub: '수면 부족은 대사에도 영향' }]))}
 <p class="note">수면 주기 90분은 평균값이며, 계산은 참고용입니다. 만성 불면·코골이·주간 졸림은 수면클리닉 상담을 권합니다.</p>`;
-    write(url, shell({ og: 'sleep', url, title, desc, body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'sleep', url, title, desc, body, nav: 'bmr', dark: true, scripts: ['/js/sleep.js'] }));
   }
   write('/sleep/', shell({ og: 'sleep', url: '/sleep/', title: '수면 시간 계산기 — 7시에 일어나려면 몇 시에 자야 할까 (90분 수면 주기)', desc: '일어날 시각을 고르면 몇 시에 누울지, 지금 누우면 몇 시에 일어날지가 바로 나옵니다. 90분 수면 주기에 잠드는 15분을 더하고 나이별 권장 수면 시간에 맞췄습니다. 기상 5시~10시 표.', nav: 'bmr', modified: '2026-12-26', dark: true, scripts: ['/js/sleep.js'], body: `
 ${crumb([['/', '홈'], [null, '수면']])}

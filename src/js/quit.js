@@ -1,7 +1,7 @@
 /* /quit-smoking/ — 끊은 날(또는 끊을 날)과 하루 개비 → 모은 돈, 몸의 변화 줄. '기억하기'를 체크했을 때만 이 기기에 둔다. 계산은 engine/extra.mjs(window.Bodyzip) */
 (function () {
   var M = window.Bodyzip, f = document.querySelector('[data-quit]'); if (!M || !f) return;
-  var KEY = 'bodyzip_quit', el = function (k) { return f.querySelector('[data-k="' + k + '"]'); }, mode = el('mode'), date = el('date'), per = el('per'), price = el('price'), keep = f.querySelector('[data-keep]');
+  var KEY = 'bodyzip_quit', el = function (k) { return f.querySelector('[data-k="' + k + '"]'); }, mode = el('mode'), date = el('date'), per = el('per'), price = el('price'), keep = f.querySelector('[data-keep]'), N = +f.getAttribute('data-n') || 30;
   function o(k) { return f.querySelector('[data-out="' + k + '"]'); }
   function n(v) { return Number(String(v).normalize('NFKC').replace(/[,\s원개비]/g, '')); }
   function won(v) { return v.toLocaleString('ko-KR'); }
@@ -31,12 +31,12 @@
       li.className = on ? 'on' : done ? 'done' : ''; li.querySelector('small').textContent = at < 1 ? '' : done && !on ? '' : on ? '지금 여기' : md(w, t) + '부터';
     });
   }
-  function save() { try { if (keep.checked) localStorage.setItem(KEY, JSON.stringify({ m: mode.value, d: date.value, c: per.value, p: price.value })); else localStorage.removeItem(KEY); } catch (e) { /* 무시 */ } }
-  try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && pick(s.d)) { mode.value = s.m === 'plan' ? 'plan' : 'done'; date.value = s.d; per.value = s.c; price.value = s.p; keep.checked = true; if (mode.value === 'plan' && M.diffDays(pick(s.d), now()) >= 0) mode.value = 'done'; } } catch (e) { /* 무시 */ }
-  if (!keep.checked) date.value = iso(mode.value === 'plan' ? later() : M.addDays(now(), -30));
+  function save() { if (keep) try { if (keep.checked) localStorage.setItem(KEY, JSON.stringify({ m: mode.value, d: date.value, c: per.value, p: price.value })); else localStorage.removeItem(KEY); } catch (e) { /* 무시 */ } }
+  if (keep) try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && pick(s.d)) { mode.value = s.m === 'plan' ? 'plan' : 'done'; date.value = s.d; per.value = s.c; price.value = s.p; keep.checked = true; if (mode.value === 'plan' && M.diffDays(pick(s.d), now()) >= 0) mode.value = 'done'; } } catch (e) { /* 무시 */ }
+  if (!keep || !keep.checked) date.value = iso(mode.value === 'plan' ? later() : M.addDays(now(), -N));
   var held = true;   /* 처음 한 번은 버튼 모양만 맞춘다 */
-  mode.addEventListener('change', function () { if (!held) date.value = iso(mode.value === 'plan' ? later() : M.addDays(now(), -30)); draw(); });
-  [date, per, price, keep].forEach(function (x) { x.addEventListener('input', draw); x.addEventListener('change', draw); });
+  mode.addEventListener('change', function () { if (!held) date.value = iso(mode.value === 'plan' ? later() : M.addDays(now(), -N)); draw(); });
+  [date, per, price, keep].forEach(function (x) { if (x) { x.addEventListener('input', draw); x.addEventListener('change', draw); } });
   f.addEventListener('submit', function (e) { e.preventDefault(); draw(); });
   mode.dispatchEvent(new Event('change')); held = false;
 })();

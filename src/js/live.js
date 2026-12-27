@@ -259,6 +259,8 @@
   });
 
   /* 성장 백분위 */
+  /* 또래 100명 줄 위에 점 하나 — 넣은 것만 보인다 */
+  function pcRow(box, k, p) { var r = box.querySelector('[data-r="' + k + '"]'); if (!r) return; r.hidden = p === null; if (p !== null) r.querySelector('u').style.left = Math.max(2, Math.min(98, p)) + '%'; var z = box.querySelector('[data-pc0]'); if (z) z.hidden = !!box.querySelector('[data-r]:not([hidden])'); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="percentile"]'), function (box) {
     bind(box, function () {
       var sex = sel(box, 'sex') || 'm', b = dateOf(box, 'birth'), mo = val(box, 'month'), future = !!b && M.diffDays(b, today()) < 0, bad = [];
@@ -268,9 +270,9 @@
       if (box.hasAttribute('data-hint')) [['w', 'weight'], ['h', 'length'], ['hc', 'head']].forEach(function (o) { q(box, o[0]).placeholder = M.round(o[1], M.valueAt(o[1], sex, mo, 0)); });   /* 빈 칸은 그 개월 가운데 값에서 −/+ 시작 */
       var notes = [], reads = [];
       [['w', 'weight', 'wp'], ['h', 'length', 'hp'], ['hc', 'head', 'hcp']].forEach(function (o) {
-        var v = val(box, o[0]), lim = { weight: [0.5, 45], length: [30, 135], head: [20, 65] }[o[1]]; if (!v || over || future) { out(box, o[2], '—'); return; }
+        pcRow(box, o[2], null); var v = val(box, o[0]), lim = { weight: [0.5, 45], length: [30, 135], head: [20, 65] }[o[1]]; if (!v || over || future) { out(box, o[2], '—'); return; }
         if (v < lim[0] || v > lim[1]) { out(box, o[2], '—'); bad.push(M.MEASURES[o[1]].label); return; }
-        var r = M.growthCheck(o[1], sex, mo, v); out(box, o[2], r.pct + ' · ' + rk(r.pct));
+        var r = M.growthCheck(o[1], sex, mo, v); out(box, o[2], rk(r.pct)); pcRow(box, o[2], r.pct);
         reads.push(M.MEASURES[o[1]].label + '는 약 ' + Math.min(99, Math.max(1, Math.round(r.pct))) + '명보다 ' + (o[1] === 'weight' ? '무겁고' : '크고') + '(' + rk(r.pct) + ')');
         notes.push(M.MEASURES[o[1]].label + ': ' + r.band.label + ' (중간값 ' + r.median + M.MEASURES[o[1]].unit + ')');
       });

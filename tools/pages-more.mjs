@@ -46,9 +46,8 @@ ${section('이어서', null, list([{ href: '/baby/', title: '아기 개월수 ·
   /* ---------- 아기 성장 백분위 ---------- */
   const pctUrl = (sex, m) => `/baby/percentile/${sex === 'f' ? 'girl' : 'boy'}/${m}/`;
   const sexName = (s) => s === 'f' ? '여아' : '남아';
-  const pctForm = (sex, m) => `<form class="quick live" data-live="percentile" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m"${sex === 'm' ? ' selected' : ''}>남아</option><option value="f"${sex === 'f' ? ' selected' : ''}>여아</option></select></label><label class="ye-f"><span>생년월일 (넣으면 개월 자동)</span><input data-k="birth" type="date" value=""></label><label class="ye-f"><span>개월수</span><input data-k="month" type="text" inputmode="decimal" value="${m}"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value=""></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="decimal" value=""></label><label class="ye-f"><span>머리둘레 (cm)</span><input data-k="hc" type="text" inputmode="decimal" value=""></label></div><div class="tiles"><div class="tile"><small>몸무게 백분위</small><span class="num" data-out="wp">—</span></div><div class="tile"><small>키 백분위</small><span class="num" data-out="hp">—</span></div><div class="tile"><small>머리둘레 백분위</small><span class="num" data-out="hcp">—</span></div></div><p class="sub" style="margin-top:8px" data-out="note"></p><div class="live-foot"><a data-out="link" href="/baby/percentile/">이 개월의 백분위표 →</a></div></form>`;
   /* 2026-12-26 허브 계산기 — 성별 버튼, −/+, 기억하기(분유량 화면과 같은 값) */
-  const pctHub = () => `<form class="quick live calc babycalc" data-live="percentile" data-hint><div class="live-head"><b>우리 아기 계산</b><span>아는 것만 넣어도 돼요</span></div><div class="calc-lab">성별</div><select data-k="sex" data-seg aria-label="성별"><option value="m" selected>남아</option><option value="f">여아</option></select><div class="ye-grid g2"><div class="ye-f"><span>개월</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="개월 줄이기">−</button><input data-k="month" type="text" inputmode="decimal" value="6" aria-label="개월"><button type="button" data-step="0.5" aria-label="개월 늘리기">+</button></div></div><div class="ye-f"><span>몸무게 kg</span><div class="stepper"><button type="button" data-step="-0.1" aria-label="몸무게 줄이기">−</button><input data-k="w" type="text" inputmode="decimal" value="" aria-label="몸무게"><button type="button" data-step="0.1" aria-label="몸무게 늘리기">+</button></div></div><div class="ye-f"><span>키 cm</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="키 줄이기">−</button><input data-k="h" type="text" inputmode="decimal" value="" aria-label="키"><button type="button" data-step="0.5" aria-label="키 늘리기">+</button></div></div><div class="ye-f"><span>머리둘레 cm</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="머리둘레 줄이기">−</button><input data-k="hc" type="text" inputmode="decimal" value="" aria-label="머리둘레"><button type="button" data-step="0.5" aria-label="머리둘레 늘리기">+</button></div></div></div><details class="birth"><summary>생년월일로 넣기</summary><label class="ye-f"><span>생년월일 (넣으면 개월 자동)</span><input data-k="birth" type="date" value=""></label></details><div class="tiles"><div class="tile"><small>몸무게 백분위</small><span class="num" data-out="wp">—</span></div><div class="tile"><small>키 백분위</small><span class="num" data-out="hp">—</span></div><div class="tile"><small>머리둘레 백분위</small><span class="num" data-out="hcp">—</span></div></div><p class="sub" style="margin-top:8px" data-out="read"></p><p class="sub" style="margin-top:6px" data-out="note"></p>${BABY_KEEP('분유량')}<div class="live-foot"><a data-out="link" href="/baby/percentile/">이 개월의 백분위표 →</a><a href="/baby/formula/">분유량 계산 →</a></div></form>`;
+  const pctHub = (sex = 'm', m = 6, hub = true) => `<form class="quick live calc babycalc" data-live="percentile" data-hint><div class="live-head"><b>우리 아기 계산</b><span>아는 것만 넣어도 돼요</span></div><div class="calc-lab">성별</div><select data-k="sex" data-seg aria-label="성별"><option value="m"${sex === 'm' ? ' selected' : ''}>남아</option><option value="f"${sex === 'f' ? ' selected' : ''}>여아</option></select><div class="ye-grid g2"><div class="ye-f"><span>개월</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="개월 줄이기">−</button><input data-k="month" type="text" inputmode="decimal" value="${m}" aria-label="개월"><button type="button" data-step="0.5" aria-label="개월 늘리기">+</button></div></div><div class="ye-f"><span>몸무게 kg</span><div class="stepper"><button type="button" data-step="-0.1" aria-label="몸무게 줄이기">−</button><input data-k="w" type="text" inputmode="decimal" value="" aria-label="몸무게"><button type="button" data-step="0.1" aria-label="몸무게 늘리기">+</button></div></div><div class="ye-f"><span>키 cm</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="키 줄이기">−</button><input data-k="h" type="text" inputmode="decimal" value="" aria-label="키"><button type="button" data-step="0.5" aria-label="키 늘리기">+</button></div></div><div class="ye-f"><span>머리둘레 cm</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="머리둘레 줄이기">−</button><input data-k="hc" type="text" inputmode="decimal" value="" aria-label="머리둘레"><button type="button" data-step="0.5" aria-label="머리둘레 늘리기">+</button></div></div></div><details class="birth"><summary>생년월일로 넣기</summary><label class="ye-f"><span>생년월일 (넣으면 개월 자동)</span><input data-k="birth" type="date" value=""></label></details><div class="res pc" data-pc>${[['wp', '몸무게'], ['hp', '키'], ['hcp', '머리둘레']].map(([k, n]) => `<div class="pc-r" data-r="${k}" hidden><span>${n}</span><i><u></u></i><b data-out="${k}">—</b></div>`).join('')}<p data-pc0>몸무게나 키를 넣으면 또래 어디쯤인지 나와요.</p></div><p class="sub" style="margin-top:8px" data-out="read"></p><p class="sub" style="margin-top:6px" data-out="note"></p>${hub ? BABY_KEEP('분유량') : ''}<div class="live-foot"><a data-out="link" href="/baby/percentile/">이 개월의 백분위표 →</a><a href="/baby/formula/">분유량 계산 →</a></div></form>`;
   for (const sex of ['m', 'f']) for (const m of PCT_MONTHS) {
     const url = pctUrl(sex, m);
     const W = G.percentileRow('weight', sex, m), H = G.percentileRow('length', sex, m), HC = G.percentileRow('head', sex, m);
@@ -61,9 +60,8 @@ ${section('이어서', null, list([{ href: '/baby/', title: '아기 개월수 ·
 ${crumb([['/baby/', '아기'], ['/baby/percentile/', '성장 백분위'], [null, `${sexName(sex)} ${m}개월`]])}
 <h1 class="title">${sexName(sex)} ${m}개월 성장 백분위</h1>
 <p class="meta">WHO 아동 성장 표준(2006) · 질병관리청 2017 성장도표 0~35개월 기준 · ${m === 36 ? '36개월은 WHO 참고값' : '개월은 만 개월'}</p>
-${tiles([{ label: '몸무게 50백분위', value: `${med(W)}kg` }, { label: '키 50백분위', value: `${med(H)}cm` }, { label: '머리둘레 50백분위', value: `${med(HC)}cm` }])}
+${pctHub(sex, m, false)}
 ${lead(`${sexName(sex)} ${m}개월의 한가운데(50백분위)는 몸무게 <b>${med(W)}kg</b>, 키 <b>${med(H)}cm</b>입니다. 3백분위(${lo(W)}kg·${lo(H)}cm)부터 97백분위(${hi(W)}kg·${hi(H)}cm)까지는 모두 정상 범위이고, 백분위는 또래 100명을 작은 순으로 세웠을 때 몇 번째인지를 뜻합니다(97백분위면 97명보다 큼). 내 아기 수치를 넣으면 정확한 백분위가 나옵니다.`)}
-${pctForm(sex, m)}
 ${section('백분위표', `${sexName(sex)} ${m}개월`, table(['백분위', '몸무게 (kg)', '키 (cm)', '머리둘레 (cm)'], G.PCTS.map((p, i) => ({ cells: [`${p}`, String(W[i][1]), String(H[i][1]), String(HC[i][1])], cls: p === 50 ? 'on' : '' }))))}
 ${ad()}
 ${section('이 시기 발달', null, `<div class="doc"><p>${dev.dev}</p><p>먹이기 ${dev.feed} · 잠 ${dev.sleep}</p></div>`)}
@@ -111,7 +109,6 @@ ${NOTE('WHO Child Growth Standards(2006) LMS 값으로 계산합니다. 질병�
   const CU = { americano: ['아메리카노', '잔'], mix: ['믹스커피', '봉'], canned: ['캔커피', '캔'], energy: ['에너지드링크', '캔'], cola: ['콜라', '캔'], 'green-tea': ['녹차', '잔'] };
   const cName = (k, n) => `${CU[k][0]} ${n}${CU[k][1]}`;
   const cafUrl = (k, n) => `/caffeine/${k}/${n}/`;
-  const cafForm = (k, n) => `<form class="quick live" data-live="caffeine" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>오늘 마신 것</span></div><div class="ye-grid">${X.CAFFEINE.slice(0, 8).map((c) => `<label class="ye-f"><span>${c.label}</span><input data-k="c-${c.key}" type="text" inputmode="numeric" value="${c.key === k ? n : 0}"></label>`).join('')}<label class="ye-f"><span>기준</span><select data-k="limit"><option value="400">성인 400mg</option><option value="300">임신·수유 300mg</option><option value="teen">청소년 (몸무게 × 2.5mg)</option></select></label><label class="ye-f"><span>몸무게 (청소년 기준용)</span><input data-k="kg" type="text" inputmode="numeric" value="50"></label><label class="ye-f"><span>마지막 잔 시각</span><input data-k="last" type="time" value="14:00"></label><label class="ye-f"><span>잘 시각</span><input data-k="bed" type="time" value="23:00"></label></div><div class="tiles"><div class="tile"><small>오늘 카페인</small><span class="num" data-out="total"></span></div><div class="tile"><small>기준 대비</small><span class="num" data-out="ratio"></span></div><div class="tile"><small>잘 때 남은 양</small><span class="num" data-out="left"></span></div></div><p class="sub" style="margin-top:8px" data-out="note"></p></form>`;
   for (const k of CAFFEINE_PAGES) for (const n of CAFFEINE_COUNTS) {
     const c = CF[k], url = cafUrl(k, n), mg = c.mg * n, left9 = X.caffeineLeft(mg, 9);
     const title = `${cName(k, n)} 카페인 — ${mg}mg, 성인 하루 기준 400mg의 ${Math.round(mg / 400 * 100)}% (임신 300mg)`;
@@ -120,9 +117,8 @@ ${NOTE('WHO Child Growth Standards(2006) LMS 값으로 계산합니다. 질병�
 ${crumb([['/caffeine/', '카페인'], [null, cName(k, n)]])}
 <h1 class="title">${cName(k, n)}</h1>
 <p class="meta">${c.label} · 1${CU[k][1]}당 약 ${c.mg}mg · 반감기 약 5시간</p>
-${tiles([{ label: '카페인', value: `${mg}mg` }, { label: '성인 400mg 대비', value: `${Math.round(mg / 400 * 100)}%` }, { label: '임신 300mg 대비', value: `${Math.round(mg / 300 * 100)}%` }])}
+${caffeineForm(k, n)}
 ${lead(`${cName(k, n)}에는 카페인이 약 <b>${mg}mg</b> 들어 있습니다. 식약처 성인 하루 최대 섭취 권고량 400mg의 ${Math.round(mg / 400 * 100)}%${mg > 400 ? '로 기준을 넘습니다' : '입니다'}. 카페인은 5시간마다 절반씩 줄어, 오후 2시에 마셨다면 밤 11시에도 ${left9}mg이 남아 있습니다.`)}
-${cafForm(k, n)}
 ${section('시간이 지나면', `${mg}mg · 반감기 5시간`, table(['지난 시간', '남은 카페인'], [0, 3, 5, 8, 10, 12, 15].map((h) => ({ cells: [h === 0 ? '마신 직후' : `${h}시간 뒤`, `${X.caffeineLeft(mg, h)}mg`] }))))}
 ${ad()}
 ${section('다른 양', null, wrapChips(CAFFEINE_COUNTS.map((x) => ({ label: `${x}${CU[k][1]}`, href: cafUrl(k, x), on: x === n }))))}
@@ -134,7 +130,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${section('이어서', null, list([{ href: `/food/${k === 'americano' ? 'americano' : k === 'mix' ? 'mixed-coffee' : k === 'cola' ? 'cola' : 'americano'}/`, title: '음료 칼로리', sub: '음식 칼로리 사전' }, { href: '/sleep/', title: '몇 시에 자야 할까', sub: '수면 주기 계산' }, { href: '/water/', title: '하루 물 섭취량', sub: '커피도 수분에 포함' }]))}
 ${NOTE('카페인 함량은 식약처 식품영양성분 DB와 주요 매장 공개 자료의 대표값이며 제품마다 다릅니다. 반감기 5시간은 성인 평균(3~7시간)입니다.')}`;
-    write(url, shell({ og: 'caffeine', url, title, desc, body, nav: 'food', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'caffeine', url, title, desc, body, nav: 'food', dark: true, scripts: ['/js/caffeine.js'] }));
   }
   write('/caffeine/', shell({ og: 'caffeine', url: '/caffeine/', title: '카페인 계산기 — 오늘 마신 커피·에너지드링크 카페인과 잘 때 남는 양 (성인 400mg·임신 300mg)', desc: '아메리카노·믹스커피·캔커피·에너지드링크·콜라·녹차를 잔 수로 넣으면 오늘 카페인 총량, 기준 대비 비율, 잠자리에 들 때 남은 양이 나옵니다. 음료별 카페인표.', nav: 'food', modified: '2026-12-26', dark: true, scripts: ['/js/caffeine.js'], body: `
 ${crumb([['/food/', '칼로리'], [null, '카페인']])}
@@ -147,7 +143,6 @@ ${section('이어서', null, list([{ href: '/sleep/', title: '몇 시에 자야 
 
   /* ---------- 금연 ---------- */
   const quitUrl = (d) => `/quit-smoking/${d}/`;
-  const quitForm = (days) => `<form class="quick live" data-live="quit" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>끊은 날부터 오늘까지</span></div><div class="ye-grid"><label class="ye-f"><span>끊은 날</span><input data-k="date" type="date" value="${D.iso(D.addDays(TODAY, -days))}"></label><label class="ye-f"><span>하루 개비</span><input data-k="per" type="text" inputmode="numeric" value="20"></label><label class="ye-f"><span>한 갑 가격 (원)</span><input data-k="price" type="text" inputmode="numeric" value="4500"></label></div><div class="tiles"><div class="tile"><small>끊은 지</small><span class="num" data-out="days"></span></div><div class="tile"><small>안 피운 담배</small><span class="num" data-out="cigs"></span></div><div class="tile"><small>모은 돈</small><span class="num" data-out="money"></span></div></div><div class="tiles"><div class="tile"><small>되찾은 시간 (개비당 20분)</small><span class="num" data-out="life"></span></div><div class="tile"><small>몸의 변화</small><span class="num" data-out="stage"></span></div><div class="tile"><small>1년이면</small><span class="num" data-out="year"></span></div></div></form>`;
   for (const d of QUIT_DAYS) {
     const url = quitUrl(d), q = X.quitStats(d, 20, 4500), st = X.quitStage(d);
     const title = `금연 ${d}일 — 하루 한 갑이면 ${num(q.cigs)}개비, ${num(q.money)}원 아낌 · 몸의 변화: ${st.text.replace(/\.$/, '')}`;
@@ -156,10 +151,8 @@ ${section('이어서', null, list([{ href: '/sleep/', title: '몇 시에 자야 
 ${crumb([['/quit-smoking/', '금연'], [null, `${d}일`]])}
 <h1 class="title">금연 ${d}일째</h1>
 <p class="meta">하루 한 갑(20개비) · 4,500원 기준 · 개비당 20분(UCL 2024)</p>
-${tiles([{ label: '안 피운 담배', value: `${num(q.cigs)}개비` }, { label: '모은 돈', value: `${num(q.money)}원` }, { label: '되찾은 시간', value: q.lifeText }])}
+${quitHub(TODAY, d)}
 ${lead(`끊은 지 <b>${d}일</b>이면 하루 한 갑 기준 ${num(q.cigs)}개비를 안 피웠고 <b>${num(q.money)}원</b>을 아꼈습니다. 담배 한 개비가 수명을 약 20분 줄인다는 계산으로는 ${q.lifeText}을 되찾았습니다. 지금 몸은 금연 <b>${st.label}</b> 단계입니다. ${st.text}`)}
-${quitForm(d)}
-${section('몸의 변화', '금연 뒤 시간 순', table(['시점', '변화'], X.QUIT_STAGES.map((s) => ({ cells: [s.label, s.text], cls: s === st ? 'on' : '' }))))}
 ${ad()}
 ${section('날짜별', null, wrapChips(QUIT_DAYS.map((x) => ({ label: `${x}일`, href: quitUrl(x), on: x === d }))))}
 ${section('알아두면 좋은 것', null, `<div class="doc">
@@ -169,7 +162,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량', sub: '금연 뒤 체중 관리' }, { href: '/steps/', title: '걸음 수 칼로리', sub: '흡연 욕구가 올 때 10분 걷기' }, { href: 'https://donpyo.com/goal/', title: '모은 돈으로 목표 저축 (돈표)', sub: '자매 사이트' }]))}
 ${NOTE('되찾은 시간은 개비당 약 20분(University College London, 2024)이며 통계적 추정입니다. 몸의 변화 시점은 미국 폐협회(ALA)·보건복지부 금연길라잡이의 일반 안내입니다.')}`;
-    write(url, shell({ og: 'quit', url, title, desc, body, nav: 'bmr', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'quit', url, title, desc, body, nav: 'bmr', scripts: ['/js/engine.js', '/js/quit.js'] }));
   }
   write('/quit-smoking/', shell({ og: 'quit', url: '/quit-smoking/', title: '금연 계산기 — 끊은 지 며칠, 모은 돈과 몸의 변화 (새해 금연 계획)', desc: '끊은 날과 하루 개비만 넣으면 며칠째인지, 얼마를 모았는지, 몸이 어디까지 돌아왔는지 나와요. 새해에 끊을 계획이면 1년 뒤 모일 돈도 미리 볼 수 있어요.', nav: 'bmr', scripts: ['/js/engine.js', '/js/quit.js'], body: `
 ${crumb([['/', '홈'], [null, '금연']])}

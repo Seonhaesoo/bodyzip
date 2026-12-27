@@ -87,15 +87,16 @@ export function alcoholForm() {
 
 /* ---------- 카페인 ---------- */
 const CF = { americano: ['아메리카노', '355ml'], mix: ['믹스커피', '1봉'], canned: ['캔커피', '200ml'], energy: ['에너지드링크', '250ml'], cola: ['콜라', '355ml'], 'green-tea': ['녹차', '1잔'], latte: ['카페라떼', '톨'], 'black-tea': ['홍차', '1잔'], espresso: ['에스프레소', '1샷'], 'energy-large': ['에너지 큰 캔', '355ml'], chocolate: ['초콜릿', '50g'], decaf: ['디카페인', '1잔'] };
-export function caffeineForm() {
-  const mg = Object.fromEntries(X.CAFFEINE.map((c) => [c.key, c.mg])), t = (k) => tile(k, k, CF[k][0], `${CF[k][1]} · ${mg[k]}mg`, k === 'americano' ? 2 : 0);
+/* 상세 쪽은 (음료, 잔 수)를 넣어 그 값으로 연다 */
+export function caffeineForm(k0 = 'americano', n0 = 2) {
+  const mg = Object.fromEntries(X.CAFFEINE.map((c) => [c.key, c.mg])), t = (k) => tile(k, k, CF[k][0], `${CF[k][1]} · ${mg[k]}mg`, k === k0 ? n0 : 0), sum = Math.round(mg[k0] * n0), left = 400 - sum, main = ['americano', 'latte', 'mix', 'canned', 'energy', 'cola'];
   return `<form class="quick live calc dv cf" data-caffeine>
 ${seg('limit', [['400', '성인'], ['300', '임신·수유'], ['teen', '청소년']], '400', '누가 마셨나요')}
 <div data-teen hidden>${cell('몸무게 (kg)', stepper('kg', 50, '몸무게', 1, 'decimal'))}</div>
-<div class="res"><small>오늘 카페인</small><div class="res-big"><span class="num" data-out="total">300</span><span class="unit">mg <i data-out="lim">/ 하루 400mg까지</i></span></div><div class="cf-bar" data-out="bar"><i style="width:75%"></i></div><p data-out="say"><b>100mg</b> 남았어요</p><p class="cf-bed" data-out="bedline">밤 11:00에 잘 때 <b>${X.caffeineLeft(300, 9)}mg</b> 남아요</p></div>
+<div class="res${left < 0 ? ' over' : ''}"><small>오늘 카페인</small><div class="res-big"><span class="num" data-out="total">${num(sum)}</span><span class="unit">mg <i data-out="lim">/ 하루 400mg까지</i></span></div><div class="cf-bar" data-out="bar">${left < 0 ? `<i style="width:${(40000 / sum).toFixed(1)}%"></i><i class="ex" style="width:${(-left / sum * 100).toFixed(1)}%"></i>` : `<i style="width:${(sum / 4).toFixed(1)}%"></i>`}</div><p data-out="say">${left < 0 ? `하루 기준보다 <b>${num(-left)}mg</b> 많아요. 오늘은 여기까지` : left ? `<b>${left}mg</b> 남았어요` : '<b>하루 기준</b>을 다 채웠어요'}</p><p class="cf-bed" data-out="bedline">밤 11:00에 잘 때 <b>${X.caffeineLeft(sum, 9)}mg</b> 남아요</p></div>
 <p class="sub warn" data-out="bad" aria-live="polite" hidden></p>
-<div class="dk-g">${['americano', 'latte', 'mix', 'canned', 'energy', 'cola'].map(t).join('')}</div>
-<details class="birth dk-m"><summary>차 · 에스프레소 · 큰 캔 · 초콜릿 ▾</summary><div class="dk-g">${['green-tea', 'black-tea', 'espresso', 'energy-large', 'chocolate', 'decaf'].map(t).join('')}</div></details>
+<div class="dk-g">${main.map(t).join('')}</div>
+<details class="birth dk-m"${main.includes(k0) ? '' : ' open'}><summary>차 · 에스프레소 · 큰 캔 · 초콜릿 ▾</summary><div class="dk-g">${['green-tea', 'black-tea', 'espresso', 'energy-large', 'chocolate', 'decaf'].map(t).join('')}</div></details>
 <div class="ye-grid g2"><label class="ye-f"><span>마지막으로 마신 시각</span><input data-k="last" type="time" value="14:00"></label><label class="ye-f"><span>잘 시각</span><input data-k="bed" type="time" value="23:00"></label></div>
 <p class="sub">남는 양은 모두 마지막 시각에 마셨다고 보고 많은 쪽으로 어림했어요.</p>
 </form>`;
@@ -104,17 +105,18 @@ ${seg('limit', [['400', '성인'], ['300', '임신·수유'], ['teen', '청소�
 /* ---------- 물 ---------- */
 export const cupsHtml = (ml) => B.cupList(ml).map((v) => `<i style="--f:${v}"></i>`).join('');
 /* 금연 — 모은 돈을 크게, 몸의 변화는 줄 위에 */
-export function quitForm(today) {
-  const q = X.quitStats(30), m = (d) => num(X.quitStats(d).money) + '원', st = X.quitStage(30);
-  return `<form class="quick live calc dv qt" data-quit>
+/* 상세 쪽은 days(끊은 지 며칠)를 넣어 연다 — 그때는 기억하기 칸이 없고 저장한 값도 건드리지 않는다 */
+export function quitForm(today, days = 0) {
+  const n = days || 30, q = X.quitStats(n), m = (d) => num(X.quitStats(d).money) + '원', st = X.quitStage(n);
+  return `<form class="quick live calc dv qt" data-quit${days ? ` data-n="${days}"` : ''}>
 ${seg('mode', [['done', '이미 끊었어요'], ['plan', '이제 끊을래요']], 'done', '끊었는지')}
-<div class="ye-grid g2 qt-g"><label class="ye-f"><span data-out="dl">끊은 날</span><input data-k="date" type="date" value="${D.iso(D.addDays(today, -30))}"></label>${cell('하루 개비', stepper('per', 20, '하루 개비'))}<label class="ye-f"><span>한 갑 가격 (원)</span><input data-k="price" type="text" inputmode="numeric" value="4500"></label></div>
+<div class="ye-grid g2 qt-g"><label class="ye-f"><span data-out="dl">끊은 날</span><input data-k="date" type="date" value="${D.iso(D.addDays(today, -n))}"></label>${cell('하루 개비', stepper('per', 20, '하루 개비'))}<label class="ye-f"><span>한 갑 가격 (원)</span><input data-k="price" type="text" inputmode="numeric" value="4500"></label></div>
 <p class="sub warn" data-out="bad" aria-live="polite" hidden></p>
-<div data-ok><div class="res"><small data-out="lab">끊은 지 30일, 모은 돈</small><div class="res-big"><span class="num" data-out="money">${num(q.money)}</span><span class="unit">원</span></div><p data-out="say">담배 ${num(q.cigs)}개비를 안 피웠어요</p></div>
+<div data-ok><div class="res"><small data-out="lab">끊은 지 ${num(n)}일, 모은 돈</small><div class="res-big"><span class="num" data-out="money">${num(q.money)}</span><span class="unit">원</span></div><p data-out="say">담배 ${num(q.cigs)}개비를 안 피웠어요</p></div>
 <div class="qt-m"><div><small>한 달이면</small><b data-out="m1">${m(30)}</b></div><div><small>1년이면</small><b data-out="y1">${m(365)}</b></div><div><small>5년이면</small><b data-out="y5">${m(1825)}</b></div></div>
 <h2 class="qt-h">몸은 이렇게 돌아와요</h2>
-<ol class="qt-l">${X.QUIT_STAGES.map((s) => `<li data-days="${s.days}" class="${s === st ? 'on' : s.days < 30 ? 'done' : ''}"><b>${s.label}</b><span>${s.text}</span><small>${s === st ? '지금 여기' : ''}</small></li>`).join('')}</ol></div>
-<label class="qt-k"><input type="checkbox" data-keep> 이 기기에 기억하기<small>다음에 오면 며칠째인지 바로 보여 드려요. 서버로 보내지 않아요</small></label>
+<ol class="qt-l">${X.QUIT_STAGES.map((s) => `<li data-days="${s.days}" class="${s === st ? 'on' : s.days < n ? 'done' : ''}"><b>${s.label}</b><span>${s.text}</span><small>${s === st ? '지금 여기' : ''}</small></li>`).join('')}</ol></div>
+${days ? '' : `<label class="qt-k"><input type="checkbox" data-keep> 이 기기에 기억하기<small>다음에 오면 며칠째인지 바로 보여 드려요. 서버로 보내지 않아요</small></label>`}
 </form>`;
 }
 
