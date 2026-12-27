@@ -13,7 +13,7 @@ import * as P from '../engine/pet.mjs';
 import { num, pct } from '../engine/fmt.mjs';
 import { FOODS, FOOD_CATS, FOODS_ASOF, FOOD_ALIAS } from '../data/foods.mjs';
 import { EXERCISES, EX_ALIAS } from '../data/exercises.mjs';
-import { makeBundle, makeBmi, makeFasting, makeHeart, makeOvulation, makeSleep, makeAlcohol, makeCaffeine, makeWater } from './bundle.mjs';
+import { makeBundle, makeBmi, makeFasting, makeHeart, makeOvulation, makeSleep, makeAlcohol, makeCaffeine, makeWater, makeCalc2 } from './bundle.mjs';
 import { ovulationForm, waterForm } from './forms-day.mjs';
 import { buildExtra, STEPS, WAKES, FATHERS, MOTHERS, DIET_KG, DRINK_PAGES, DRINK_COUNTS, BABY_MONTHS } from './pages-extra.mjs';
 import { buildPet, DOG_YEARS, CAT_YEARS, DOG_KG, CAT_KG } from './pages-pet.mjs';
@@ -37,6 +37,8 @@ import { buildTemp } from './pages-temp.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as KD from '../engine/kids.mjs';
 import { GUIDES } from '../data/guides.mjs';
+import { buildCalc2 } from './pages-calc2.mjs';
+import { GROUPS, TOOLS, TOP, seasonNow } from './tools-list.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -68,6 +70,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
+  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고, 이름으로 찾는 계산기 전체 쪽을 열었습니다. 러닝 페이스, 1RM, 생리 예정일, 시험관 출산예정일, 교정 나이, 혈액형, 허리둘레, 단백질, 소아 비만도, 당화혈색소, 신장 수치, 빈혈 수치, 병역 신체등급, 비만약 처방 기준, 우울·불안 자가검사, 강아지 출산일과 초콜릿 계산기를 더했습니다. 혈압·당뇨·콜레스테롤·영양 기준을 2025~2026년에 나온 새 지침과 맞춰 보고, 하루 소금 권고(5g 미만)와 LDL 목표치를 바로잡았습니다.' },
   { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 배란일은 달력으로, 술 깨는 시각은 곡선으로, 카페인은 막대로 보여 주고, 수면과 물 계산기도 답부터 나옵니다. 물 섭취량 표가 음식에 든 물까지 합친 값이라는 설명을 바로잡았습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
@@ -101,7 +104,28 @@ const CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-h
 const LOGO = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5" stroke="#1F6F6B" stroke-width="1.6"></rect><path d="M6.5 6.5v4M10 6.5v6M13.5 6.5v4M17 6.5v6" stroke="#1F6F6B" stroke-width="1.6" stroke-linecap="round"></path></svg>';
 const pad = (x) => String(x).padStart(2, '0');
 
+/* 상세 쪽은 답(초록 상자)을 설명 글보다 먼저 보인다 (2026-12-27) — 검색으로 바로 들어온 사람이 답부터 보게 */
+function heroFirst(html) {
+  const L0 = html.indexOf('<p class="lead">'), H = html.indexOf('<div class="hero">'); if (L0 < 0 || H < L0 || /<section|<form/.test(html.slice(L0, H))) return html;
+  const end = (i) => { const re = /<div\b|<\/div>/g; re.lastIndex = i; let d = 0, m; while ((m = re.exec(html))) { d += m[0] === '</div>' ? -1 : 1; if (!d) return re.lastIndex; } return -1; };
+  let e = end(H); if (e < 0) return html;
+  const t = /^\s*<div class="tiles">/.exec(html.slice(e)); if (t) { const e2 = end(e + t[0].length - 19); if (e2 > 0) e = e2; }
+  return html.slice(0, L0) + html.slice(H, e) + '\n' + html.slice(L0, H) + html.slice(e);
+}
+/* 긴 설명은 앞 문장만 보이고 나머지는 「자세히」로 접는다 (2026-12-27) — 글은 그대로 문서 안에 있다. 이미 접힌 구역 안의 것은 건드리지 않는다 */
+function foldLong(html) {
+  const plain = (t) => t.replace(/<[^>]+>/g, '').trim(), even = (t) => ['a', 'b', 'span', 'em', 'strong'].every((g) => (t.match(new RegExp(`<${g}[ >]`, 'g')) || []).length === (t.match(new RegExp(`</${g}>`, 'g')) || []).length);
+  return html.split(/(<details[\s\S]*?<\/details>)/).map((part, i) => i % 2 ? part : part.replace(/<p class="(lead|note)">((?:(?!<\/p>)[\s\S])*)<\/p>/g, (all, cls, t) => {
+    if (plain(t).length <= (cls === 'lead' ? 130 : 170)) return all;
+    if (cls === 'note' && /^(출처|근거)|법률? 제\d|시행령 제\d/.test(plain(t).slice(0, 90))) return `<details class="more"><summary>근거와 계산 기준</summary><p class="note">${t}</p></details>`;
+    let cut = 0;
+    for (const m of t.matchAll(/[다요]\.\s+/g)) { const at = m.index + m[0].length; if (!even(t.slice(0, at))) continue; if (cut && plain(t.slice(0, at)).length > 80) break; cut = at; if (plain(t.slice(0, at)).length >= 45) break; }
+    if (!cut || plain(t.slice(cut)).length < 40) return all;
+    return `<p class="${cls}">${t.slice(0, cut).trim()}</p><details class="more"><summary>자세히</summary><p class="${cls}">${t.slice(cut)}</p></details>`;
+  })).join('');
+}
 function write(url, html) {
+  if (!/^\/(guide|about|privacy|terms|method|editorial|updates|embed)/.test(url)) html = foldLong(heroFirst(html));
   const dir = path.join(OUT, url);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html);
@@ -156,7 +180,24 @@ function midInsert(body, html, maxPicks = 2) {
   return null;
 }
 
+const FOOT_TOOLS = ['/bmi/', '/kcal-need/', '/food/', '/ovulation/', '/due-date/', '/baby/', '/baby/formula/', '/checkup/', '/pace/', '/pet/dog-age/'].map((u) => TOOLS.find((t) => t.url === u)).map((t) => `<a href="${t.url}">${t.icon} ${t.name}</a>`).join('');
+/* 묻는 것이 이어지는 새 계산기로 잇는다 (2026-12-27) — 앞에서부터 처음 맞는 줄 하나만 */
+const NEXT = [
+  [/^\/bmi\//, ['/waist/', '/obesity-drug/', '/military-bmi/', '/bmr/']], [/^\/(bmr|kcal-need|macro)\//, ['/protein/', '/waist/', '/food/', '/diet/']], [/^\/(bodyfat|weight|diet)\//, ['/protein/', '/waist/', '/obesity-drug/', '/exercise/']],
+  [/^\/(exercise|steps|heart-rate)\//, ['/pace/', '/1rm/', '/protein/', '/heart-rate/']], [/^\/ovulation\//, ['/period/', '/due-date/', '/due-date/ivf/', '/blood-type/']], [/^\/due-date\/$/, ['/due-date/ivf/', '/blood-type/', '/anemia/', '/pregnancy/']], [/^\/pregnancy\//, ['/anemia/', '/blood-type/', '/due-date/', '/protein/']],
+  [/^\/baby\//, ['/baby/corrected/', '/blood-type/', '/baby/formula/', '/baby/growth/']], [/^\/(kids|child-height)\//, ['/kids/obesity/', '/protein/', '/child-height/', '/kids/']],
+  [/^\/glucose\//, ['/a1c/', '/egfr/', '/waist/', '/cholesterol/']], [/^\/(checkup|bp|cholesterol|ldl|hdl|triglyceride|liver|uric)\//, ['/a1c/', '/egfr/', '/anemia/', '/waist/']],
+  [/^\/(sleep|caffeine)\//, ['/depression-test/', '/anxiety-test/', '/sleep/', '/caffeine/']], [/^\/pet\//, ['/pet/dog-pregnancy/', '/pet/chocolate/', '/pet/', '/pet/dog-food/']],
+];
+function nextBox(o) {
+  if (o.bare || typeof o.body !== 'string' || o.body.includes('data-c2=')) return;
+  const n = NEXT.find(([re]) => re.test(o.url || '')); if (!n) return;
+  const l = n[1].filter((u) => u !== o.url).map((u) => TOOLS.find((t) => t.url === u)).filter(Boolean).slice(0, o.url.split('/').length > 3 ? 2 : 4); if (l.length < 2) return;
+  const box = `<section class="section"><h2>이것도 재 보세요</h2><div class="tls">${l.slice(0, l.length & ~1).map(tbtn).join('')}</div></section>\n`, at = o.body.lastIndexOf('<p class="note">');
+  o.body = at > 0 && !/<section(?![\s\S]*<\/section>)/.test(o.body.slice(at)) && o.body.lastIndexOf('<section', at) <= o.body.lastIndexOf('</section>', at) ? o.body.slice(0, at) + box + o.body.slice(at) : o.body + box;
+}
 function shell(o) {
+  nextBox(o);
   /* 숫자 조합 페이지는 구글에만 뺀다('google' → googlebot noindex). robots noindex(모든 검색엔진)로 두면 주 유입인 네이버에서도 빠진다
    * (2026-10-24 감사). noindex: true 는 날짜별 부가 페이지·위젯·약관처럼 어디서도 뺄 것 */
   if (!o.noindex && o.url && thinPage(o.url)) o.noindex = 'google';
@@ -208,14 +249,14 @@ ${_dyn ? AD_TURN : ''}
 ${o.bare ? o.body : `<div class="app">
 <header class="hdr">
   <a class="brand" href="/">${LOGO}<span class="brand-name">바디집</span></a>
-  <nav class="nav"><a href="/bmi/"${on('bmi')}>BMI</a><a href="/bmr/"${on('bmr')}>대사량</a><a href="/food/"${on('food')}>칼로리</a><a href="/exercise/"${on('exercise')}>운동</a><a href="/due-date/"${on('preg')}>임신</a><a href="/baby/"${on('baby')}>아기</a><a href="/today/"${on('today')}>오늘</a><a href="/checkup/"${on('checkup')}>검진</a><a href="/pet/"${on('pet')}>반려</a><a href="/guide/"${on('guide')}>서재</a></nav>
-  <span class="year-pill">${YEAR}</span>
+  <nav class="nav" aria-label="주요 메뉴"><a href="/bmi/"${on('bmi')}>BMI</a><a href="/food/"${o.nav === 'food' || o.nav === 'bmr' ? ' class="on"' : ''}>칼로리</a><a href="/exercise/"${on('exercise')}>운동</a><a href="/due-date/"${on('preg')}>임신</a><a href="/baby/"${on('baby')}>아기</a><a href="/checkup/"${on('checkup')}>검진</a><a href="/pet/" class="nv-w${o.nav === 'pet' ? ' on' : ''}">반려</a><a href="/guide/" class="nv-w${o.nav === 'guide' ? ' on' : ''}">서재</a></nav>
+  <a class="all-btn${o.nav === 'all' ? ' on' : ''}" href="/all/"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1h5v5H1zM8 1h5v5H8zM1 8h5v5H1zM8 8h5v5H8z" fill="currentColor"/></svg>전체</a>
 </header>
 ${_mid ?? o.body}
 ${_dyn}<footer class="foot foot2">
   <p class="flabel">계산 찾아보기</p>
-  <nav class="fgrid" aria-label="계산 찾아보기"><a href="/bmi/">BMI·정상 체중</a><a href="/bmr/">기초대사량</a><a href="/food/">음식 칼로리</a><a href="/exercise/">운동 칼로리</a><a href="/due-date/">출산예정일</a><a href="/baby/">아기 개월수</a><a href="/checkup/">건강검진</a><a href="/pet/">반려동물 나이</a><a href="/guide/">서재</a></nav>
-  <div class="frow2"><nav><a href="/method/">계산 기준</a><a href="/editorial/">편집 원칙</a><a href="/updates/">업데이트 기록</a><a href="/about/">소개</a><a href="/embed/">위젯</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 바디집 · 갱신 ${CONTENT_DATE}</span></div>
+  <nav class="fgrid" aria-label="계산 찾아보기">${FOOT_TOOLS}<a href="/guide/">📚 읽을거리</a><a href="/all/">전체 보기 →</a></nav>
+  <div class="frow2"><nav><a href="/method/">계산 기준</a><a href="/editorial/">편집 원칙</a><a href="/updates/">업데이트 기록</a><a href="/about/">소개</a><a href="/embed/">위젯</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 바디집 · 갱신 ${o.modified || CONTENT_DATE}</span></div>
   <p class="fnote">계산 결과는 참고용입니다. 건강 상태와 체성분에 따라 실제와 다를 수 있으며, 진단이나 치료를 대신하지 않습니다.</p>
 </footer>
 </div>`}
@@ -511,7 +552,7 @@ ${hero({ label: '하루 물', value: num(wt.ml), unit: 'ml', sub: `200ml 컵 ${w
 ${tiles([{ label: '단백질 (일반)', value: `${pr.base}g` }, { label: '단백질 (운동)', value: `${pr.active}g` }, { label: '닭가슴살로', value: `${Math.round(pr.active / 23 * 100)}g` }])}
 ${section('몸무게가 바뀌면', 'ml', chips(neighbors(WATER_KG, kg, 3).map((x) => ({ label: `${x}kg`, value: num(B.water(x).ml), href: `/water/${x}/`, on: x === kg }))))}
 ${ad()}
-<p class="note">물 30~35ml/kg은 임상에서 널리 쓰는 어림 기준으로, 유럽식품안전청(EFSA)·미국 의학한림원의 하루 총 수분 권장량(여 2.0~2.7L·남 2.5~3.7L)과 비슷한 수준입니다. 신장·심장 질환이 있으면 의사 지시를 따르세요. 단백질 0.8g/kg은 세계보건기구(WHO)·미국 권장량 기준이며, 한국인 영양소 섭취기준(2020)의 성인 권장섭취량은 0.91g/kg입니다.</p>`;
+<p class="note">물 30~35ml/kg은 임상에서 널리 쓰는 어림 기준으로, 유럽식품안전청(EFSA)·미국 의학한림원의 하루 총 수분 권장량(여 2.0~2.7L·남 2.5~3.7L)과 비슷한 수준입니다. 신장·심장 질환이 있으면 의사 지시를 따르세요. 단백질 0.8g/kg은 세계보건기구(WHO)·미국 권장량 기준이며, 한국인 영양소 섭취기준(2025)의 성인 권장섭취량은 0.91g/kg입니다.</p>`;
   write(url, shell({ url, title: `${kg}kg 하루 물 섭취량 ${num(wt.ml)}ml (${wt.cups}잔) · 단백질 ${pr.base}~${pr.active}g`, desc: `몸무게 ${kg}kg의 하루 물 권장량은 약 ${num(wt.ml)}ml, 단백질은 ${pr.base}~${pr.active}g입니다. 컵·생수병 환산과 닭가슴살 환산.`, body, nav: 'bmr' }));
 }
 function waterIndex() {
@@ -531,7 +572,7 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>음식으로도 물을 먹나요?</b> 네. 밥·국·과일·채소에도 물이 많습니다. 나라 기준으로 30대 남성은 하루 2,500ml 가운데 1,300ml를 음식에서 얻는다고 봅니다. 몸무게별 표의 양도 음식까지 합친 값이라 그만큼을 전부 물로 마실 필요는 없습니다.</p>
 <p><b>소변 색으로 알 수 있나요?</b> 옅은 노란색이면 충분히 마시고 있는 것이고, 진한 노란색이면 더 마셔야 한다는 신호입니다. 비타민 B를 먹은 날은 색이 진해질 수 있습니다.</p>
 </div>`)}
-<p class="note">몸무게로 정한 공식 물 권장량은 없습니다. 1kg당 30~35ml는 임상에서 널리 쓰는 어림 기준으로, 음식까지 합친 나라 기준(남 2.1~2.6L·여 1.8~2.1L)과 비슷한 수준입니다. 나이별 충분섭취량은 <a href="https://www.kns.or.kr/data/FileRoom/2025123102020340340.pdf" target="_blank" rel="noopener">보건복지부·한국영양학회 「2025 한국인 영양소 섭취기준」 요약표</a> xi쪽입니다. 신장·심장 질환이 있으면 의사 지시를 따르세요. 단백질 0.8g/kg은 세계보건기구(WHO)·미국 권장량 기준이며, 한국인 영양소 섭취기준(2020)의 성인 권장섭취량은 0.91g/kg입니다.</p>`;
+<p class="note">몸무게로 정한 공식 물 권장량은 없습니다. 1kg당 30~35ml는 임상에서 널리 쓰는 어림 기준으로, 음식까지 합친 나라 기준(남 2.1~2.6L·여 1.8~2.1L)과 비슷한 수준입니다. 나이별 충분섭취량은 <a href="https://www.kns.or.kr/data/FileRoom/2025123102020340340.pdf" target="_blank" rel="noopener">보건복지부·한국영양학회 「2025 한국인 영양소 섭취기준」 요약표</a> xi쪽입니다. 신장·심장 질환이 있으면 의사 지시를 따르세요. 단백질 0.8g/kg은 세계보건기구(WHO)·미국 권장량 기준이며, 한국인 영양소 섭취기준(2025)의 성인 권장섭취량은 0.91g/kg입니다.</p>`;
   write('/water/', shell({ og: 'water', url: '/water/', modified: '2026-12-26', dark: true, title: '하루 물 섭취량 계산기 — 몸무게별 ml·컵, 나이별 나라 기준 (단백질 함께)', desc: '몸무게를 넣으면 하루 물의 양을 어림하고, 2025 한국인 영양소 섭취기준으로 나이·성별에 맞는 마실 양을 컵으로 보여 줍니다. 몸무게 40~120kg 물·단백질 표.', body, nav: 'bmr', scripts: ['/js/remember.js', '/js/water.js'] }));
 }
 
@@ -721,82 +762,28 @@ ${section('함께 보면 좋은 것', null, list([{ href: '/baby/month/', title:
 }
 
 /* ---------- 홈 ---------- */
+/* 첫 화면(2026-12-27) — 찾기 → 많이 쓰는 여덟 개 → 요즘 → 갈래별 전체. 목록은 tools-list.mjs 한 곳 */
+const tbtn = (t) => `<a class="tl" href="${t.url}" data-w="${esc(`${t.name} ${t.sub} ${t.words}`)}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`;
+const toolGroups = () => GROUPS.map((g) => `<section class="section tg" id="${g.key}"><h2>${g.name}</h2><div class="tls">${TOOLS.filter((t) => t.group === g.key).map(tbtn).join('')}</div></section>`).join('\n');
+const toolFind = (id, label, ph) => `<form class="quick quick-smart" data-quick="smart" data-find><label for="${id}">${label}</label><div class="quick-row"><div class="quick-in"><input id="${id}" type="search" placeholder="${ph}" autocomplete="off" enterkeyhint="search"></div><button class="btn" type="submit">찾기</button></div><div class="quick-hint off" data-hint aria-live="polite" hidden></div><div class="tls find" data-found hidden></div>`;
 function home() {
-  const b = B.bmiOf(170, 65), r = B.normalRange(170);
+  const season = seasonNow(BUILD_ISO.slice(5));
   const body = `
 <div class="home-hero">
-  <div class="overline">몸 계산 사전</div>
-  <h1>키 170에 몸무게 65면<br>어디쯤일까</h1>
-  <p>BMI·기초대사량·칼로리·출산예정일·아기 개월수를 숫자별로 미리 계산해 표로 묶어 두었습니다. 숫자만 넣으면 바로 나옵니다.</p>
+  <h1>내 몸 숫자, 바로 계산</h1>
+  <p>키·몸무게·날짜만 넣으면 답이 나와요. 넣은 값은 어디로도 보내지 않아요.</p>
 </div>
-<form class="quick quick-smart" data-quick="smart"><label for="q-home">키·몸무게·음식·날짜, 무엇이든 숫자로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input id="q-home" type="text" placeholder="키 170 몸무게 65 / 치킨 칼로리 / 출산예정일 3월 5일" autocomplete="off"></div><button class="btn" type="submit">찾기</button></div><div class="quick-hint" data-hint aria-live="polite">예시를 누르거나 직접 적어 보세요</div><div class="quick-ex"><button type="button">키 170 몸무게 65</button><button type="button">키 160 몸무게 55</button><button type="button">치킨 칼로리</button><button type="button">라면 칼로리</button><button type="button">추석 음식 칼로리</button><button type="button">달리기 칼로리</button><button type="button">출산예정일 3월 5일</button><button type="button">배란일 9월 1일</button><button type="button">아기 2025-06-15</button><button type="button">디데이 카드</button><button type="button">강아지 5살</button><button type="button">아기 몸무게 백분위</button><button type="button">초3 평균 키</button><button type="button">10살 키 140</button><button type="button">2개월 분유량</button><button type="button">임신 20주 몸무게</button><button type="button">혈압 130 85</button><button type="button">공복혈당 110</button><button type="button">오늘 먹은 것</button><button type="button">체중 기록</button><button type="button">혈압 기록</button><button type="button">만보 칼로리</button><button type="button">임신 20주</button><button type="button">소주 1병</button><button type="button">5kg 빼기</button></div><div class="quick-links"><a href="/bmi/">BMI표</a><a href="/food/">칼로리 사전</a><a href="/exercise/">운동표</a><a href="/due-date/">출산예정일</a></div></form>
+${toolFind('q-home', '무엇이 궁금하세요?', '예: 배란일, 키 170 몸무게 65')}<div class="quick-ex"><button type="button">키 170 몸무게 65</button><button type="button">치킨 칼로리</button><button type="button">2개월 분유량</button><button type="button">혈압 130 85</button><button type="button">소주 1병</button></div></form>
 ${grid()}
-${section('몸', null, `<div class="dict">
-<a href="/bmi/"><b>BMI · 정상 체중</b><span>170cm 65kg → BMI <span class="num">${b.bmi}</span> ${b.label} · 정상 범위 ${r.min}~${r.max}kg</span></a>
-<a href="/bmr/"><b>기초대사량 · 하루 칼로리</b><span>남 30세 170/65 → <span class="num">${num(B.bmr('m', 170, 65, 30))}</span>kcal · 하루 ${num(B.tdee(B.bmr('m', 170, 65, 30), 'light'))}</span></a>
-<a href="/bodyfat/"><b>체지방률</b><span>줄자로 허리·목둘레 재면 인바디 없이 <span class="num">±3~4%p</span></span></a>
-<a href="/water/"><b>물 · 단백질</b><span>65kg → 하루 물 <span class="num">${num(B.water(65).ml)}</span>ml · 단백질 ${B.protein(65).base}~${B.protein(65).active}g</span></a>
-</div>`)}
-${section('먹고 태우기', null, `<div class="dict">
-<a href="/food/"><b>음식 칼로리 사전</b><span>치킨 한 마리 <span class="num">${num(FOODS.find((f) => f.slug === 'fried-chicken').kcal)}</span>kcal = 밥 ${K.bowls(1900)}공기 · ${FOODS.length}가지</span></a>
-<a href="/food/seollal/"><b>설 음식 칼로리</b><span>떡국 한 그릇 <span class="num">${num(FOODS.find((f) => f.slug === 'tteokguk').kcal)}</span>kcal · 2027년 설날 2월 7일 · 한 상 담아 합계</span></a>
-<a href="/food/chuseok/"><b>추석 음식 칼로리</b><span>송편 5개 <span class="num">${num(FOODS.find((f) => f.slug === 'songpyeon').kcal)}</span>kcal · 모둠전 한 접시 ${num(FOODS.find((f) => f.slug === 'jeon-assorted').kcal)} · 한 상 담아 합계</span></a>
-<a href="/exercise/"><b>운동 소모 칼로리</b><span>달리기 30분 <span class="num">${num(K.burn(EX['running-8'].met, 60, 30))}</span>kcal · 걷기 ${num(K.burn(EX.walking.met, 60, 30))}kcal (60kg)</span></a>
-</div>`)}
-${section('임신과 아기', null, `<div class="dict">
-<a href="/due-date/"><b>출산예정일</b><span>마지막 생리일 + 280일 · 주수별 검사 일정 · 오늘 몇 주</span></a>
-<a href="/pregnancy/card/"><b>임신 디데이 카드</b><span>D-140 · 20주 3일 · 태명 · 카톡·인스타용 이미지로 저장·공유</span></a>
-<a href="/ovulation/"><b>배란일 · 가임기</b><span>생리 시작일과 주기로 · 다음 생리 예정일</span></a>
-<a href="/baby/"><b>아기 개월수 · 예방접종</b><span>생년월일로 오늘 몇 개월 · 100일·돌 · 접종 날짜 · <span class="num">캘린더 파일</span>로 아이폰·구글에 넣기</span></a>
-<a href="/pregnancy/week/"><b>임신 주차별 안내</b><span>1~42주 · 아기 크기 · 엄마 몸 · 검사 일정</span></a>
-<a href="/pregnancy/weight/"><b>임신 중 체중 증가</b><span>임신 전 BMI 정상 → 출산까지 <span class="num">11.5~16</span>kg · 20주엔 ${PW.gainRange('normal', 20).join('~')}kg</span></a>
-<a href="/baby/month/"><b>아기 개월별 발달</b><span>0~36개월 · 평균 키·몸무게 · 수유·수면·접종</span></a>
-<a href="/child-height/"><b>아이 키 예측</b><span>아빠 175 엄마 162 → 아들 <span class="num">${X.childHeight(175, 162).boy}</span>cm · 딸 ${X.childHeight(175, 162).girl}cm</span></a>
-<a href="/baby/percentile/"><b>아기 성장 백분위</b><span>몸무게·키·머리둘레가 또래 100명 중 <span class="num">몇 번째</span>인지 · WHO·질병관리청</span></a>
-<a href="/kids/"><b>아이 키 백분위 (3~18세)</b><span>만 10세 남자 140cm → 또래 <span class="num">${KD.kidsRank(KD.kidsCheck('height', 'm', 126, 140).pct)}</span> · 나이별·학년별 평균 키</span></a>
-<a href="/kids/grade/"><b>학년별 평균 키·몸무게</b><span>초3 여자 <span class="num">${KD.kidsRound(KD.kidsValue('height', 'f', KD.gradeMonths(3), 0))}</span>cm · ${KD.kidsRound(KD.kidsValue('weight', 'f', KD.gradeMonths(3), 0))}kg · 초1~고3 한 표</span></a>
-<a href="/baby/formula/"><b>분유 수유량</b><span>2개월 5.6kg → 1회 <span class="num">${FM.formulaPlan(76, 5.6).per}</span>ml × ${FM.formulaPlan(76, 5.6).feeds}회 · 하루 ${num(FM.formulaPlan(76, 5.6).daily)}ml</span></a>
-<a href="/baby/diaper/"><b>기저귀 단계 몸무게표</b><span>몸무게로 1~6단계 · 겹칠 때 고르는 법 · <span class="num">하루 개수</span></span></a>
-<a href="/baby/temperature/"><b>아기 정상 체온 · 열 기준</b><span>겨드랑이 37.3℃부터 미열 · <span class="num">${TP.FEVER_AT.toFixed(1)}℃</span>부터 열 · 3개월 미만은 바로 진료</span></a>
-<a href="/fever-medicine/"><b>어린이 해열제 용량</b><span>10kg → 아세트아미노펜 <span class="num">${FV.feverDose('apap', 10, 12).ml.join('~')}</span>mL · 이부프로펜·덱시부프로펜 · 번갈아 먹이기</span></a>
-<a href="/baby/card/"><b>아기 100일·돌 카드</b><span>D+100 · 첫돌까지 D-30 · 카톡·인스타용 이미지</span></a>
-</div>`)}
-${section('건강검진 결과', null, `<div class="dict">
-${over(CHK.year) ? `<a href="/checkup/"><b>${CHK.otherYear}년 건강검진 대상자 확인</b><span>${CHK.other}년생 + 비사무직 · 태어난 해 넣으면 <span class="num">내 나이 항목</span>과 암검진</span></a>` : `<a href="/checkup/${CHK.year}/"><b>${CHK.year}년 건강검진 12월 31일 마감</b><span>${CHK.parity}년생 + 비사무직 · 태어난 해 넣으면 <span class="num">내 나이 항목</span> · 놓치면 과태료·다음 해 추가 신청</span></a>`}
-<a href="/flu/"><b>2026-2027 독감 예방접종</b><span>생후 6개월~14세·임신부 <span class="num">9/21</span> · 75세 이상 10/6부터 · 생년월일로 무료·횟수</span></a>
-<a href="/checkup/"><b>검진 결과 해석</b><span>혈압·혈당·콜레스테롤·간수치를 넣으면 <span class="num">한 번에</span> 판정</span></a>
-<a href="/bp/120-80/"><b>혈압</b><span>정상 <span class="num">120/80</span> 미만 · 고혈압 140/90 이상</span></a>
-<a href="/bp/log/"><b>혈압 기록</b><span>집에서 잰 혈압 7일 평균이 <span class="num">135/85</span>를 넘는지 · 기기에만 저장</span></a>
-<a href="/glucose/100/"><b>공복혈당</b><span>정상 <span class="num">100</span> 미만 · 당뇨 126 이상</span></a>
-<a href="/ldl/130/"><b>콜레스테롤</b><span>LDL 적정 <span class="num">100</span> 미만 · 중성지방 150 미만</span></a>
-<a href="/liver/40/"><b>간수치</b><span>AST·ALT <span class="num">40</span> 이하 · 지방간이 가장 흔한 원인</span></a>
-<a href="/uric/7/"><b>요산</b><span>남 <span class="num">7.0</span> · 여 6.0 초과면 고요산혈증</span></a>
-</div>`)}
-${section('반려동물', null, `<div class="dict">
-<a href="/pet/dog-age/"><b>강아지 나이</b><span>5살 → 사람 <span class="num">${P.dogAge(5, 'small')}</span>세 (소형견) · 대형견 ${P.dogAge(5, 'large')}세</span></a>
-<a href="/pet/dog-food/"><b>사료량</b><span>5kg 중성화 → 하루 <span class="num">${P.petFood('dog', 5, 'neutered').grams}</span>g · 고양이 4kg ${P.petFood('cat', 4, 'neutered').grams}g</span></a>
-<a href="/pet/dog-vaccine/"><b>예방접종 캘린더</b><span>강아지·고양이 생일로 접종 날짜 · <span class="num">.ics</span> 파일</span></a>
-</div>`)}
-${section('생활', null, `<div class="dict">
-<a href="/steps/10000/"><b>만보 걸으면</b><span>60kg → <span class="num">${num(X.steps(10000, 60, 170).kcal)}</span>kcal · ${X.steps(10000, 60, 170).km}km · ${X.steps(10000, 60, 170).minutes}분</span></a>
-<a href="/sleep/"><b>몇 시에 자야 할까</b><span>7시 기상 → <span class="num">${X.bedtimes(7)[1].time}</span> 취침 (90분 주기 5번)</span></a>
-<a href="/diet/"><b>다이어트 기간</b><span>5kg → 하루 500kcal 줄이면 <span class="num">${X.dietPlan(5, 0).weeks}</span>주</span></a>
-<a href="/alcohol/"><b>혈중알코올농도</b><span>소주 1병 70kg 남 <span class="num">${X.bac(X.alcoholGrams(360, 0.165), 70, 'm').peak}</span>% · 0.03% 아래까지 ${X.bac(X.alcoholGrams(360, 0.165), 70, 'm').driveHours}~${X.bac(X.alcoholGrams(360, 0.165), 70, 'm').driveHoursSlow}시간 · 언제쯤 깰까</span></a>
-<a href="/fasting/"><b>간헐적 단식 시간표</b><span>16:8 · 첫 끼 낮 12시 → <span class="num">오후 8:00</span>까지 먹기 · 지금 몇 시간 남았는지</span></a>
-<a href="/heart-rate/"><b>존2 심박수</b><span>40세 → 분당 <span class="num">108~126</span>회 · 대화가 되는 정도</span></a>
-<a href="/macro/"><b>탄단지 계산기</b><span>2025 기준 탄 50~65% · 단 10~20% · 지 15~30% → <span class="num">하루 g</span></span></a>
-<a href="/kcal-need/"><b>나이별 권장 칼로리</b><span>남 19~29세 <span class="num">2,600</span> · 여 2,000kcal · 목표 체중까지 몇 주</span></a>
-<a href="/caffeine/"><b>카페인</b><span>아메리카노 2잔 <span class="num">300</span>mg · 성인 400 · 임신 300mg</span></a>
-<a href="/today/"><b>오늘 먹은 것 담기</b><span>음식을 담으면 하루 칼로리와 <span class="num">남은 양</span>이 바로</span></a>
-<a href="/weight/"><b>체중 기록</b><span>매일 재서 그래프로 · 목표까지 <span class="num">며칠</span> 남았는지</span></a>
-<a href="/quit-smoking/"><b>금연 계산기</b><span>30일이면 <span class="num">${num(X.quitStats(30).money)}</span>원 · 600개비 · 몸의 변화</span></a>
-<a href="/guide/"><b>서재</b><span>${GUIDES.length}편 · BMI 한국 기준 · 대사량과 다이어트 · 수면 주기 · 음주</span></a>
-</div>`)}
+<nav class="top8" aria-label="많이 쓰는 계산기">${TOP.map((u) => TOOLS.find((t) => t.url === u)).map((t) => `<a href="${t.url}"><i aria-hidden="true">${t.icon}</i><b>${t.name}</b></a>`).join('')}</nav>
+${season.length ? `<section class="section now"><h2>요즘 많이 찾아요</h2><div class="nows">${season.map(([, , u, t, d]) => `<a href="${u}"><b>${t}</b><small>${d}</small></a>`).join('')}</div></section>` : ''}
+${toolGroups()}
 ${section('많이 보는 표', null, list([170, 175, 160, 165, 180].map((h) => { const rr = B.normalRange(h); return { href: bmiUrl(h), title: `키 ${h}cm 정상 체중`, sub: `표준체중 남 ${B.standardWeight(h, 'm')} · 여 ${B.standardWeight(h, 'f')}kg`, value: `${rr.min}~${rr.max}kg` }; })))}
 ${ad()}
 <section class="section intro"><p class="intro-label">바디집 이야기</p><h2>바디집은 이렇게 계산해요</h2><ol class="steps"><li><i aria-hidden="true">1</i><div><b>공개된 기준과 공식으로 계산합니다</b><p>BMI 판정은 대한비만학회 「비만 진료지침 2022」, 기초대사량은 Mifflin-St Jeor 식, 음식 칼로리는 식품의약품안전처 식품영양성분 DB, 운동 소모 칼로리는 Compendium of Physical Activities의 MET 값을 씁니다. 혈압·혈당·콜레스테롤은 대한고혈압학회·대한당뇨병학회·한국지질동맥경화학회 진료지침으로, 아이 성장은 질병관리청 「2017 소아청소년 성장도표」와 WHO 성장 표준으로 판정합니다.</p></div></li><li><i aria-hidden="true">2</i><div><b>배포할 때마다 값을 대조합니다</b><p>표와 계산기는 같은 계산 엔진에서 나옵니다. 자동 테스트로 공식이 기준 사례와 같은 값을 내는지 확인하고, 성장도표 값은 국민건강보험공단 공공데이터와, 명절 음식 칼로리는 식약처 식품영양성분 검색값과 대조했습니다. 기준이 개정되면 모든 페이지를 한 번에 다시 계산하고, 날짜가 들어가는 표는 매일 오늘 기준으로 새로 만듭니다.</p></div></li><li><i aria-hidden="true">3</i><div><b>결과는 참고용입니다</b><p>같은 BMI라도 근육량에 따라, 같은 검진 수치라도 나이와 병력에 따라 뜻이 달라집니다. 진단이나 치료가 필요한 결정은 의료진과 상의하세요.</p></div></li></ol><div class="intro-links"><a href="/method/">계산 기준과 출처</a><a href="/guide/">서재: 기준을 풀어 쓴 글</a><a href="/about/">바디집 소개</a></div></section>
 ${section('처음이라면 읽어 볼 글', '숫자가 나온 기준을 풀어 쓴 서재 글', list(['bmi-korea', 'waist-belly', 'checkup-read', 'bmr-diet', 'growth-percentile', 'due-date-change'].map((s) => GUIDES.find((g) => g.slug === s)).filter(Boolean).map((g) => ({ href: `/guide/${g.slug}/`, title: g.title.split(' — ')[0], sub: g.desc.length > 60 ? g.desc.slice(0, 60) + '…' : g.desc }))) + `<p class="sub" style="margin-top:8px"><a href="/guide/">서재 전체 보기 →</a></p>`)}`;
   write('/', shell({ url: '/', title: `바디집 — BMI·기초대사량·칼로리·출산예정일·아기 개월수 계산 사전 (${YEAR})`, desc: '키·몸무게별 BMI와 정상 체중, 기초대사량과 하루 칼로리, 음식·운동 칼로리, 출산예정일·배란일, 아기 개월수와 예방접종 일정을 숫자별로 미리 계산한 몸 계산 사전.', body }));
+  write('/all/', shell({ url: '/all/', nav: 'all', modified: '2026-12-27', title: `계산기 전체 보기 — 몸무게·임신·아기·건강검진 계산기 ${TOOLS.length}가지 | 바디집`, desc: 'BMI, 하루 칼로리, 배란일, 출산예정일, 분유량, 건강검진 수치, 러닝 페이스까지 바디집 계산기를 한곳에 모았습니다.', body: `${crumb([['/', '홈'], [null, '계산기 전체']])}\n<h1 class="title">계산기 전체</h1>\n${toolFind('q-all', '이름으로 찾기', '예: 혈압, 분유, 페이스')}</form>\n<nav class="tg-nav" aria-label="갈래">${GROUPS.map((g) => `<a href="#${g.key}">${g.name}</a>`).join('')}</nav>\n${grid()}\n${toolGroups()}` }));
 }
 
 /* ---------- 오늘 담기 · 체중 기록 ---------- */
@@ -903,17 +890,17 @@ function docs() {
   const doc = (url, title, desc, inner, modified) => write(url, shell({ url, title, desc, modified, body: `${crumb([['/', '홈'], [null, title.split(' — ')[0]]])}<h1 class="title">${title.split(' — ')[0]}</h1><div class="doc">${inner}</div>`, noindex: url === '/terms/' || url === '/privacy/' }));
   doc('/method/', '계산 기준과 출처 — 바디집', '바디집의 BMI·기초대사량·체지방률·칼로리·출산예정일·예방접종 계산 방식과 출처.', `
 <h2>BMI와 정상 체중</h2><p>BMI = 몸무게(kg) ÷ 키(m)². 판정은 대한비만학회 「비만 진료지침 2022」의 한국인 기준(18.5 미만 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25~29.9 1단계, 30~34.9 2단계, 35 이상 3단계 비만)을 씁니다. 정상 체중 범위는 BMI 18.5~22.9, 표준체중은 키(m)² × 22(남)·21(여), 브로카 변법은 (키 − 100) × 0.9입니다. 감량 기간은 체지방 1kg ≈ 7,700kcal로 계산합니다.</p>
-<h2>기초대사량과 하루 필요 칼로리</h2><p>Mifflin-St Jeor(1990): 남 10 × 몸무게 + 6.25 × 키 − 5 × 나이 + 5, 여 −161. 비교용 Harris-Benedict는 1984년 개정식. 하루 필요 칼로리는 기초대사량 × 활동 계수(1.2 · 1.375 · 1.55 · 1.725 · 1.9). 단백질 권장량은 WHO·미국 기준 0.8g/kg(한국인 영양소 섭취기준 2020은 0.91g/kg)과 운동 시 1.4g/kg 안팎.</p>
+<h2>기초대사량과 하루 필요 칼로리</h2><p>Mifflin-St Jeor(1990): 남 10 × 몸무게 + 6.25 × 키 − 5 × 나이 + 5, 여 −161. 비교용 Harris-Benedict는 1984년 개정식. 하루 필요 칼로리는 기초대사량 × 활동 계수(1.2 · 1.375 · 1.55 · 1.725 · 1.9). 단백질 권장량은 WHO·미국 기준 0.8g/kg(한국인 영양소 섭취기준 2025은 0.91g/kg)과 운동 시 1.4g/kg 안팎.</p>
 <h2>체지방률</h2><p>미 해군 공식(Hodgdon & Beckett 1984), cm 단위. 남 495 ÷ (1.0324 − 0.19077·log(허리 − 목) + 0.15456·log(키)) − 450, 여 495 ÷ (1.29579 − 0.35004·log(허리 + 엉덩이 − 목) + 0.22100·log(키)) − 450. 판정은 ACE 분류.</p>
 <h2>칼로리</h2><p>음식 칼로리는 식품의약품안전처 식품영양성분 DB와 외식 영양성분 자료를 1인분 기준으로 반올림한 대략값입니다. 운동 소모 칼로리 = MET × 3.5 × 몸무게(kg) ÷ 200 × 분, MET는 Compendium of Physical Activities(2011)의 보통 강도 값. 물 섭취량은 몸무게 × 33ml(임상 어림 기준 30~35ml/kg, 음식에 든 물 포함)이고, 마실 양은 「2025 한국인 영양소 섭취기준」의 액체 충분섭취량입니다.</p>
 <h2>운동 심박수</h2><p>최대 심박수 = 220 − 만 나이. 존 1~5는 최대 심박수의 50~60·60~70·70~80·80~90·90~100%(클리블랜드 클리닉). 안정 심박수를 넣으면 (최대 − 안정) × 강도 + 안정으로 중강도 40~59%, 고강도 60~89%를 함께 보여 줍니다(질병관리청 국가건강정보포털).</p>
 <h2>출산예정일·배란일</h2><p>출산예정일 = 마지막 생리 시작일 + 280일(네겔레 법칙, 주기 28일 기준). 주기를 넣으면 28일과 차이 나는 만큼 옮깁니다. 임신 주수는 마지막 생리 시작일을 0주 0일로 셉니다. 배란일 = 다음 생리 예정일 − 14일, 가임기 = 배란 5일 전 ~ 1일 뒤. 주기가 들쭉날쭉하면 가장 짧은 주기 − 18일째부터 가장 긴 주기 − 11일째까지를 가임기로 봅니다. 모두 평균값이며 초음파·검사 결과가 우선합니다.</p>
 <h2>아기 개월수·예방접종</h2><p>개월수는 달력 기준(같은 날짜가 될 때 1개월). 예방접종 일정은 질병관리청 「표준 예방접종 일정표」의 국가예방접종 항목을 생년월일에 더해 계산했으며, 실제 접종은 소아과의 판단에 따릅니다. 초등학교 입학 연도 = 출생연도 + 7.</p>
-<h2>걸음 수·수면·다이어트 기간</h2><p>보폭 = 키(cm) × 0.415, 시속 4km(MET 3.0) 가정. 수면 주기는 90분, 잠드는 시간 15분, 나이별 권장 수면 시간은 미국 질병통제예방센터(CDC). 다이어트 기간 = 감량 kg × 7,700 ÷ 하루 결손 kcal(1kg ≈ 7,700kcal 은 근사치). 나이별 권장 칼로리는 「2020 한국인 영양소 섭취기준」 에너지 필요추정량. 목표 체중까지 걸리는 기간은 Mifflin-St Jeor 기초대사량 × 활동계수로 하루 필요 칼로리를 구한 뒤, 섭취가 기초대사량과 하루 1,200(여)·1,500(남)kcal 중 큰 값 아래로 내려가지 않는 범위에서만 결손을 적용합니다.</p>
+<h2>걸음 수·수면·다이어트 기간</h2><p>보폭 = 키(cm) × 0.415, 시속 4km(MET 3.0) 가정. 수면 주기는 90분, 잠드는 시간 15분, 나이별 권장 수면 시간은 미국 질병통제예방센터(CDC). 다이어트 기간 = 감량 kg × 7,700 ÷ 하루 결손 kcal(1kg ≈ 7,700kcal 은 근사치). 나이별 권장 칼로리는 「2025 한국인 영양소 섭취기준」 에너지 필요추정량. 목표 체중까지 걸리는 기간은 Mifflin-St Jeor 기초대사량 × 활동계수로 하루 필요 칼로리를 구한 뒤, 섭취가 기초대사량과 하루 1,200(여)·1,500(남)kcal 중 큰 값 아래로 내려가지 않는 범위에서만 결손을 적용합니다.</p>
 <h2>아이 예상 키</h2><p>Tanner 중간 부모 키: 아들 (아버지 + 어머니 + 13) ÷ 2, 딸 (아버지 + 어머니 − 13) ÷ 2, 95% 범위 ±8.5cm. 출처는 Tanner·Goldstein·Whitehouse, 「Standards for children's height at ages 2–9 years allowing for height of parents」(Archives of Disease in Childhood, 1970)입니다. 아이 키 백분위 계산기에 부모 키를 넣으면 이 값과 지금 백분위를 만 18세까지 따라간 값을 나란히 보여 주며, 둘 다 어림값입니다.</p>
 <h2>백분위와 평균</h2><p>표의 '평균 키·몸무게'는 성장도표의 50백분위(중앙값)입니다. 백분위와 평균의 차이를 설명하는 칸의 평균값은 LMS 분포를 z −3~+3 구간에서 수치 적분한 값입니다. "상위 N%"는 100 − 백분위(50 미만이면 "하위 N%")입니다.</p>
 <h2>혈중알코올농도</h2><p>위드마크(Widmark) 공식: 알코올(g) = 양(ml) × 도수 × 0.7894. 농도(%) = 알코올(g) × 0.9(흡수율) ÷ (몸무게 × r × 10), r = 남 0.68 · 여 0.55. 마지막 잔을 마신 뒤 흡수 1.5시간이 지나면 0.015%p/시간으로 분해. 분해 속도는 사람마다 시간당 0.010~0.015%p 범위이므로 계산기는 느린 쪽 0.010%p/시간으로 0에 가까워지는 시각을 앞세웁니다. 운전해도 되는 시각이라는 뜻이 아닙니다. 단속 기준은 도로교통법 제44조·제148조의2(0.03% 이상 면허 정지, 0.08% 이상 취소).</p>
-<h2>건강검진 수치</h2><p>혈압은 대한고혈압학회 「2022 고혈압 진료지침」(정상 120/80 미만, 주의 수축기 120~129이면서 이완기 80 미만, 고혈압 전단계 130~139 또는 80~89, 1기 140~159 또는 90~99, 2기 160 이상 또는 100 이상, 180/120 이상 고혈압 위기), 혈당은 대한당뇨병학회 「2023 당뇨병 진료지침」(공복 100 미만 정상·100~125 공복혈당장애·126 이상 당뇨, 당화혈색소 5.7·6.5%), 지질은 한국지질동맥경화학회 「2022 이상지질혈증 진료지침」(총콜레스테롤 200·240, LDL 100·130·160·190, HDL 40·60, 중성지방 150·200·500), 간수치는 국가건강검진 일반 참고치(AST·ALT 40 IU/L 이하, 감마지티피 남 11~63·여 8~35), 요산은 남 3.4~7.0·여 2.4~6.0 mg/dL를 기준으로 판정합니다. LDL 추정은 Friedewald 식(총콜레스테롤 − HDL − 중성지방/5, 중성지방 400 미만에서만 유효)입니다. 검진 수치는 한 번의 결과로 진단하지 않으며 재검과 진료가 우선합니다.</p>
+<h2>건강검진 수치</h2><p>혈압은 대한고혈압학회 「2026 고혈압 진료지침」(정상 120/80 미만, 주의 수축기 120~129이면서 이완기 80 미만, 고혈압 전단계 130~139 또는 80~89, 1기 140~159 또는 90~99, 2기 160 이상 또는 100 이상, 180/120 이상 고혈압 위기는 미국심장협회 기준), 혈당은 대한당뇨병학회 「2025 당뇨병 진료지침」(공복 100 미만 정상·100~125 공복혈당장애·126 이상 당뇨, 당화혈색소 5.7·6.5%), 지질은 한국지질동맥경화학회 「2026 이상지질혈증 진료지침」(총콜레스테롤 200·240, LDL 100·130·160·190, HDL 40·60, 중성지방 150·200·500), 간수치는 국가건강검진 일반 참고치(AST·ALT 40 IU/L 이하, 감마지티피 남 11~63·여 8~35), 요산은 남 3.4~7.0·여 2.4~6.0 mg/dL를 기준으로 판정합니다. LDL 추정은 Friedewald 식(총콜레스테롤 − HDL − 중성지방/5, 중성지방 400 미만에서만 유효)입니다. 검진 수치는 한 번의 결과로 진단하지 않으며 재검과 진료가 우선합니다.</p>
 <h2>캘린더 내보내기</h2><p>.ics 파일은 iCalendar(RFC 5545) 형식으로 접종·건강검진·기념일을 하루 종일 일정으로 담고, 하루 전 오전 9시 알림(VALARM)을 넣습니다. 영유아 건강검진은 2021년 개편 8차(14~35일, 4~6, 9~12, 18~24, 30~36, 42~48, 54~60, 66~71개월)와 구강검진 4회 기준입니다. 파일은 기기 안에서만 열리며 바디집 서버에 저장되지 않습니다.</p>
 <h2>아기 성장 백분위</h2><p>WHO Child Growth Standards(2006)의 LMS 값으로 z점수 = ((측정값/M)^L − 1) ÷ (L × S)를 구하고 표준정규분포로 백분위를 냅니다. 질병관리청 2017 소아청소년 성장도표는 0~35개월에 이 표준을 그대로 채택했습니다. WHO 일 단위 표에서 개월 × 30.4375일 행을 뽑아 월 값으로 쓰며(공식 월 표와 최대 0.06cm·0.02kg 차이), 이웃한 달 사이는 선형 보간.</p>
 <h2>반려동물</h2><p>나이 환산은 AVMA 지침(중형견 기준 1살 15세, 2살 24세, 이후 해마다 5세)을 크기별 4·5·6세로 나눈 통용 공식(고양이는 4세). 사료량은 RER = 70 × 몸무게^0.75(kcal)에 WSAVA 상태 계수를 곱한 하루 열량을 사료 100g당 열량(기본 370kcal)으로 나눕니다. 접종 일정은 국내 동물병원 일반 일정.</p>
@@ -932,9 +919,9 @@ function docs() {
 <p>바디집은 몸에 관한 숫자를 한곳에 모아 둔 집입니다. "키 170에 65kg이면 정상인가?", "치킨 한 마리는 밥 몇 공기인가?", "공복혈당 110이면 괜찮은가?", "우리 아이 키는 또래 몇 번째인가?" 같은 질문에 숫자만 넣으면 바로 답이 나오도록, 공개된 기준으로 미리 계산해 표와 계산기로 묶었습니다. 회원 가입도, 입력값 저장도 없습니다.</p>
 <h2>무엇을 근거로 계산하나요</h2>
 <ul>
-<li><b>체중과 대사</b>: BMI 판정은 대한비만학회 「비만 진료지침 2022」의 한국인 기준, 기초대사량은 Mifflin-St Jeor 식, 체지방률은 미 해군 공식, 나이별 권장 칼로리는 「2020 한국인 영양소 섭취기준」입니다.</li>
+<li><b>체중과 대사</b>: BMI 판정은 대한비만학회 「비만 진료지침 2022」의 한국인 기준, 기초대사량은 Mifflin-St Jeor 식, 체지방률은 미 해군 공식, 나이별 권장 칼로리는 「2025 한국인 영양소 섭취기준」입니다.</li>
 <li><b>먹고 움직이기</b>: 음식 칼로리는 식품의약품안전처 식품영양성분 DB를 1인분으로 환산한 값, 운동 소모 칼로리는 Compendium of Physical Activities의 MET 값, 카페인 권고량은 식약처 기준입니다.</li>
-<li><b>건강검진 수치</b>: 혈압은 대한고혈압학회 「2022 고혈압 진료지침」, 혈당은 대한당뇨병학회 「2023 당뇨병 진료지침」, 콜레스테롤·중성지방은 한국지질동맥경화학회 「2022 이상지질혈증 진료지침」으로 판정합니다.</li>
+<li><b>건강검진 수치</b>: 혈압은 대한고혈압학회 「2026 고혈압 진료지침」, 혈당은 대한당뇨병학회 「2025 당뇨병 진료지침」, 콜레스테롤·중성지방은 한국지질동맥경화학회 「2026 이상지질혈증 진료지침」으로 판정합니다.</li>
 <li><b>임신과 아이</b>: 출산예정일은 네겔레 법칙, 예방접종은 질병관리청 표준 예방접종 일정, 성장 백분위는 WHO 성장 표준과 질병관리청 「2017 소아청소년 성장도표」, 분유량은 미국소아과학회(AAP)와 미국 질병통제예방센터(CDC) 안내, 임신 중 체중 증가는 미국 국립의학원(IOM) 2009 권고입니다.</li>
 <li><b>반려동물</b>: 나이 환산은 미국수의사회(AVMA) 지침, 사료량은 휴식 에너지 요구량(RER) 공식과 세계소동물수의사회(WSAVA) 계수입니다.</li>
 </ul>
@@ -1011,19 +998,19 @@ ovIndex(); MONTHS.forEach(([m, d]) => ovPage(m, d));
 const babyDates = []; for (let k = 3 * 365; k >= 0; k--) babyDates.push(D.addDays(TODAY, -k));
 babyIndex(babyDates); babyDates.forEach(babyPage);
 const CTX = { KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
-buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX); buildFasting(CTX);
+buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX); buildFasting(CTX); buildCalc2(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
 fs.writeFileSync(path.join(OUT, 'js', 'bmi.js'), makeBmi());
 fs.writeFileSync(path.join(OUT, 'js', 'fasting.js'), makeFasting());
 fs.writeFileSync(path.join(OUT, 'js', 'heart.js'), makeHeart());
-for (const [f, make] of [['ovulation', makeOvulation], ['sleep', makeSleep], ['alcohol', makeAlcohol], ['caffeine', makeCaffeine], ['water', makeWater]]) fs.writeFileSync(path.join(OUT, 'js', f + '.js'), make());
+for (const [f, make] of [['ovulation', makeOvulation], ['sleep', makeSleep], ['alcohol', makeAlcohol], ['caffeine', makeCaffeine], ['water', makeWater], ['calc2', makeCalc2]]) fs.writeFileSync(path.join(OUT, 'js', f + '.js'), make());
 embedPages();
 toolPages();
 docs();
 /* noindex 페이지(위젯·약관·조합·날짜별 부가 페이지)는 사이트맵에서 뺀다 */
 const indexable = urls.filter((u) => !NOINDEX.has(u) && !['/terms/', '/privacy/'].includes(u));
 /* 사이트맵 분할 — 구역별 파일 + 인덱스 (색인 속도·구역별 색인 현황 확인용) */
-const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['guide', /.*/]];
+const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test)\//], ['guide', /.*/]];
 const smFiles = [];
 for (const [key, re] of SM_GROUPS) {
   const list = indexable.filter((u) => re.test(u) && !smFiles.some((f) => f.set.has(u)));

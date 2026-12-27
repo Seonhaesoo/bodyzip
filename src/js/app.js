@@ -21,6 +21,9 @@
     var md = t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/) || t.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\s|$)/);
     if (/오늘\s*먹은|칼로리\s*담|담기|식단\s*기록|하루\s*칼로리\s*계산/.test(t)) return { href: '/today/', label: '오늘 먹은 칼로리 담기' };
     if (/체중\s*기록|몸무게\s*기록|체중\s*그래프|다이어트\s*기록/.test(t)) return { href: '/weight/', label: '체중 기록 그래프' };
+    // 새 계산기 (2026-12-27) — 숫자를 함께 쳐도 바로 간다
+    var neo = [[/당화\s*혈색소|a1c/, '/a1c/', '당화혈색소 계산기'], [/크레아티닌|사구체|여과율|신장\s*수치|콩팥|egfr/, '/egfr/', '신장 수치 계산기'], [/빈혈|헤모글로빈|혈색소/, '/anemia/', '빈혈 수치 계산기'], [/혈액형/, '/blood-type/', '혈액형 계산기'], [/페이스|마라톤|서브\s*[34]|하프\s*기록|러닝머신\s*속도/, '/pace/', '러닝 페이스 계산기'], [/1\s*rm|벤치|스쿼트|데드리프트|3대\s*중량/, '/1rm/', '1RM 계산기'], [/생리/, '/period/', '생리 예정일 계산기'], [/시험관|배아|이식일|ivf/, '/due-date/ivf/', '시험관 출산예정일'], [/교정\s*(연령|나이|개월)|미숙아|이른둥이|조산/, '/baby/corrected/', '교정 나이 계산기'], [/위고비|마운자로|삭센다|비만\s*(약|주사)/, '/obesity-drug/', '비만약 처방 기준'], [/신검|병역|현역|공익|군대/, '/military-bmi/', '병역 신체등급 계산기'], [/허리|복부\s*비만/, '/waist/', '허리둘레 계산기'], [/단백질/, '/protein/', '단백질 계산기'], [/소아\s*비만|아이\s*비만|어린이\s*비만/, '/kids/obesity/', '소아 비만도 계산기'], [/우울/, '/depression-test/', '우울증 자가검사'], [/불안|공황/, '/anxiety-test/', '불안 자가검사'], [/초콜릿|초콜렛/, /강아지|개|먹었|치사/.test(t) ? '/pet/chocolate/' : '', '강아지 초콜릿 계산기'], [/(강아지|개|고양이|반려).*(임신|출산|교배)|교배/, '/pet/dog-pregnancy/', '강아지·고양이 출산일']];
+    if (!/칼로리/.test(t)) for (var ni = 0; ni < neo.length; ni++) if (neo[ni][1] && neo[ni][0].test(t)) return { href: neo[ni][1], label: neo[ni][2] };
     // 설 음식 — "설 음식 칼로리", "떡국 칼로리", "설날 음식" (2026-11-28)
     if (/설날|설\s*음식|설\s*명절|떡국|세배/.test(t)) return { href: '/food/seollal/', label: '설 음식 칼로리' };
     // 추석·명절 음식 — "추석 음식 칼로리", "명절 음식 칼로리", "차례상 칼로리"
@@ -166,11 +169,26 @@
   var smart = document.querySelector('form[data-quick="smart"]');
   if (smart) {
     var sin = smart.querySelector('input'), hint = smart.querySelector('[data-hint]'), idle = hint ? hint.textContent : '';
-    var show = function () { var r = parseSmart(sin.value); if (!hint) return; if (r) { hint.textContent = '→ ' + r.label; hint.classList.remove('off'); } else { hint.textContent = sin.value.trim() ? '예: 키 170 몸무게 65 · 치킨 칼로리 · 출산예정일 3월 5일' : idle; hint.classList.add('off'); } };
+    /* 계산기 이름·찾는 말로 고르기 (2026-12-27) — 화면에 있는 단추를 그대로 걸러 보여 준다 */
+    var box = smart.querySelector('[data-found]'), all = [].slice.call(document.querySelectorAll('.tl[data-w]'));
+    var norm = function (x) { return x.toLowerCase().replace(/\s+/g, '').replace(/계산기?$/, ''); };
+    var pick = function (v) {
+      var q = norm(v); if (!q) return [];
+      return all.map(function (a) { var w = a.getAttribute('data-w').toLowerCase(), nm = norm(a.querySelector('b').textContent); return { a: a, s: nm === q ? 4 : nm.indexOf(q) === 0 ? 3 : nm.indexOf(q) > 0 ? 2 : w.replace(/\s+/g, '').indexOf(q) >= 0 ? 1 : 0 }; })
+        .filter(function (x) { return x.s; }).sort(function (x, y) { return y.s - x.s; }).slice(0, 6).map(function (x) { return x.a; });
+    };
+    var show = function () {
+      var v = sin.value.trim(), r = parseSmart(v), l = pick(v);
+      if (box) { box.innerHTML = ''; l.forEach(function (a) { box.appendChild(a.cloneNode(true)); }); box.hidden = !l.length; }
+      if (!hint) return;
+      hint.hidden = !v || (!r && l.length > 0);
+      hint.classList.toggle('off', !r);
+      if (r) { hint.innerHTML = ''; var k = document.createElement('a'); k.href = r.href; k.textContent = '→ ' + r.label; hint.appendChild(k); }
+      else hint.textContent = '딱 맞는 계산기가 없어요. 짧은 말로 찾아보세요. 예: 혈압, 분유';
+    };
     sin.addEventListener('input', show); sin.addEventListener('change', show);
-    smart.addEventListener('submit', function (e) { e.preventDefault(); var r = parseSmart(sin.value); if (r) location.href = r.href; else { sin.focus(); show(); } });
+    smart.addEventListener('submit', function (e) { e.preventDefault(); var l = pick(sin.value), r = parseSmart(sin.value); if (l.length && (!r || !/\d/.test(sin.value))) location.href = l[0].getAttribute('href'); else if (r) location.href = r.href; else { sin.focus(); show(); } });
     Array.prototype.forEach.call(smart.querySelectorAll('.quick-ex button'), function (bt) { bt.addEventListener('click', function () { sin.value = bt.textContent; show(); sin.focus(); }); });
-    if (hint) hint.classList.add('off');
   }
 
   /* 키·몸무게 두 칸 폼 */

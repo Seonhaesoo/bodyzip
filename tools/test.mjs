@@ -254,7 +254,7 @@ ok(X.caffeineLeft(300, 5) === 150 && X.caffeineLeft(300, 10) === 75 && X.caffein
 { const qs = X.quitStats(30, 20, 4500); ok(qs.cigs === 600 && qs.money === 135000 && qs.lifeText === '8일 8시간' && X.quitStage(30).label === '1~9개월' && X.quitStage(2.5).label === '48시간' && X.quitStage(7).label === '1주', '금연 30일 600개비·135,000원·8일 8시간', JSON.stringify(qs)); }
 
 /* 건강검진 수치 */
-ok(CK.bloodPressure(119, 79).key === 'normal' && CK.bloodPressure(125, 78).key === 'attention' && CK.bloodPressure(130, 80).key === 'pre' && CK.bloodPressure(140, 90).key === 'stage1' && CK.bloodPressure(160, 100).key === 'stage2' && CK.bloodPressure(180, 120).key === 'crisis', '혈압 구간 (대한고혈압학회 2022)');
+ok(CK.bloodPressure(119, 79).key === 'normal' && CK.bloodPressure(125, 78).key === 'attention' && CK.bloodPressure(130, 80).key === 'pre' && CK.bloodPressure(140, 90).key === 'stage1' && CK.bloodPressure(160, 100).key === 'stage2' && CK.bloodPressure(180, 120).key === 'crisis', '혈압 구간 (대한고혈압학회 2026)');
 ok(CK.bloodPressure(135, 75).key === 'pre' && CK.bloodPressure(118, 85).key === 'pre', '수축기·이완기 중 높은 쪽으로 판정');
 ok(CK.bloodPressure(145, 85).isolated === true && CK.bloodPressure(145, 95).isolated === false, '수축기 단독 고혈압');
 ok(CK.glucose(99).key === 'normal' && CK.glucose(100).key === 'pre' && CK.glucose(125).key === 'pre' && CK.glucose(126).key === 'dm' && CK.glucose(65).key === 'low', '공복혈당 구간');
@@ -398,6 +398,25 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   const src = makeAlcohol() + fs5.alcoholForm(); ok(!/운전(할 수 있|해도 됩|해도 돼|해도 괜찮| 가능)/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), '술 — 운전해도 된다는 말이 없음'); }
 { ok(B.waterAi('m', '19').drink === 1200 && B.waterAi('f', '75').total === 1800 && B.WATER_AI.every((r) => [r.m, r.f].every(([a, b]) => a < b)) && B.cupList(900).join() === '1,1,1,1,0.5' && B.cupList(1000).length === 5, '물 — 2025 섭취기준 값·컵 수', B.cupList(900));
   for (const [n, js] of [['배란일', makeOvulation()], ['수면', makeSleep()], ['술', makeAlcohol()], ['카페인', makeCaffeine()], ['물', makeWater()]]) { let e = ''; try { new Function(js); new Function('document', js)({ querySelector: () => null }); } catch (x) { e = x.message; } ok(!e && !/^\s*(import|export) /m.test(js), n + ' — 화면 스크립트가 탈 없이 읽힘', e); } }
+
+/* 새 계산기 (2026-12-27) — 공식 사례와 경계값 */
+{
+  const C = await import('../engine/calc2.mjs'), KD2 = await import('../engine/kids.mjs'), day = C.toDate('2026-12-27');
+  const go = (k, v) => C.CALCS[k].run(v, day, KD2);
+  ok(C.hms(3600) === '1:00:00' && go('pace', { race: '10', mode: 'pace', pm: 6, ps: 0 }).big === '1:00:00' && go('pace', { race: '42.195', mode: 'time', hh: 4, mm: 0, ss: 0 }).big.startsWith('5:41'), '러닝 — 6분 페이스 10km 1시간, 서브4는 5:41');
+  ok(C.oneRm(100, 1) === 100 && Math.abs(C.oneRm(100, 10) - 133.33) < 0.1, '1RM — 1회는 그대로, 100kg 10회 133.3');
+  ok(Math.round(C.eag(6)) === 126 && Math.round(C.eag(7)) === 154, '당화혈색소 — ADAG 6% 126, 7% 154');
+  ok(Math.round(C.egfr('m', 50, 1)) === 92 && Math.round(C.egfr('f', 60, 0.8)) === 84, '신장 — CKD-EPI 2021');
+  for (const [h, w, g] of [[139, 50, 6], [140, 50, 6], [140.1, 50, 5], [146, 50, 4], [159, 50.6, 1], [204, 90, 4], [170, 43.3, 4], [170, 43.4, 3], [170, 53.5, 2], [170, 57.8, 1], [170, 72.3, 2], [170, 86.7, 3], [170, 115.6, 4]]) ok(C.military(h, w).g === g, `병역 별표 2 — ${h}cm ${w}kg ${g}급`);
+  ok([...C.childTypes('AB', 'O')].sort().join() === 'A,B' && C.childTypes('O', 'O').join() === 'O' && C.childTypes('A', 'B').length === 4, '혈액형 조합');
+  ok(C.isoOf(C.ivfDue(C.toDate('2026-01-10'), 5)) === '2026-09-28' && C.isoOf(C.ivfDue(C.toDate('2026-01-10'), 3)) === '2026-09-30', '시험관 — 261·263일');
+  const phq = (v9) => C.draw(go('phq', Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ['q' + i, i === 9 ? v9 : 0]))));
+  ok(phq(1).includes('109') && !phq(0).includes('심한'), '우울 검사 — 9번에 하루라도 답하면 109 안내');
+  ok(go('drug', { h: 170, w: 80, ill: 'n' }).big.includes('밖') && !go('drug', { h: 170, w: 80, ill: 'y' }).big.includes('밖'), '비만약 — 27~29.9는 관련 병이 있어야');
+  ok(go('choco', { kg: 5, g: 131, kind: 'milk' }).big.includes('경련') && go('choco', { kg: 5, g: 43, kind: 'milk' }).tone === '', '초콜릿 — 60mg/kg, 20mg/kg 아래');
+  const { TOOLS } = await import('./tools-list.mjs'), { PAGES } = await import('./pages-calc2.mjs');
+  ok(PAGES.every((p) => TOOLS.some((t) => t.url === p.url)) && new Set(TOOLS.map((t) => t.url)).size === TOOLS.length, '새 계산기는 모두 목록에 있고 주소가 겹치지 않는다');
+}
 
 console.log(`test: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

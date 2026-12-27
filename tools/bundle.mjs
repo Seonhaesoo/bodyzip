@@ -52,3 +52,6 @@ export function makeBundle() {
   ];
   return `/* 바디집 계산 엔진 — 브라우저용, 빌드 때 engine/*.mjs 에서 생성 */\n(function(){\n${parts.join('\n')}\n})();\n`;
 }
+
+/* 새 계산기 공통 (2026-12-27) — engine/calc2.mjs 한 벌 */
+export const makeCalc2 = () => read('src/js/calc2.js').replace('/*CALC*/', () => wrap('E', strip(read('calc2.mjs')), ['CALCS', 'readVals', 'draw', 'isoOf', 'plus']));
