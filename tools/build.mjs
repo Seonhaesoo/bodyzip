@@ -527,6 +527,8 @@ const BRAND_SETS = [
   { g: 'snack', url: '/food/snack-rank/', h: '과자 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '초코파이는 한 개', words: '새우깡·초코파이·빼빼로', tips: ['봉지마다 크기가 달라요. 견줄 때는 100g당 칼로리를 보세요.', '파이는 한 개 기준이에요. 두 개 먹으면 두 배예요.', '하루 당류 기준은 100g이에요.'] },
   { g: 'ice', url: '/food/icecream-rank/', h: '아이스크림 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '한 개 기준', words: '메로나·월드콘·붕어싸만코', tips: ['하드는 대체로 가볍고, 콘과 샌드는 과자까지 더해 높아요.', '칼로리가 낮아도 당류는 비슷한 것이 많아요.', '하루 당류 기준은 100g이에요.'] },
   { g: 'drink', url: '/food/drink-rank/', h: '음료수 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '한 캔 기준', words: '칠성사이다·핫식스·밀키스', tips: ['같은 캔이라도 크기가 달라요. 양을 함께 보세요.', '에너지음료는 <a href="/caffeine/">카페인</a>도 확인하세요.', '하루 당류 기준은 100g이에요. 큰 캔 하나면 40g 안팎이에요.'] },
+  { g: 'burger', eat: true, url: '/food/burger-rank/', h: '햄버거 칼로리 순위', key: 'na', kn: '나트륨', ku: 'mg', more: '버거 한 개, 세트 아님', words: '빅맥·와퍼·싸이버거', tips: ['버거만 셈한 값이에요. 세트는 감자튀김과 음료가 더해져요.', '음료를 제로로 바꾸면 100kcal 넘게 줄어요.', '치즈와 패티가 늘수록 나트륨도 같이 늘어요.'] },
+  { g: 'cafe', eat: true, url: '/food/cafe-rank/', h: '카페 음료 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '한 잔 기준', words: '메가커피·컴포즈·스타벅스', tips: ['가게마다 컵 크기가 달라요. 양을 함께 보세요.', '아메리카노는 한 잔에 20kcal이 안 돼요.', '시럽을 빼거나 줄이면 당류가 크게 줄어요.', '잠이 걱정되면 <a href="/caffeine/">카페인 계산기</a>도 보세요.'] },
 ];
 const brandRows = (st, on = '') => FOODS.filter((x) => x.label && x.label.g === st.g).sort((a, b) => b.kcal - a.kcal || a.slug.localeCompare(b.slug)).map((x) => ({ cls: x.slug === on ? 'on' : '', cells: [`<a href="${foodUrl(x.slug)}">${x.name}</a><br><small>${x.serving}</small>`, num(x.kcal), `${num(x.label[st.key])}${st.ku}`] }));
 const BRAND_SRC = `<a href="https://various.foodsafetykorea.go.kr/nutrient/" target="_blank" rel="noopener">식품의약품안전처 식품영양성분 데이터베이스</a>`;
@@ -537,14 +539,14 @@ function brandPages() {
     const body = `
 ${crumb([['/food/', '음식 칼로리'], [null, st.h]])}
 <h1 class="title">${st.h}</h1>
-<p class="meta">${L.length}가지 · ${st.more} · 제품에 적힌 영양 표시 기준</p>
+<p class="meta">${L.length}가지 · ${st.more} · ${st.eat ? '식약처 외식 자료' : '제품에 적힌 영양 표시 기준'}</p>
 <div class="bk-t"><div><small>가장 높아요</small><b>${num(hi.kcal)}<i>kcal</i></b><span>${hi.name}</span></div><div><small>가장 낮아요</small><b>${num(lo.kcal)}<i>kcal</i></b><span>${lo.name}</span></div></div>
 <div class="bk" data-long>${table(['이름', 'kcal', st.kn], brandRows(st))}</div>
 ${ad()}
 ${section(`${st.kn}이 많은 다섯`, `하루 기준 ${num(DAY_VAL[st.key])}${st.ku}와 견주면`, `<div class="bk-b">${bars.map((x) => `<p><a href="${foodUrl(x.slug)}">${x.name}</a><i><u style="width:${Math.min(100, x.label[st.key] / DAY_VAL[st.key] * 100).toFixed(0)}%"></u></i><b>${Math.round(x.label[st.key] / DAY_VAL[st.key] * 100)}%</b></p>`).join('')}</div>`)}
 ${section('알아두면 좋은 것', null, `<ul class="c2-l">${st.tips.map((t) => `<li>${t}</li>`).join('')}</ul>`)}
 ${section('다른 순위', null, `<div class="tls">${BRAND_SETS.filter((x) => x !== st).map((x) => `<a class="tl" href="${x.url}"><span><b>${x.h}</b><small>${x.words}</small></span></a>`).join('')}<a class="tl" href="/today/"><span><b>오늘 먹은 것</b><small>담으면 더해 줘요</small></span></a></div>`)}
-<p class="note">${BRAND_SRC}에 제조사가 신고한 값을 한 개 양으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 값도 달라지니 봉지에 적힌 표시가 먼저입니다. 순위는 여기 모은 ${L.length}가지 안에서 매긴 것입니다.</p>`;
+<p class="note">${BRAND_SRC}에 ${st.eat ? '실린' : '제조사가 신고한'} 값을 한 ${st.g === 'cafe' ? '잔' : '개'} 양으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 값도 달라지니 ${st.eat ? '매장' : '봉지'}에 적힌 표시가 먼저입니다. 순위는 여기 모은 ${L.length}가지 안에서 매긴 것입니다.</p>`;
     write(st.url, shell({ url: st.url, nav: 'food', og: 'food', modified: '2026-12-27', title: `${st.h} — ${st.words} ${L.length}가지 비교 (${st.kn} 포함)`, desc: `${L.slice(0, 3).map((x) => `${x.name} ${num(x.kcal)}kcal`).join(', ')} 순으로 높고 ${lo.name}이(가) ${num(lo.kcal)}kcal로 가장 낮습니다. ${L.length}가지의 칼로리와 ${st.kn}을 한눈에 견주어 보세요.`.replace(/(.)이\(가\)/g, (m, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 > 0 ? '이' : '가')), body, scripts: ['/js/today.js'] }));
   }
 }
@@ -559,17 +561,17 @@ function foodPage(f) {
   const body = `
 ${crumb([['/food/', '음식 칼로리'], [null, f.name]])}
 <h1 class="title">${f.name} 칼로리</h1>
-<p class="meta">${f.serving} 기준 · ${f.cat} · ${lb ? '제품에 적힌 영양 표시' : '식약처 식품영양성분 DB 대략값'}</p>
+<p class="meta">${f.serving} 기준 · ${f.cat} · ${lb ? (st.eat ? '식약처 외식 자료' : '제품에 적힌 영양 표시') : '식약처 식품영양성분 DB 대략값'}</p>
 ${lead(tiny ? `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>로 칼로리가 거의 없어 밥 공기·운동 환산이 의미 없습니다. 설탕·시럽·크림이 들어가면 얘기가 달라지니 같은 종류의 다른 음식과 비교해 보세요.` : `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>입니다. 밥 한 공기(300kcal)의 ${K.bowls(f.kcal)}배이고, 성인 하루 필요 칼로리(약 2,000kcal)의 ${pct(f.kcal / 2000, 0)}입니다. 60kg인 사람이 걷기로 태우려면 ${K.minutesFor(f.kcal, EX.walking.met, 60)}분, 달리기로는 ${K.minutesFor(f.kcal, EX['running-8'].met, 60)}분이 걸립니다.`)}
 ${hero({ label: `${f.name} (${f.serving})`, value: num(f.kcal), unit: 'kcal', sub: tiny ? '칼로리가 거의 없는 음식' : `밥 ${K.bowls(f.kcal)}공기 · 하루 2,000kcal의 ${pct(f.kcal / 2000, 0)}${f.per100 ? ` · 100g당 ${num(f.per100)}kcal` : ''}`, bars: [Math.min(1, f.kcal / 2000)], legendL: '0', legendR: '하루 2,000kcal' })}
 ${tiny ? '' : eatForm(f)}
 <div class="btn-row"><button type="button" class="btn btn-share" data-add="${f.slug}" data-name="${f.name}" data-kcal="${f.kcal}">오늘 먹은 것에 담기</button><a class="btn" href="/today/">오늘 담은 것 보기 →</a></div>
-${lb ? section('영양 표시', `${f.serving} · 하루 기준과 견주면`, `<div class="bk-b">${[['na', '나트륨', 'mg'], ['sugar', '당류', 'g'], ['carb', '탄수화물', 'g'], ['fat', '지방', 'g'], ['protein', '단백질', 'g']].map(([k, n, u]) => `<p><span>${n} <small>${num(lb[k])}${u}</small></span><i><u style="width:${Math.min(100, lb[k] / DAY_VAL[k] * 100).toFixed(0)}%"></u></i><b>${Math.round(lb[k] / DAY_VAL[k] * 100)}%</b></p>`).join('')}</div>`) + section(st.h, `${st.kn}까지 견주기`, table(['이름', 'kcal', st.kn], brandRows(st, f.slug)) + `<p class="sub" style="margin-top:8px"><a href="${st.url}">${st.h} 자세히 →</a></p>`) : ''}
+${lb ? section('영양 표시', `${f.serving} · 하루 기준과 견주면`, `<div class="bk-b">${[['na', '나트륨', 'mg'], ['sugar', '당류', 'g'], ['carb', '탄수화물', 'g'], ['fat', '지방', 'g'], ['protein', '단백질', 'g']].filter(([k]) => lb[k] != null).map(([k, n, u]) => `<p><span>${n} <small>${num(lb[k])}${u}</small></span><i><u style="width:${Math.min(100, lb[k] / DAY_VAL[k] * 100).toFixed(0)}%"></u></i><b>${Math.round(lb[k] / DAY_VAL[k] * 100)}%</b></p>`).join('')}</div>`) + section(st.h, `${st.kn}까지 견주기`, table(['이름', 'kcal', st.kn], brandRows(st, f.slug)) + `<p class="sub" style="margin-top:8px"><a href="${st.url}">${st.h} 자세히 →</a></p>`) : ''}
 ${tiny ? '' : section('태우려면', '몸무게별 · 분', table(['운동', '50kg', '60kg', '70kg', '80kg'], burnRows))}
 ${ad()}
 ${same.length ? section(`다른 ${f.cat}`, 'kcal', chips(same.map((x) => ({ label: x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name, value: num(x.kcal), href: foodUrl(x.slug) })))) : ''}
 ${section('이어서 계산하기', null, list((SEOLLAL_SLUGS.has(f.slug) ? [{ href: '/food/seollal/', title: '설 음식 칼로리 한눈에', sub: '떡국·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat(CHUSEOK_SLUGS.has(f.slug) ? [{ href: '/food/chuseok/', title: '추석 음식 칼로리 한눈에', sub: '송편·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat([{ href: '/bmr/', title: '내 하루 필요 칼로리', sub: '이 음식이 하루의 몇 %인지' }, { href: '/exercise/', title: '운동 소모 칼로리표', sub: '몸무게·시간별' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별' }])))}
-<p class="note">${lb ? `${BRAND_SRC}에 제조사가 신고한 값(자료 ${lb.day.replace('-', '년 ').replace(/ 0/, ' ')}월)을 ${f.serving}으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 달라지니 봉지에 적힌 표시가 먼저입니다.` : `${FOODS_ASOF} 기준 대략값입니다. 식당·브랜드·조리법·양에 따라 ±20% 이상 차이 날 수 있으니 정확한 값은 제품 영양성분표를 보세요.`} <a href="/method/">계산 기준 보기</a></p>`;
+<p class="note">${lb ? `${BRAND_SRC}에 ${st.eat ? '실린' : '제조사가 신고한'} 값(자료 ${lb.day.replace('-', '년 ').replace(/ 0/, ' ')}월)을 ${f.serving}으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 달라지니 ${st.eat ? '매장' : '봉지'}에 적힌 표시가 먼저입니다.` : `${FOODS_ASOF} 기준 대략값입니다. 식당·브랜드·조리법·양에 따라 ±20% 이상 차이 날 수 있으니 정확한 값은 제품 영양성분표를 보세요.`} <a href="/method/">계산 기준 보기</a></p>`;
   write(url, shell({ url, title, desc, body, nav: 'food', scripts: ['/js/food.js', '/js/today.js'] }));
 }
 

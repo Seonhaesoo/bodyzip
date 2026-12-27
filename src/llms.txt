@@ -73,3 +73,5 @@
 - [과자 칼로리 순위](https://bodyzip.com/food/snack-rank/): 과자 17가지의 칼로리와 당류
 - [아이스크림 칼로리 순위](https://bodyzip.com/food/icecream-rank/)
 - [음료수 칼로리 순위](https://bodyzip.com/food/drink-rank/)
+- [햄버거 칼로리 순위](https://bodyzip.com/food/burger-rank/): 빅맥·와퍼·싸이버거 등 24가지의 칼로리와 나트륨
+- [카페 음료 칼로리 순위](https://bodyzip.com/food/cafe-rank/): 메가커피·컴포즈·스타벅스 등 24가지의 칼로리와 당류
