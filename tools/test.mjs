@@ -414,6 +414,11 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   ok(phq(1).includes('109') && !phq(0).includes('심한'), '우울 검사 — 9번에 하루라도 답하면 109 안내');
   ok(go('drug', { h: 170, w: 80, ill: 'n' }).big.includes('밖') && !go('drug', { h: 170, w: 80, ill: 'y' }).big.includes('밖'), '비만약 — 27~29.9는 관련 병이 있어야');
   ok(go('choco', { kg: 5, g: 131, kind: 'milk' }).big.includes('경련') && go('choco', { kg: 5, g: 43, kind: 'milk' }).tone === '', '초콜릿 — 60mg/kg, 20mg/kg 아래');
+  { const { EXERCISES: XE } = await import('../data/exercises.mjs'), KC = await import('../engine/kcal.mjs'); ok(C.BURN.every(([s, n, m]) => XE.some((e) => e.slug === s && e.name === n && e.met === m)) && go('burn', { ex: 'walking', kg: 60, min: 30 }).big === String(KC.burn(3, 60, 30)), '운동 칼로리 — 표와 계산기가 같은 값'); }
+  ok(go('hcg', { a: 100, b: 200, t: 48 }).big === '48' && go('hcg', { a: 100, b: 149, t: 48 }).tone === '' && go('hcg', { a: 100, b: 148, t: 48 }).tone === 'warn' && go('hcg', { a: 100, b: 80, t: 48 }).big.includes('줄었'), '피검사 — 두 배 48시간, 49% 경계');
+  ok([[1, '정상'], [1.1, '골감소증'], [2.4, '골감소증'], [2.5, '골다공증 범위']].every(([t, w]) => go('bone', { sg: 'm', t }).big === w), '골밀도 — 1.0·2.5 경계');
+  ok(go('homa', { g: 100, i: 8.1 }).big === '2.00' && Math.abs(C.fib4(50, 40, 36, 200) - 1.6667) < 0.001 && go('fib', { age: 70, ast: 30, alt: 25, plt: 230 }).tone === '', '인슐린 저항성·FIB-4');
+  ok(go('ksleep', { age: 't', night: 9, nap: 1.5 }).tone === 'warn' && go('ksleep', { age: 't', night: 10, nap: 1 }).big.includes('알맞'), '아이 잠 — 1~2세 11시간');
   const { TOOLS } = await import('./tools-list.mjs'), { PAGES } = await import('./pages-calc2.mjs');
   ok(PAGES.every((p) => TOOLS.some((t) => t.url === p.url)) && new Set(TOOLS.map((t) => t.url)).size === TOOLS.length, '새 계산기는 모두 목록에 있고 주소가 겹치지 않는다');
 }

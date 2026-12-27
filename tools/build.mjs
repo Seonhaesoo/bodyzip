@@ -37,7 +37,7 @@ import { buildTemp } from './pages-temp.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as KD from '../engine/kids.mjs';
 import { GUIDES } from '../data/guides.mjs';
-import { buildCalc2 } from './pages-calc2.mjs';
+import { buildCalc2, form as c2form } from './pages-calc2.mjs';
 import { GROUPS, TOOLS, TOP, seasonNow } from './tools-list.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,7 +70,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
-  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고, 이름으로 찾는 계산기 전체 쪽을 열었습니다. 러닝 페이스, 1RM, 생리 예정일, 시험관 출산예정일, 교정 나이, 혈액형, 허리둘레, 단백질, 소아 비만도, 당화혈색소, 신장 수치, 빈혈 수치, 병역 신체등급, 비만약 처방 기준, 우울·불안 자가검사, 강아지 출산일과 초콜릿 계산기를 더했습니다. 혈압·당뇨·콜레스테롤·영양 기준을 2025~2026년에 나온 새 지침과 맞춰 보고, 하루 소금 권고(5g 미만)와 LDL 목표치를 바로잡았습니다.' },
+  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고, 이름으로 찾는 계산기 전체 쪽을 열었습니다. 러닝 페이스, 1RM, 생리 예정일, 시험관 출산예정일, 교정 나이, 혈액형, 허리둘레, 단백질, 소아 비만도, 당화혈색소, 신장 수치, 빈혈 수치, 병역 신체등급, 비만약 처방 기준, 우울·불안 자가검사, 임신 피검사 수치, 골밀도, 인슐린 저항성, 간 섬유화, 아이 잠 시간, 운동 칼로리, 강아지 출산일과 초콜릿 계산기를 더했습니다. 혈압·당뇨·콜레스테롤·영양 기준을 2025~2026년에 나온 새 지침과 맞춰 보고, 하루 소금 권고(5g 미만)와 LDL 목표치를 바로잡았습니다.' },
   { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 배란일은 달력으로, 술 깨는 시각은 곡선으로, 카페인은 막대로 보여 주고, 수면과 물 계산기도 답부터 나옵니다. 물 섭취량 표가 음식에 든 물까지 합친 값이라는 설명을 바로잡았습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
@@ -184,13 +184,13 @@ const FOOT_TOOLS = ['/bmi/', '/kcal-need/', '/food/', '/ovulation/', '/due-date/
 /* 묻는 것이 이어지는 새 계산기로 잇는다 (2026-12-27) — 앞에서부터 처음 맞는 줄 하나만 */
 const NEXT = [
   [/^\/bmi\//, ['/waist/', '/obesity-drug/', '/military-bmi/', '/bmr/']], [/^\/(bmr|kcal-need|macro)\//, ['/protein/', '/waist/', '/food/', '/diet/']], [/^\/(bodyfat|weight|diet)\//, ['/protein/', '/waist/', '/obesity-drug/', '/exercise/']],
-  [/^\/(exercise|steps|heart-rate)\//, ['/pace/', '/1rm/', '/protein/', '/heart-rate/']], [/^\/ovulation\//, ['/period/', '/due-date/', '/due-date/ivf/', '/blood-type/']], [/^\/due-date\/$/, ['/due-date/ivf/', '/blood-type/', '/anemia/', '/pregnancy/']], [/^\/pregnancy\//, ['/anemia/', '/blood-type/', '/due-date/', '/protein/']],
-  [/^\/baby\//, ['/baby/corrected/', '/blood-type/', '/baby/formula/', '/baby/growth/']], [/^\/(kids|child-height)\//, ['/kids/obesity/', '/protein/', '/child-height/', '/kids/']],
-  [/^\/glucose\//, ['/a1c/', '/egfr/', '/waist/', '/cholesterol/']], [/^\/(checkup|bp|cholesterol|ldl|hdl|triglyceride|liver|uric)\//, ['/a1c/', '/egfr/', '/anemia/', '/waist/']],
+  [/^\/(exercise|steps|heart-rate)\//, ['/pace/', '/1rm/', '/protein/', '/heart-rate/']], [/^\/ovulation\//, ['/period/', '/due-date/', '/hcg/', '/due-date/ivf/']], [/^\/due-date\/$/, ['/due-date/ivf/', '/hcg/', '/blood-type/', '/anemia/']], [/^\/pregnancy\//, ['/anemia/', '/blood-type/', '/due-date/', '/protein/']],
+  [/^\/baby\//, ['/baby/corrected/', '/kids/sleep/', '/blood-type/', '/baby/formula/', '/baby/growth/']], [/^\/(kids|child-height)\//, ['/kids/obesity/', '/kids/sleep/', '/child-height/', '/kids/']],
+  [/^\/liver\//, ['/fib-4/', '/alcohol/', '/waist/', '/a1c/']], [/^\/glucose\//, ['/a1c/', '/homa-ir/', '/egfr/', '/waist/']], [/^\/checkup\//, ['/a1c/', '/egfr/', '/anemia/', '/bone-density/']], [/^\/(bp|cholesterol|ldl|hdl|triglyceride|liver|uric)\//, ['/a1c/', '/egfr/', '/anemia/', '/waist/']],
   [/^\/(sleep|caffeine)\//, ['/depression-test/', '/anxiety-test/', '/sleep/', '/caffeine/']], [/^\/pet\//, ['/pet/dog-pregnancy/', '/pet/chocolate/', '/pet/', '/pet/dog-food/']],
 ];
 function nextBox(o) {
-  if (o.bare || typeof o.body !== 'string' || o.body.includes('data-c2=')) return;
+  if (o.bare || typeof o.body !== 'string' || o.body.includes('<h2>비슷한 계산기')) return;
   const n = NEXT.find(([re]) => re.test(o.url || '')); if (!n) return;
   const l = n[1].filter((u) => u !== o.url).map((u) => TOOLS.find((t) => t.url === u)).filter(Boolean).slice(0, o.url.split('/').length > 3 ? 2 : 4); if (l.length < 2) return;
   const box = `<section class="section"><h2>이것도 재 보세요</h2><div class="tls">${l.slice(0, l.length & ~1).map(tbtn).join('')}</div></section>\n`, at = o.body.lastIndexOf('<p class="note">');
@@ -401,20 +401,19 @@ function bmrPage() {
   const rows = [['m', 170, 65], ['m', 175, 75], ['m', 180, 80], ['f', 155, 50], ['f', 160, 55], ['f', 165, 60]].map(([s, h, w]) => { const b = B.bmr(s, h, w, 30); return { cells: [`${s === 'm' ? '남' : '여'} ${h}cm ${w}kg`, num(b), num(B.tdee(b, 'sedentary')), num(B.tdee(b, 'light')), num(B.tdee(b, 'moderate'))] }; });
   const body = `
 ${crumb([['/', '홈'], [null, '기초대사량']])}
-<h1 class="title">기초대사량과 하루 필요 칼로리</h1>
-<p class="meta">Mifflin-St Jeor 식 · 활동량별 · 감량·증량 섭취 칼로리 · 이 기기 안에서만 계산</p>
-<form class="quick live" data-live="bmr" style="margin-top:16px">
-<div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div>
-<div class="ye-grid">
-<label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label>
-<label class="ye-f"><span>나이</span><input data-k="age" type="text" inputmode="numeric" value="30"></label>
-<label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="170"></label>
-<label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="65"></label>
-<label class="ye-f" style="grid-column: span 2"><span>활동량</span><select data-k="act">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${a.label}</option>`).join('')}</select></label>
+<h1 class="title">기초대사량 계산기</h1>
+<p class="meta">하루에 얼마나 먹으면 되는지까지</p>
+<form class="quick live calc c2" data-live="bmr">
+<div class="ye-grid g2">
+<div class="ye-f full"><span>성별</span><select data-k="sex" data-seg="tight" aria-label="성별"><option value="m">남자</option><option value="f">여자</option></select></div>
+<div class="ye-f"><span>나이</span><input data-k="age" type="text" inputmode="numeric" value="30" aria-label="나이"></div>
+<div class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="decimal" value="170" aria-label="키"></div>
+<div class="ye-f full"><span>몸무게 (kg)</span><div class="stepper"><button type="button" data-step="-1" aria-label="몸무게 줄이기">−</button><input data-k="w" type="text" inputmode="decimal" value="65" aria-label="몸무게"><button type="button" data-step="1" aria-label="몸무게 늘리기">+</button></div></div>
+<div class="ye-f full"><span>얼마나 움직이나요</span><select data-k="act" aria-label="활동량">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${a.label}</option>`).join('')}</select></div>
 </div>
-<div class="tiles"><div class="tile"><small>기초대사량</small><span class="num" data-out="bmr"></span></div><div class="tile"><small>하루 필요 (유지)</small><span class="num" data-out="tdee"></span></div><div class="tile"><small>감량 섭취 (−500)</small><span class="num" data-out="lose"></span></div></div>
-<div class="tiles"><div class="tile"><small>증량 섭취 (+300)</small><span class="num" data-out="gain"></span></div><div class="tile"><small>단백질 권장</small><span class="num" data-out="protein"></span></div><div class="tile"><small>BMI</small><span class="num" data-out="bmi"></span></div></div>
-<div class="live-foot"><span>Harris-Benedict 식으로는 기초대사량 <b class="num" data-out="hb"></b>kcal</span><span>감량 섭취는 기초대사량 아래로 내리지 않습니다</span></div>
+<div class="res" aria-live="polite"><small>기초대사량</small><span class="res-big"><b data-out="bmr"></b> kcal</span><p>움직이는 것까지 더하면 하루 <b><span data-out="tdee"></span>kcal</b>를 써요.</p></div>
+<dl class="c2-r"><div><dt>살을 빼려면 (하루)</dt><dd><span data-out="lose"></span>kcal</dd></div><div><dt>살을 찌우려면 (하루)</dt><dd><span data-out="gain"></span>kcal</dd></div><div><dt>단백질</dt><dd data-out="protein"></dd></div><div><dt>BMI</dt><dd data-out="bmi"></dd></div><div><dt>다른 식(해리스-베네딕트)으로</dt><dd><span data-out="hb"></span>kcal</dd></div></dl>
+<div class="c2-w">살을 빼더라도 기초대사량보다 적게 먹지는 마세요.</div>
 ${KEEP}
 </form>
 ${lead('기초대사량(BMR)은 아무것도 하지 않고 누워만 있어도 몸이 쓰는 에너지입니다. 여기에 활동량 계수를 곱한 것이 하루 필요 칼로리(TDEE)이고, 이보다 적게 먹으면 빠지고 많이 먹으면 늘어납니다. 하루 500kcal을 줄이면 한 주에 약 0.5kg이 빠집니다.')}
@@ -428,7 +427,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${section('이어서 계산하기', null, list([{ href: '/macro/', title: '탄단지 계산기', sub: '하루 칼로리를 탄수화물·단백질·지방 g으로' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별 판정' }, { href: '/food/', title: '음식 칼로리 사전', sub: '하루 섭취량을 채우는 음식들' }, { href: '/exercise/', title: '운동 소모 칼로리', sub: '몸무게·시간별' }]))}
 ${NOTE_BMI}`;
-  write('/bmr/', shell({ url: '/bmr/', title: '기초대사량 계산기 — 하루 필요 칼로리와 감량·증량 섭취량', desc: '성별·나이·키·몸무게·활동량을 넣으면 기초대사량(Mifflin-St Jeor)과 하루 필요 칼로리, 감량·증량 섭취 칼로리, 단백질 권장량이 바로 나옵니다.', body, nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/live.js'] }));
+  write('/bmr/', shell({ url: '/bmr/', modified: '2026-12-27', title: '기초대사량 계산기 — 하루 필요 칼로리와 감량·증량 섭취량', desc: '성별·나이·키·몸무게·활동량을 넣으면 기초대사량(Mifflin-St Jeor)과 하루 필요 칼로리, 감량·증량 섭취 칼로리, 단백질 권장량이 바로 나옵니다.', body, nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/live.js'] }));
 }
 
 function bodyfatPage() {
@@ -526,8 +525,9 @@ function exerciseIndex() {
   const rows = EXERCISES.slice().sort((a, b) => b.met - a.met).map((e) => ({ cells: [`<a href="${exUrl(e.slug)}">${e.name}</a>`, String(e.met), num(K.burn(e.met, 60, 30)), num(K.burn(e.met, 60, 60))] }));
   const body = `
 ${crumb([['/', '홈'], [null, '운동 칼로리']])}
-<h1 class="title">운동별 소모 칼로리표</h1>
-<p class="meta">${EXERCISES.length}가지 · 60kg 기준 · 운동을 누르면 몸무게·시간별 표</p>
+<h1 class="title">운동 칼로리 계산기</h1>
+<p class="meta">${EXERCISES.length}가지 운동 · 몸무게와 시간을 바꿔 보세요</p>
+${c2form({ key: 'burn' }, TODAY)}
 ${lead('같은 30분이라도 걷기는 약 95kcal, 달리기는 260kcal, 줄넘기는 350kcal 가까이 씁니다. 운동 강도 지수(MET)에 몸무게와 시간을 곱해 계산하며, 몸무게가 무거울수록 더 많이 태웁니다.')}
 ${list([{ href: '/heart-rate/', title: '존2 심박수 계산기', sub: '나이로 존1~5 · 대화가 되는 정도로 맞추기' }])}
 ${section('강도 순', 'kcal · 60kg', table(['운동', 'MET', '30분', '1시간'], rows))}
@@ -537,7 +537,7 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>살을 빼려면 운동이 먼저인가요?</b> 치킨 한 마리(1,900kcal)를 태우려면 60kg인 사람이 3시간을 넘게 뛰어야 합니다. 감량은 식사 조절이 7, 운동이 3이고, 운동은 근육을 지켜 요요를 막는 역할이 큽니다.</p>
 <p><b>스마트워치 숫자와 다른데요?</b> 기기는 심박수로 추정하고 바디집은 평균 MET로 계산하므로 ±30%쯤 차이 나는 게 보통입니다. 어느 쪽이든 추세를 보는 용도로 쓰세요.</p>
 </div>`)}`;
-  write('/exercise/', shell({ url: '/exercise/', modified: '2026-12-26', title: `운동별 소모 칼로리표 — 걷기·달리기·자전거·수영·헬스 30분·1시간 (${YEAR})`, desc: `걷기·달리기·자전거·수영·등산·줄넘기·헬스 등 ${EXERCISES.length}가지 운동의 소모 칼로리를 MET 기준으로 몸무게·시간별로 정리했습니다.`, body, nav: 'exercise' }));
+  write('/exercise/', shell({ url: '/exercise/', scripts: ['/js/calc2.js'], modified: '2026-12-27', title: `운동 칼로리 계산기 — 걷기·달리기·자전거·수영·헬스 소모 칼로리표 (${YEAR})`, desc: `몸무게와 시간을 넣으면 소모 칼로리가 바로 나옵니다. 걷기·달리기·자전거·수영·등산·줄넘기·헬스 등 ${EXERCISES.length}가지 운동의 소모 칼로리를 MET 기준으로 몸무게·시간별로 정리했습니다.`, body, nav: 'exercise' }));
 }
 
 /* ---------- 물 · 단백질 ---------- */
@@ -634,7 +634,7 @@ ${crumb([['/', '홈'], [null, '출산예정일']])}
 <form class="quick live" data-live="due" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>날짜를 넣으면 바로</span></div><div class="due-mode"><select data-k="mode" data-seg aria-label="계산 방법"><option value="lmp" selected>마지막 생리일로</option><option value="due">병원 예정일로</option></select></div><div class="ye-grid"><label class="ye-f" data-for="lmp"><span>마지막 생리 시작일</span><input data-k="lmp" type="date" value="${D.iso(D.addDays(TODAY, -56))}"></label><label class="ye-f" data-for="lmp"><span>생리주기 (일, 선택)</span><input data-k="len" type="text" inputmode="numeric" maxlength="4" value="28"></label><label class="ye-f" data-for="due" hidden><span>병원에서 알려 준 예정일</span><input data-k="due" type="date"></label></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p><div class="tiles"><div class="tile"><small>출산예정일</small><span class="num" data-out="due"></span></div><div class="tile"><small>오늘 주수</small><span class="num" data-out="week"></span></div><div class="tile"><small>남은 날</small><span class="num" data-out="left"></span></div></div><div class="live-foot"><a data-out="link" href="/due-date/">이 날짜의 주수별 일정 →</a></div><div class="due-plan" data-out="plan" hidden>${table(['주수', '날짜', '이 무렵'], [])}</div></form>
 ${lead('출산예정일은 마지막 생리 시작일에 280일(40주)을 더해 구합니다. 아래에서 날짜를 누르면 그 날짜 기준 주수별 검사 일정과 오늘 몇 주인지가 나옵니다.')}
 <p class="note">주기가 28일보다 길면 그만큼 늦춰서, 짧으면 당겨서 계산해요. <a href="https://www.nhs.uk/pregnancy/finding-out/due-date-calculator/" target="_blank" rel="noopener">영국 국민보건서비스(NHS) 계산기</a>도 28일이 아니면 주기를 바꿔 넣으라고 안내해요. 어디까지나 어림한 날짜라, 병원에서 알려 준 예정일이 있으면 그 날짜가 먼저예요.</p>
-${section('마지막 생리 시작일 고르기', null, `<div class="grid grid-2">${grid12.join('')}</div>`)}
+<details class="more pick"><summary>날짜별 주수 일정표에서 고르기</summary><div class="grid grid-2">${grid12.join('')}</div></details>
 ${ad()}
 ${section('이어서', null, list([{ href: '/pregnancy/week/', title: '임신 주차별 안내', sub: '아기 크기 · 엄마 몸 · 검사' }, { href: '/pregnancy/weight/', title: '임신 중 체중 증가', sub: '임신 전 BMI로 주차별 권장 범위' }, { href: '/baby/', title: '태어난 뒤 — 아기 개월수·예방접종', sub: '생년월일로 접종 날짜 · 100일 · 돌' }, { href: '/baby/formula/', title: '분유 수유량', sub: '신생아 첫 주부터 개월별' }]))}`;
   write('/due-date/', shell({ url: '/due-date/', modified: '2026-12-26', title: '출산예정일 계산기 — 마지막 생리일로 예정일·임신 주수·검사 일정', desc: '마지막 생리 시작일을 넣으면 출산예정일과 오늘 임신 주수, 기형아 검사·정밀 초음파·임신성 당뇨 검사 등 주수별 일정이 나옵니다.', body, nav: 'preg', scripts: ['/js/engine.js', '/js/live.js'] }));
@@ -686,7 +686,7 @@ ${section('어떻게 셈하나요', null, `<div class="doc">
 <p><b>들쭉날쭉할 때</b> 최근 6번 이상의 주기에서 가장 짧은 주기 − 18이 가임기 첫날, 가장 긴 주기 − 11이 마지막 날이에요. 26일과 33일이면 생리 시작 8일째부터 22일째까지입니다. 달마다 달라서 다음 달 날짜는 내지 않아요.</p>
 <p><b>더 좁히고 싶다면</b> 배란 테스트기나 기초체온을 함께 보세요. 주기가 21일보다 짧거나 35일보다 길게 이어지면 산부인과에서 상의하세요.</p>
 </div>`)}
-${section('생리 시작일 고르기', '날짜를 누르면 주기 24~35일별 표가 나와요', `<div class="grid grid-2">${grid12.join('')}</div>`)}
+<details class="more pick"><summary>생리 시작일별 표에서 고르기</summary><div class="grid grid-2">${grid12.join('')}</div></details>
 ${ad()}
 ${section('이어서', null, list([{ href: '/guide/ovulation-irregular/', title: '생리가 불규칙할 때 배란일 찾기', sub: '테스트기·기초체온·점액' }, { href: '/due-date/', title: '출산예정일 계산', sub: '임신했다면' }]))}
 <p class="note">어림한 날짜이며 피임이나 진단에 쓸 수 없습니다. 들쭉날쭉한 주기의 셈법은 <a href="https://cdn.who.int/media/docs/default-source/wpro---documents/countries/philippines/reports/phfphandbook-compressed.pdf?sfvrsn=1b2e1b63_1" target="_blank" rel="noopener">필리핀 보건부 「가족계획 안내서 2023」(세계보건기구 필리핀 사무소 발행)</a> 237~238쪽, 배란이 다음 생리 10~16일 전이라는 것과 주기 21~35일은 <a href="https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/" target="_blank" rel="noopener">NHS</a>, 임신 테스트 시기는 <a href="https://www.nhs.uk/pregnancy/trying-for-a-baby/doing-a-pregnancy-test/" target="_blank" rel="noopener">영국 국민보건서비스(NHS)</a> 안내를 따랐습니다. <a href="/method/">계산 기준 보기</a></p>`;
@@ -1010,7 +1010,7 @@ docs();
 /* noindex 페이지(위젯·약관·조합·날짜별 부가 페이지)는 사이트맵에서 뺀다 */
 const indexable = urls.filter((u) => !NOINDEX.has(u) && !['/terms/', '/privacy/'].includes(u));
 /* 사이트맵 분할 — 구역별 파일 + 인덱스 (색인 속도·구역별 색인 현황 확인용) */
-const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test)\//], ['guide', /.*/]];
+const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test|hcg|bone-density|homa-ir|fib-4)\//], ['guide', /.*/]];
 const smFiles = [];
 for (const [key, re] of SM_GROUPS) {
   const list = indexable.filter((u) => re.test(u) && !smFiles.some((f) => f.set.has(u)));

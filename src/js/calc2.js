@@ -19,7 +19,7 @@
       var q = e.target.closest('.qz'); if (!q) return; q.classList.add('done');
       var n = q.nextElementSibling; while (n && n.classList.contains('done')) n = n.nextElementSibling;
       var all = !f.querySelector('.qz:not(.done)'), to = all ? out : n && n.classList.contains('qz') ? n : null;
-      if (to && !window.BZ_BACK) to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      if (to && !window.BZ_BACK) to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
     });
     var re = f.querySelector('[data-again]'); if (re) re.addEventListener('click', function () { [].forEach.call(f.querySelectorAll('input:checked'), function (i) { i.checked = false; }); [].forEach.call(f.querySelectorAll('.done'), function (q) { q.classList.remove('done'); }); draw(); f.scrollIntoView({ block: 'start' }); });
   }

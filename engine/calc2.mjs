@@ -181,6 +181,54 @@ function choco(v) {
 }
 /* ---------- 마음 검사 ---------- */
 const HELP = '<a href="tel:109">109</a>(자살예방상담) · <a href="tel:1577-0199">1577-0199</a>(정신건강상담), 하루 내내 받아요.';
+/* 임신 초기 피검사(β-hCG) — 48시간에 최소로 느는 폭: 처음 값 1,500 미만 49%, 1,500~3,000 40%, 3,000 초과 33% (AAFP 2019) */
+export const hcgMin = (a) => (a < 1500 ? 0.49 : a <= 3000 ? 0.4 : 0.33);
+function hcg(v) {
+  if (!between(v.a, 1, 500000) || !between(v.b, 0, 500000)) return { bad: '두 번의 피검사 수치를 넣어 주세요. 단위는 mIU/mL이에요.' };
+  if (!between(v.t, 12, 240)) return { bad: '두 검사 사이를 12~240시간으로 넣어 주세요. 이틀이면 48이에요.' };
+  const r = v.b / v.a, two = Math.pow(r, 48 / v.t) - 1, need = hcgMin(v.a), ok = two >= need;
+  if (v.b <= v.a) return { cap: '두 번째 수치가', big: v.b === v.a ? '그대로예요' : '줄었어요', unit: '', tone: 'warn', sub: `${comma(v.a)} → ${comma(v.b)}`, warn: '이 숫자만으로 정해지는 것은 없어요. 병원에 전화해 다시 검사할 날을 잡으세요. 배가 몹시 아프거나 피가 많이 나면 바로 가세요.' };
+  const dbl = v.t * Math.LN2 / Math.log(r), days = dbl / 24, over = v.b > 6000;
+  return { cap: '두 배가 되는 데', big: dbl < 72 ? String(Math.round(dbl)) : r1(days).toFixed(1), unit: dbl < 72 ? '시간' : '일', tone: ok || over ? '' : 'warn', sub: `이틀에 <b>${Math.round(two * 100)}%</b>씩 늘고 있어요. ${ok ? '초기 임신에서 보는 가장 느린 폭보다 빨라요.' : `이 구간에서 보는 가장 느린 폭(${need * 100}%)보다 느려요.`}`, rows: [['이틀 뒤 예상', comma(Math.round(v.b * (1 + two)))], ['이 구간의 최소 폭', `이틀에 ${need * 100}%`]], warn: over ? '6,000을 넘으면 원래 천천히 늘어요. 이때부터는 숫자보다 초음파로 봐요.' : ok ? '잘 늘고 있어도 아기집 자리는 초음파로 봐야 알 수 있어요.' : '느려도 괜찮은 임신이 있고, 이 숫자만으로 정해지지 않아요. 병원에서 다시 재 보세요. 배가 몹시 아프거나 피가 많이 나면 바로 가세요.' };
+}
+/* 골밀도 T점수 — WHO: −1.0 이상 정상, −2.5 초과 −1.0 미만 골감소증, −2.5 이하 골다공증 */
+function bone(v) {
+  if (!between(v.t, 0, 7)) return { bad: 'T점수를 0~7 사이로 넣어 주세요. 빼기 표시는 위에서 고르면 돼요.' };
+  const t = v.sg === 'p' ? v.t : -v.t, k = t <= -2.5 ? 2 : t < -1 ? 1 : 0, sh = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
+  return { cap: `T점수 ${sh(t)}`, big: ['정상', '골감소증', '골다공증 범위'][k], unit: '', tone: k ? 'warn' : '', sub: ['뼈가 튼튼한 편이에요.', `골다공증(−2.5)까지 ${(t + 2.5).toFixed(1)} 남았어요. 지금부터 지키면 돼요.`, '작은 충격에도 부러질 수 있어요. 약으로 줄일 수 있으니 진료를 받으세요.'][k], warn: '허리뼈와 엉덩이뼈 가운데 <b>가장 낮은 값</b>으로 봐요. 생리를 하는 여성과 50세가 안 된 남성은 T점수가 아니라 Z점수로 봐요.' , table: { title: 'T점수 보는 법', head: ['T점수', '뜻'], rows: [['−1.0 이상', '정상'], ['−1.1 ~ −2.4', '골감소증'], ['−2.5 이하', '골다공증']].map((r, i) => Object.assign(r, { on: i === k })) } };
+}
+/* 인슐린 저항성 HOMA-IR = 공복 인슐린 × 공복혈당 ÷ 405. 2.34는 한국 어른(당뇨 없는 사람) 연구값 */
+function homa(v) {
+  if (!between(v.g, 40, 400)) return { bad: '공복혈당을 40~400mg/dL 사이로 넣어 주세요.' };
+  if (!between(v.i, 0.5, 200)) return { bad: '공복 인슐린을 0.5~200μU/mL 사이로 넣어 주세요.' };
+  const h = v.g * v.i / 405, hi = h >= 2.34;
+  return { cap: 'HOMA-IR', big: h.toFixed(2), unit: '', tone: hi ? 'warn' : '', sub: hi ? '한국 어른 연구에서 나온 기준 2.34보다 <b>높아요</b>. 인슐린이 잘 듣지 않는 편이에요.' : '한국 어른 연구에서 나온 기준 2.34보다 <b>낮아요</b>.', warn: hi ? '허리둘레를 줄이고, 밥 먹고 걷고, 근력 운동을 하면 내려가요. 약이 필요한지는 의사와 정하세요.' : '', rows: [['이 혈당에서 2.34가 되는 인슐린', `${r1(2.34 * 405 / v.g)}μU/mL`]] };
+}
+/* 간섬유화 FIB-4 = 나이 × AST ÷ (혈소판[10⁹/L] × √ALT). 1.3(65세부터 2.0) 미만 낮음, 2.67 초과 높음 */
+export const fib4 = (age, ast, alt, plt) => age * ast / (plt * Math.sqrt(alt));
+function fib(v) {
+  if (!between(v.age, 18, 110)) return { bad: '나이를 18~110세로 넣어 주세요.' };
+  if (!between(v.ast, 3, 3000) || !between(v.alt, 3, 3000)) return { bad: 'AST와 ALT를 3~3,000 사이로 넣어 주세요.' };
+  if (!between(v.plt, 10, 1500)) return { bad: '혈소판은 천 단위로 넣어 주세요. 결과표에 250이나 250,000이라고 적혀 있으면 250이에요.' };
+  const f = fib4(v.age, v.ast, v.alt, v.plt), lo = v.age >= 65 ? 2 : 1.3, k = f > 2.67 ? 2 : f >= lo ? 1 : 0;
+  return { cap: 'FIB-4', big: f.toFixed(2), unit: '', tone: k ? 'warn' : '', sub: ['간이 굳었을 가능성이 <b>낮은 편</b>이에요.', '이 숫자만으로는 알기 어려운 <b>가운데 구간</b>이에요. 간 탄력도 검사(파이브로스캔)를 물어보세요.', '간이 굳었는지 확인해야 하는 <b>높은 구간</b>이에요. 소화기내과에 가 보세요.'][k], warn: v.age < 35 ? '35세가 안 되면 이 계산이 잘 맞지 않아요.' : '감기나 약, 술 때문에 AST·ALT가 잠깐 올랐을 때는 높게 나와요. 나은 뒤에 다시 넣어 보세요.', rows: [['낮음', `${lo.toFixed(1)} 미만${v.age >= 65 ? ' (65세부터)' : ''}`], ['가운데', `${lo.toFixed(1)}~2.67`], ['높음', '2.67 초과']] };
+}
+/* 아이 잠 — 미국수면의학회 2016, 낮잠 포함 하루 합계 */
+export const KSLEEP = [['i', '4~12개월', 12, 16, 6.5, 2], ['t', '1~2세', 11, 14, 7, 1], ['p', '3~5세', 10, 13, 7, 0], ['s', '6~12세', 9, 12, 7, 0], ['h', '13~18세', 8, 10, 7, 0]];
+function ksleep(v) {
+  if (!between(v.night, 0, 16) || !between(v.nap, 0, 12) || v.night + v.nap > 24) return { bad: '밤잠은 0~16시간, 낮잠은 0~12시간으로 넣어 주세요.' };
+  const g = KSLEEP.find((x) => x[0] === v.age), s = r1(v.night + v.nap), k = s < g[2] ? -1 : s > g[3] ? 1 : 0, clock = (h) => { const m = Math.round((((7 - h) % 24) + 24) % 24 * 60); const hh = Math.floor(m / 60); return `${hh >= 18 ? '저녁' : hh >= 12 ? '낮' : '밤'} ${hh % 12 || 12}시${m % 60 ? ` ${m % 60}분` : ''}`; };
+  const lo = g[2] - v.nap, hi = g[3] - v.nap;
+  return { cap: `${g[1]} · 하루 ${s}시간`, big: k < 0 ? `${r1(g[2] - s)}시간 모자라요` : k > 0 ? '조금 많이 자요' : '알맞게 자요', unit: '', tone: k < 0 ? 'warn' : '', sub: `이 나이에는 낮잠까지 더해 하루 <b>${g[2]}~${g[3]}시간</b>을 권해요.`, warn: k > 0 ? '크느라 많이 자는 날도 있어요. 깨워도 축 처지거나 먹지 않으면 소아과에 가 보세요.' : '', rows: lo > 4 && hi < 16 ? [['아침 7시에 일어난다면', `${clock(hi)} ~ ${clock(lo)}에 재우기`]] : [] };
+}
+/* 운동 소모 칼로리 — 값은 data/exercises.mjs 와 같아야 한다(test.mjs 에서 맞춰 봄) */
+export const BURN = [['walking', '걷기 (보통, 시속 4km)', 3], ['brisk-walking', '빠르게 걷기 (시속 5.6km)', 4.3], ['stairs', '계단 오르기', 8], ['running-8', '달리기 (시속 8km)', 8.3], ['running-10', '달리기 (시속 10km)', 9.8], ['jogging', '조깅 (시속 6.5km)', 6], ['cycling', '자전거 (보통, 시속 16~19km)', 6.8], ['spinning', '스피닝 · 실내 자전거 (격렬)', 8.5], ['swimming', '수영 (자유형, 보통)', 5.8], ['hiking', '등산', 6], ['jump-rope', '줄넘기 (보통)', 11], ['aerobics', '에어로빅 · 홈트 (고강도)', 7.3], ['hiit', '크로스핏 · 인터벌', 8], ['weight', '헬스 (웨이트, 보통)', 3.5], ['weight-hard', '헬스 (웨이트, 격렬)', 6], ['squat', '스쿼트 · 맨몸 운동 (보통)', 5], ['pilates', '필라테스', 3], ['yoga', '요가 (하타)', 2.5], ['stretching', '스트레칭', 2.3], ['soccer', '축구', 7], ['basketball', '농구', 6.5], ['badminton', '배드민턴', 5.5], ['tennis', '테니스', 7.3], ['table-tennis', '탁구', 4], ['golf', '골프 (걸어서)', 4.8], ['bowling', '볼링', 3], ['dance', '춤 (댄스, 보통)', 5], ['kickboxing', '킥복싱 · 복싱 (샌드백)', 7.5], ['skating', '인라인 · 스케이트', 7], ['skiing', '스키 · 보드', 7], ['cleaning', '청소 (집안일)', 3.3]];
+function burn(v) {
+  if (!between(v.kg, 20, 250)) return { bad: '몸무게를 20~250kg 사이로 넣어 주세요.' };
+  if (!between(v.min, 1, 1440)) return { bad: '시간을 1~1,440분 사이로 넣어 주세요.' };
+  const e = BURN.find((x) => x[0] === v.ex), k = e[2] * 3.5 * v.kg / 200 * v.min, near = ['walking', 'running-8', 'cycling', 'swimming', 'stairs', 'jump-rope'].filter((s) => s !== v.ex).slice(0, 5).map((s) => BURN.find((x) => x[0] === s));
+  return { cap: `${e[1]} ${Math.round(v.min)}분`, big: comma(Math.round(k)), unit: 'kcal', sub: `밥 ${r1(k / 300)}공기만큼이에요. 이만큼 써서 살 1kg을 빼려면 ${comma(Math.ceil(7700 / k))}번 해야 해요.`, table: { title: '같은 칼로리를 다른 운동으로', head: ['운동', '시간'], rows: near.map((x) => [x[1], `${Math.round(k / (x[2] * 3.5 * v.kg / 200))}분`]) } };
+}
 export const PHQ_Q = ['일 또는 여가 활동을 하는 데 흥미나 즐거움을 느끼지 못함', '기분이 가라앉거나, 우울하거나, 희망이 없음', '잠이 들거나 계속 잠을 자는 것이 어려움, 또는 잠을 너무 많이 잠', '피곤하다고 느끼거나 기운이 거의 없음', '입맛이 없거나 과식을 함', '자신을 부정적으로 봄 — 혹은 자신이 실패자라고 느끼거나 자신 또는 가족을 실망시킴', '신문을 읽거나 텔레비전 보는 것과 같은 일에 집중하는 것이 어려움', '다른 사람들이 주목할 정도로 너무 느리게 움직이거나 말을 함. 또는 반대로 평상시보다 많이 움직여서, 너무 안절부절 못하거나 들떠 있음', '자신이 죽는 것이 더 낫다고 생각하거나 어떤 식으로든 자신을 해칠 것이라고 생각함'];
 export const GAD_Q = ['초조하거나 불안하거나 조마조마하게 느낀다', '걱정하는 것을 멈추거나 조절할 수가 없다', '여러 가지 것들에 대해 걱정을 너무 많이 한다', '편하게 있기가 어렵다', '너무 안절부절못해서 가만히 있기가 힘들다', '쉽게 짜증이 나거나 쉽게 성을 내게 된다', '마치 끔찍한 일이 생길 것처럼 두렵게 느껴진다'];
 const answers = (v, n) => { const a = []; for (let i = 1; i <= n; i++) if (/^[0-3]$/.test(v['q' + i])) a.push(+v['q' + i]); return a; };
@@ -212,6 +260,12 @@ export const CALCS = {
   drug: { run: drug, fields: [['h', '키 (cm)', 'num', '165'], ['w', '몸무게 (kg)', 'step', '78', 1], ['ill', '고혈압·당뇨·고지혈증·수면무호흡·심장병이 있나요', 'seg', 'n', [['n', '없어요'], ['y', '있어요']]]] },
   protein: { run: protein, fields: [['w', '몸무게 (kg)', 'step', '60', 1], ['act', '어떤 편인가요', 'seg', 'base', [['base', '보통'], ['gym', '근력 운동'], ['old', '65세 이상']]]] },
   obesity: { run: obesity, kids: true, fields: [['sex', '성별', 'seg', 'm', [['m', '남자아이'], ['f', '여자아이']]], ['birth', '생일', 'date', -3650], ['h', '키 (cm)', 'num', '140'], ['w', '몸무게 (kg)', 'step', '38', 1]] },
+  hcg: { run: hcg, fields: [['a', '첫 번째 수치', 'num', '120'], ['b', '두 번째 수치', 'num', '260'], ['t', '두 검사 사이 (시간)', 'step', '48', 12]] },
+  bone: { run: bone, fields: [['sg', 'T점수 앞에', 'seg', 'm', [['m', '− 빼기'], ['p', '+ 또는 없음']]], ['t', 'T점수', 'step', '1.8', 0.1]] },
+  homa: { run: homa, fields: [['g', '공복혈당 (mg/dL)', 'step', '100', 1], ['i', '공복 인슐린 (μU/mL)', 'step', '8', 1]] },
+  fib: { run: fib, fields: [['age', '나이', 'num', '52'], ['plt', '혈소판 (천)', 'num', '230'], ['ast', 'AST', 'num', '38'], ['alt', 'ALT', 'num', '45']] },
+  ksleep: { run: ksleep, fields: [['age', '나이', 'sel', 't', KSLEEP.map((x) => [x[0], x[1]])], ['night', '밤잠 (시간)', 'step', '9', 0.5], ['nap', '낮잠 (시간)', 'step', '1.5', 0.5]] },
+  burn: { run: burn, fields: [['ex', '무슨 운동', 'sel', 'walking', BURN.map((x) => [x[0], x[1]])], ['kg', '몸무게 (kg)', 'step', '60', 1], ['min', '시간 (분)', 'step', '30', 10]] },
   choco: { run: choco, fields: [['kg', '강아지 몸무게 (kg)', 'step', '5', 1], ['kind', '무슨 초콜릿', 'sel', 'milk', CHOCO.map((x) => [x[0], x[1]])], ['g', '먹은 양 (g)', 'step', '30', 5]] },
   phq: { run: phq, quiz: PHQ_Q, fields: PHQ_Q.map((q, i) => ['q' + (i + 1), q, 'ans', '']) },
   gad: { run: gad, quiz: GAD_Q, fields: GAD_Q.map((q, i) => ['q' + (i + 1), q, 'ans', '']) },

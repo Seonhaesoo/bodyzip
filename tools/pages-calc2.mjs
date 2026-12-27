@@ -92,6 +92,32 @@ export const PAGES = [
       { h: '5kg 강아지라면', t: T(['종류', '증상이 나올 양', '심장이 위험한 양'], C.CHOCO.slice(0, 4).map(([, n, m]) => [n, `${Math.round(100 / m)}g부터`, `${Math.round(200 / m)}g부터`])), note: '색이 진할수록 위험해요. 화이트 초콜릿에는 거의 없지만 기름이 많아 배탈이 날 수 있어요.' },
       { h: '함께 조심할 것', p: ['포도와 건포도, 양파와 마늘, 자일리톨 껌은 적은 양도 위험해요. 먹었다면 바로 병원에 전화하세요.'] }],
     src: `초콜릿 1g에 든 양과 증상이 나오는 양은 ${A('https://www.merckvetmanual.com/toxicology/food-hazards/chocolate-toxicosis-in-animals', '머크 수의학 매뉴얼')}입니다(몸무게 1kg에 20mg부터 가벼운 증상, 40~50mg 심장, 60mg 경련).` },
+  { key: 'hcg', url: '/hcg/', nav: 'preg', og: 'preg', noDyn: true, h1: '임신 피검사 수치 계산기', title: '피검사 수치 더블링 계산기 — hCG가 두 배 되는 시간, 이틀 뒤 예상', desc: '임신 초기 피검사(hCG) 수치 두 개와 사이 시간을 넣으면 두 배가 되는 시간과 이틀 뒤 예상 수치가 나옵니다. 처음 수치에 따라 이틀에 최소 33~49% 느는 것을 봅니다.',
+    meta: '1차와 2차 수치를 넣으세요', more: [
+      { h: '이틀에 이만큼은 늘어요', t: T(['처음 수치', '가장 느려도'], [['1,500보다 낮음', '49%'], ['1,500~3,000', '40%'], ['3,000보다 높음', '33%']]), note: '정상 임신 100명 가운데 99명은 이보다 빨리 늘어요. 꼭 두 배가 되지 않아도 괜찮아요.' },
+      { h: '알아 둘 것', p: ['같은 병원에서 잰 수치끼리 비교하세요. 검사 기계마다 숫자가 달라요.', '한 번 잰 숫자가 높고 낮은 것은 큰 뜻이 없어요. 사람마다 아주 달라요.', '배가 한쪽만 몹시 아프거나, 피가 많이 나거나, 어지러우면 숫자와 상관없이 바로 병원에 가세요.'] }],
+    src: `늘어나는 폭은 ${A('https://www.aafp.org/pubs/afp/issues/2019/0201/p166.html', '미국가정의학회 임신 초기 출혈 안내(2019)')}입니다.` },
+  { key: 'bone', url: '/bone-density/', nav: 'checkup', og: 'checkup', h1: '골밀도 T점수 보기', title: '골밀도 수치 T-score 보는 법 — 골다공증 −2.5, 골감소증 −1.0 기준', desc: '골밀도 검사 결과지의 T점수를 넣으면 정상, 골감소증, 골다공증 가운데 어디인지 나옵니다. T점수와 Z점수의 다른 점, 무료로 검사받는 나이도 정리했습니다.',
+    meta: '결과지의 T-score를 그대로 넣으세요', more: [
+      { h: 'T점수와 Z점수', t: T(['', '누구와 견주나', '누가 보나'], [['T점수', '뼈가 가장 튼튼한 젊은 사람', '폐경한 여성, 50세부터 남성'], ['Z점수', '같은 나이, 같은 성별', '폐경 전 여성, 젊은 남성, 아이']]) },
+      { h: '무료로 재는 나이', p: ['국가건강검진에서 <b>54세·60세·66세 여성</b>은 골밀도 검사를 그냥 받을 수 있어요.'] },
+      { h: '뼈를 지키려면', p: ['빠르게 걷기처럼 발에 무게가 실리는 운동과 근력 운동을 하세요.', '우유·멸치·두부로 칼슘을 챙기고, 하루 10~20분 햇볕을 쬐세요.', '집 안에서 넘어지지 않게 욕실 바닥과 문턱을 살피세요.'] }],
+    src: `기준은 ${A('https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=1738', '질병관리청 국가건강정보포털 골다공증')}(세계보건기구 기준), 검진 나이는 ${A('https://www.korea.kr/news/reporterView.do?newsId=148939799', '대한민국 정책브리핑')}입니다.` },
+  { key: 'homa', url: '/homa-ir/', nav: 'checkup', og: 'checkup', h1: '인슐린 저항성 계산기', title: '인슐린 저항성 계산기 HOMA-IR — 공복혈당과 공복 인슐린으로', desc: '공복혈당과 공복 인슐린을 넣으면 인슐린 저항성 지수(HOMA-IR)가 바로 나옵니다. 한국 어른 연구에서 나온 기준 2.34와 견주어 보고, 낮추는 방법도 볼 수 있습니다.',
+    meta: '공복 인슐린은 병원에서 따로 재 달라고 해야 해요', more: [
+      { h: '이게 뭔가요', p: ['인슐린은 피 속 당을 몸 곳곳으로 넣어 주는 일을 해요. 잘 듣지 않으면 몸이 인슐린을 더 많이 만들어요.', '그래서 <b>혈당은 정상인데 인슐린만 높은</b> 때를 먼저 찾아낼 수 있어요.'] },
+      { h: '낮추려면', p: ['밥 먹고 10~15분 걸으세요.', '일주일에 두 번은 근력 운동을 하세요. 근육이 당을 가장 많이 써요.', '허리둘레를 줄이고, 단 음료를 끊으세요.'] }],
+    src: `HOMA-IR = 공복혈당(mg/dL) × 공복 인슐린(μU/mL) ÷ 405. 2.34는 당뇨병이 없는 한국 어른 연구(Lee 등, 2006)에서 나온 값이고 나라가 정한 기준은 아닙니다. 연구마다 2.2~3.2로 다릅니다.` },
+  { key: 'fib', url: '/fib-4/', nav: 'checkup', og: 'checkup', h1: '간 섬유화 FIB-4 계산기', title: 'FIB-4 계산기 — 간수치와 혈소판으로 보는 간 섬유화 (지방간·간경화)', desc: '나이와 AST, ALT, 혈소판을 넣으면 간이 굳었을 가능성을 보는 FIB-4 지수가 나옵니다. 1.3 미만은 낮음, 2.67 초과는 높음이며 65세부터는 2.0으로 봅니다.',
+    meta: '지방간이 있다면 한번 넣어 보세요', more: [
+      { h: '숫자는 어디에 있나요', p: ['AST와 ALT는 건강검진 결과표에 있어요. 혈소판은 병원 피검사(CBC)의 PLT예요.', '혈소판이 230,000이라고 적혀 있으면 <b>230</b>을 넣으세요.'] },
+      { h: '왜 보나요', p: ['간은 굳어 가도 아프지 않아요. 간수치가 정상이어도 섬유화가 있을 수 있어요.', '낮은 구간이면 보통 1~3년 뒤에 다시 보고, 높으면 초음파나 탄력도 검사로 확인해요.'] }],
+    src: `FIB-4 = 나이 × AST ÷ (혈소판 × √ALT). 구간은 ${A('https://doi.org/10.3350/cmh.2024.0506', '대한간학회 비침습 간섬유화 검사 지침(2024)')}과 ${A('https://aasld.org/liver-fellow-network/core-series/clinical-pearls/spare-me-jab-noninvasive-assessment-patients-masld', '미국간학회 안내')}를 보았습니다.` },
+  { key: 'ksleep', url: '/kids/sleep/', nav: 'baby', og: 'kids', h1: '아이 잠 시간 계산기', title: '아기·어린이 수면시간 — 나이별 권장 시간과 재우는 시각 계산기', desc: '아이 나이와 밤잠, 낮잠 시간을 넣으면 충분히 자는지, 몇 시간 모자란지, 몇 시에 재우면 되는지 나옵니다. 4개월부터 18세까지 나이별 권장 수면시간표도 있습니다.',
+    meta: '낮잠까지 더한 하루 시간으로 봐요', more: [
+      { h: '나이별 권장 시간', t: T(['나이', '하루 (낮잠 포함)', '아침 7시에 깨려면'], C.KSLEEP.map((g) => [g[1], `${g[2]}~${g[3]}시간`, ['낮잠에 따라', '낮잠에 따라', '저녁 6~9시', '저녁 7~10시', '밤 9~11시'][['i', 't', 'p', 's', 'h'].indexOf(g[0])]])), note: '4개월이 안 된 아기는 아기마다 아주 달라 정해진 시간이 없어요.' },
+      { h: '잘 재우려면', p: ['날마다 같은 순서로 재우세요. 씻기, 책 읽기, 불 끄기면 충분해요.', '자기 한 시간 전에는 화면을 끄세요.', '주말에도 일어나는 시각은 한 시간 넘게 바꾸지 마세요.'] }],
+    src: `미국수면의학회 권고(2016)입니다. ${A('https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308/', '원문')} · ${A('https://www.cdc.gov/sleep/about/', '미국 질병통제예방센터')}` },
   { key: 'phq', url: '/depression-test/', nav: 'all', og: 'checkup', noDyn: true, h1: '우울증 자가검사 (PHQ-9)', title: '우울증 테스트 — PHQ-9 자가진단 9문항, 바로 나오는 점수와 뜻', desc: '지난 2주를 떠올리며 아홉 가지 질문에 답하면 점수와 뜻이 바로 나옵니다. 국가건강검진에서 쓰는 우울증 선별검사(PHQ-9)이며, 답은 어디에도 저장되지 않습니다.',
     meta: '지난 2주 동안 이런 문제로 얼마나 자주 힘들었나요? · 답은 저장하지 않아요', opts: ['전혀 없음', '며칠 동안', '7일 이상', '거의 매일'], more: [
       { h: '점수 보는 법', t: T(['점수', '뜻'], [['0~4점', '우울 증상이 거의 없음'], ['5~9점', '가벼운 우울 증상'], ['10~19점', '중간 정도 우울 증상 의심'], ['20점부터', '심한 우울 증상 의심']]), note: '아홉 번째 질문에 하루라도 해당되면 점수와 상관없이 도움을 받아야 해요.' },
@@ -122,14 +148,14 @@ export function buildCalc2(ctx) {
   const { write, shell, crumb, section, TODAY } = ctx;
   const tbl = (t) => `<div class="tbl c2-x"><table><thead><tr>${t.head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   for (const p of PAGES) {
-    const me = TOOLS.find((t) => t.url === p.url), near = TOOLS.filter((t) => t.group === me.group && t.url !== p.url).slice(0, 6);
+    const me = TOOLS.find((t) => t.url === p.url), grp = TOOLS.filter((t) => t.group === me.group), gi = grp.indexOf(me), near = [...grp.slice(gi + 1), ...grp.slice(0, gi)].slice(0, 6);
     const body = `
 ${crumb([['/', '홈'], ['/all/#' + me.group, { body: '몸무게·체형', eat: '먹기', move: '운동', preg: '임신', baby: '아기·아이', check: '검진·건강', life: '마음·생활', pet: '반려동물' }[me.group]], [null, me.name]])}
 <h1 class="title">${p.h1}</h1>
 <p class="meta">${p.meta}</p>
 ${form(p, TODAY)}
 ${p.more.map((m) => section(m.h, null, `${m.t ? tbl(m.t) : ''}${m.p ? `<ul class="c2-l">${m.p.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}${m.note ? `<p class="sub">${m.note}</p>` : ''}`)).join('\n')}
-${section('비슷한 계산기', null, `<div class="tls">${near.map((t) => `<a class="tl" href="${t.url}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`).join('')}</div>`)}
+${section('비슷한 계산기', null, `<div class="tls">${near.slice(0, near.length & ~1).map((t) => `<a class="tl" href="${t.url}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`).join('')}</div>`)}
 <p class="note">${p.src} 참고용이며 진단이나 치료를 대신하지 않습니다.</p>`;
     write(p.url, shell({ url: p.url, nav: p.nav, og: p.og, modified: '2026-12-27', title: p.title, desc: p.desc, body, noDyn: p.noDyn, dynMid: 1, scripts: [...(C.CALCS[p.key].kids ? ['/js/engine.js'] : []), '/js/calc2.js'] }));
   }

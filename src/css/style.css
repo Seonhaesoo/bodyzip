@@ -719,3 +719,5 @@ details.more { margin-top: 4px; } details.more > summary { display: inline-flex;
 .c2 .tbl td b { white-space: nowrap; color: var(--ink); }
 @media (max-width: 430px) { .hdr .brand svg { display: none; } }
 .c2-q .lnk { min-height: 44px; align-self: center; }
+.pick { margin-top: 18px; } .pick > summary { min-height: 44px; display: flex; align-items: center; }
+.qz, .c2-q [data-out="c2"] { scroll-margin-block: 24px 90px; }
