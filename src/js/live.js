@@ -446,10 +446,10 @@
       var b = dateOf(box, 'birth'); if (!b) return;
       var t = today(), days = M.diffDays(b, t), ics = box.querySelector('[data-out="ics"]'), link = box.querySelector('[data-out="link"]');
       if (days < 0) { out(box, 'age', '아직 태어나기 전'); out(box, 'next', '—'); out(box, 'hw', '—'); if (ics) ics.hidden = true; return; }
-      out(box, 'age', Math.floor(days / 7) + '주 (' + num(days) + '일)');
+      out(box, 'age', '지금 태어난 지 ' + Math.floor(days / 7) + '주 (' + num(days) + '일)예요.');
       var rows = []; M.petVaccineDates(kind, b).forEach(function (v) { v.doses.forEach(function (d) { rows.push({ n: v.name, d: d.date }); }); }); rows.sort(function (a, c) { return a.d - c.d; });
       var nx = null; for (var i = 0; i < rows.length; i++) if (rows[i].d >= t) { nx = rows[i]; break; }
-      out(box, 'next', nx ? nx.n.split(' (')[0] + ' · ' + M.fmtShort(nx.d) : '연간 추가 접종만'); out(box, 'hw', M.fmt(M.heartwormStart(b)));
+      out(box, 'next', nx ? M.fmtShort(nx.d) + ' ' + nx.n.split(' (')[0] : '해마다 추가 접종만'); out(box, 'hw', M.fmt(M.heartwormStart(b)));
       if (link) { if (days <= 365) { link.href = '/pet/' + kind + '-vaccine/' + M.iso(b) + '/'; link.textContent = M.fmt(b) + '생 일정 표 →'; } else { link.href = '/pet/' + kind + '-vaccine/'; link.textContent = '일정 표는 최근 1년생만 →'; } }
       if (ics && M.petIcs) { if (days <= 365) { ics.hidden = false; ics.href = '/pet/' + kind + '-vaccine/' + M.iso(b) + '/vaccines.ics'; ics.removeAttribute('download'); } else blobLink(ics, M.petIcs(kind, b), name + ' 예방접종 ' + M.iso(b) + '.ics'); }
     });

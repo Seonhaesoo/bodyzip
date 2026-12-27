@@ -36,7 +36,7 @@
       var g = B.growthCheck ? B.growthCheck('weight', sex, mo, kg) : null;
       if (g && g.pct != null) tips.push('생후 ' + mo + '개월 ' + (sex === 'f' ? '여아' : '남아') + ' ' + kg + 'kg은 또래 몸무게 ' + g.pct + '백분위입니다. <a href="/baby/percentile/">성장 백분위 자세히 →</a>');
     }
-    $('dp-tips').innerHTML = tips.map(function (t) { return '<div class="callout">' + t + '</div>'; }).join('');
+    $('dp-tips').innerHTML = tips.map(function (t) { return '<p class="sub">' + t + '</p>'; }).join('');
   }
   Array.prototype.forEach.call(document.querySelectorAll('#dp-form input, #dp-form select'), function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
   $('dp-form').addEventListener('submit', function (e) { e.preventDefault(); calc(); });

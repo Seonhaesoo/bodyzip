@@ -124,7 +124,7 @@ ${NOTE('RER = 70 × 몸무게(kg)^0.75 와 상태 계수는 세계소동물수�
 
   /* ---------- 예방접종 (생일별, 최근 1년) ---------- */
   const vacUrl = (kind, dt) => `/pet/${kind}-vaccine/${D.iso(dt)}/`;
-  const vacForm = (kind, dt) => `<form class="quick live" data-live="petvac" data-kind="${kind}" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>생일을 바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>${kindName(kind)} 생년월일</span><input data-k="birth" type="date" value="${D.iso(dt)}"></label></div><div class="tiles"><div class="tile"><small>지금</small><span class="num" data-out="age"></span></div><div class="tile"><small>다음 접종</small><span class="num" data-out="next"></span></div><div class="tile"><small>심장사상충 예방 시작</small><span class="num" data-out="hw"></span></div></div><div class="live-foot"><a data-out="link" href="/pet/${kind}-vaccine/">일정 표 →</a><a data-out="ics" href="/pet/${kind}-vaccine/">캘린더 파일(.ics) 받기 →</a></div></form>`;
+  const vacForm = (kind, dt) => `<form class="quick live calc c2" data-live="petvac" data-kind="${kind}" style="margin-top:14px"><label class="ye-f"><span>${kindName(kind)} 생일</span><input data-k="birth" type="date" value="${D.iso(dt)}"></label><div class="res" aria-live="polite"><small>다음 접종</small><div class="res-big"><b data-out="next"></b></div><p data-out="age"></p></div><dl class="c2-r"><div><dt>심장사상충 예방 시작</dt><dd data-out="hw"></dd></div></dl><div class="live-foot"><a data-out="link" href="/pet/${kind}-vaccine/">일정 표 →</a><a data-out="ics" href="/pet/${kind}-vaccine/">캘린더 파일(.ics) 받기 →</a></div></form>`;
   const dates = []; for (let k = 365; k >= 0; k--) dates.push(D.addDays(TODAY, -k));
   for (const kind of ['dog', 'cat']) {
     for (const birth of dates) {
