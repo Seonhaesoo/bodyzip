@@ -9,7 +9,7 @@
   c.fields.forEach(function (x) { if (x[2] === 'date') { var e = el(x[0]); if (e && e.value === e.defaultValue) e.value = E.isoOf(E.plus(today, x[3])); if (e && !e.hasAttribute('data-later')) e.max = E.isoOf(today); } });
   if (key === 'milk' && el('hour').value === '9') el('hour').value = String(now.getHours());
   function draw() {
-    c.fields.forEach(function (x) { var s = x[5] && x[5].show; if (s) el(x[0]).closest('.ye-f').hidden = get(s[0]) !== s[1]; });
+    c.fields.forEach(function (x) { var s = x[5] && x[5].show; if (s) el(x[0]).closest('.ye-f').hidden = s.slice(1).indexOf(get(s[0])) < 0; });
     out.innerHTML = E.draw(c.run(E.readVals(key, get), today, window.Bodyzip));
   }
   f.addEventListener('input', draw); f.addEventListener('change', draw);
@@ -24,6 +24,8 @@
     });
     var re = f.querySelector('[data-again]'); if (re) re.addEventListener('click', function () { [].forEach.call(f.querySelectorAll('input:checked'), function (i) { i.checked = false; }); [].forEach.call(f.querySelectorAll('.done'), function (q) { q.classList.remove('done'); }); draw(); f.scrollIntoView({ block: 'start' }); });
   }
+  /* 다른 검사 항목을 고르면 앞 숫자를 비운다 */
+  if (key === 'cbc') el('item').addEventListener('change', function () { el('val').value = ''; draw(); });
   window.addEventListener('pageshow', draw);
   draw();
 })();

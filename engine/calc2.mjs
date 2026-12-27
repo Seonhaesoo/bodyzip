@@ -293,6 +293,38 @@ function avg(v) {
   const cmp = (a, b, u, up, dn) => { const d = r1(a - b); return d === 0 ? '평균과 같아요' : `평균보다 ${Math.abs(d)}${u} ${d > 0 ? up : dn}`; }, has = isFinite(v.h);
   return { cap: `${who} 평균`, big: `${h.toFixed(1)}cm<br>${w.toFixed(1)}kg`, unit: '', tone: '', sub: '', rows: [...(has ? [['내 키', cmp(v.h, h, 'cm', '커요', '작아요')]] : []), ...(isFinite(v.w) ? [['내 몸무게', cmp(v.w, w, 'kg', '무거워요', '가벼워요')]] : []), ['평균 키와 몸무게의 BMI', (w / (h / 100) ** 2).toFixed(1)], ...(has && isFinite(v.w) ? [['내 BMI', (v.w / (v.h / 100) ** 2).toFixed(1)]] : [])] };
 }
+/* ---------- 혈액검사 결과 보기 ---------- 질병관리청 국가건강정보포털 「총혈구검사」「임상 화학 검사」의 성인 참고범위. [키, 이름, 단위, [남 아래, 위], [여 아래, 위], 높을 때, 낮을 때, 묶음]. 혈당·콜레스테롤·간수치·혈색소·요산은 검진 기준이 따로 있어 그 쪽으로 보낸다 */
+export const BLOOD = [
+  ['wbc', '백혈구 (WBC)', '/µL', [4000, 10000], 0, '감염, 염증, 다친 뒤, 심한 운동이나 스트레스, 임신 때 높아질 수 있어요. 드물게 혈액암에서도 높아요.', '심한 감염, 영양 부족, 약, 항암치료, 혈액 질환에서 낮아질 수 있어요.', '혈구'],
+  ['neu', '호중구', '%', [40, 72], 0, '감염, 염증, 스테로이드 약에서 높아질 수 있어요.', '골수 질환, 약, 항암치료, 심한 감염에서 낮아질 수 있어요.', '혈구'],
+  ['lym', '림프구', '%', [20, 45], 0, '바이러스 감염, 간염, 결핵에서 높아질 수 있어요. 드물게 혈액암에서도 높아요.', '자가면역질환, 영양 부족, 면역억제제에서 낮아질 수 있어요.', '혈구'],
+  ['eos', '호산구', '%', [0, 7], 0, '알레르기, 피부질환, 기생충 감염에서 높아질 수 있어요.', '', '혈구'],
+  ['rbc', '적혈구 (RBC)', '백만/µL', [4.2, 5.4], [3.8, 5.2], '탈수, 흡연, 폐질환에서 높아질 수 있어요.', '출혈, 빈혈, 만성질환에서 낮아질 수 있어요.', '혈구'],
+  ['hct', '적혈구 용적률 (Hct)', '%', [41, 51], [36, 45], '탈수, 흡연, 폐질환에서 높아질 수 있어요.', '빈혈에서 낮아져요. 임신 중에도 낮아질 수 있어요.', '혈구'],
+  ['mcv', '적혈구 크기 (MCV)', 'fL', [80, 96], 0, '비타민 B12·엽산 부족, 술, 간질환에서 커질 수 있어요.', '철이 모자란 빈혈, 만성질환 빈혈에서 작아질 수 있어요.', '혈구'],
+  ['plt', '혈소판 (PLT)', '/µL', [150000, 450000], 0, '출혈, 철이 모자란 빈혈, 운동 뒤, 스트레스에서 높아질 수 있어요. 골수 질환일 때도 있어요.', '골수에서 덜 만들어질 때 낮아질 수 있어요. 피가 뭉쳐 실제보다 낮게 재지기도 해서 다시 재 보는 일이 많아요.', '혈구'],
+  ['bun', '요소질소 (BUN)', 'mg/dL', [10, 26], 0, '콩팥 기능이 떨어졌을 때, 탈수, 위장관 출혈, 심부전에서 높아질 수 있어요.', '임신, 영양 부족, 심한 간질환에서 낮아질 수 있어요.', '콩팥·전해질'],
+  ['na', '나트륨 (Na)', 'mmol/L', [135, 145], 0, '몸의 물이 소변으로 많이 빠져나갈 때 높아질 수 있어요.', '설사, 땀을 많이 흘렸을 때, 이뇨제, 물을 너무 많이 마셨을 때, 심부전에서 낮아질 수 있어요.', '콩팥·전해질'],
+  ['k', '칼륨 (K)', 'mmol/L', [3.5, 5.5], 0, '콩팥 기능이 떨어졌을 때, 탈수, 당뇨, 칼륨을 너무 많이 먹었을 때 높아질 수 있어요. 심장 박동에 영향을 주니 바로 병원에 물어보세요.', '구토, 설사, 이뇨제에서 낮아질 수 있어요. 심장 박동에 영향을 주니 바로 병원에 물어보세요.', '콩팥·전해질'],
+  ['cl', '염소 (Cl)', 'mEq/L', [98, 110], 0, '탈수나 과호흡에서 높아질 수 있어요.', '계속 토했을 때, 나트륨이 낮을 때 함께 낮아질 수 있어요.', '콩팥·전해질'],
+  ['ca', '칼슘 (Ca)', 'mg/dL', [8.8, 10.5], 0, '부갑상선 항진증, 갑상선 항진증, 비타민 D를 너무 많이 먹었을 때 높아질 수 있어요. 암이 뼈로 옮겼을 때도 높아요.', '비타민 D 부족, 칼슘을 적게 먹을 때, 콩팥병, 알부민이 낮을 때 낮아질 수 있어요.', '콩팥·전해질'],
+  ['p', '인 (P)', 'mg/dL', [2.5, 4.5], 0, '콩팥병, 부갑상선 기능 저하에서 높아질 수 있어요.', '영양 부족, 술, 제산제를 오래 먹을 때, 비타민 D 부족에서 낮아질 수 있어요.', '콩팥·전해질'],
+  ['tp', '총단백', 'g/dL', [6, 8], 0, '탈수에서 높아질 수 있어요.', '간질환, 콩팥병, 영양 부족에서 낮아질 수 있어요.', '간·단백질'],
+  ['alb', '알부민', 'g/dL', [3.3, 5.2], 0, '탈수에서 높아질 수 있어요.', '간질환, 콩팥병, 영양 부족에서 낮아질 수 있어요.', '간·단백질'],
+  ['alp', '알칼리인산분해효소 (ALP)', 'IU/L', [30, 115], 0, '쓸개즙이 잘 빠지지 않을 때, 뼈 질환에서 높아질 수 있어요. 자라는 아이는 원래 어른보다 높아요.', '', '간·단백질'],
+  ['ldh', '젖산탈수소효소 (LDH)', 'IU/L', [100, 225], 0, '간, 심장, 혈액 등 여러 곳이 상했을 때 높아질 수 있어요. 이것만으로는 어디인지 알 수 없어요.', '', '간·단백질'],
+  ['bil', '총빌리루빈', 'mg/dL', [0.2, 1.2], 0, '간질환, 쓸개길이 막혔을 때, 적혈구가 많이 깨질 때 높아질 수 있어요. 눈이나 피부가 노래지면 바로 병원에 가세요.', '', '간·단백질']];
+export const bloodRange = (r, f) => { const x = (f && r[4]) || r[3], n = (a) => a.toLocaleString('en-US'); return x[0] ? `${n(x[0])}~${n(x[1])}` : `${n(x[1])} 이하`; };
+function cbc(v) {
+  const r = BLOOD.find((x) => x[0] === v.item) || BLOOD[0], f = v.sex === 'f', x = (f && r[4]) || r[3], rng = bloodRange(r, f), who = r[4] ? (f ? ' · 여자' : ' · 남자') : '';
+  const rows = [['참고 범위', `${rng} ${r[2]}`]]; let n = v.val;
+  if (!isFinite(n)) return { cap: `${r[1].split(' (')[0]} 참고 범위${who}`, big: rng, unit: r[2], tone: '', sub: '결과지에 적힌 숫자를 넣으면 높은지 낮은지 보여 드려요.', rows: [...(r[5] ? [['높으면', r[5]]] : []), ...(r[6] ? [['낮으면', r[6]]] : [])] };
+  if (r[0] === 'wbc' && n < 200) n = Math.round(n * 1000); if (r[0] === 'plt' && n < 3000) n = Math.round(n * 1000);
+  if (n > x[1] * 20 || (r[2] === '%' && n > 100)) return { bad: '숫자가 너무 커요. 고른 항목과 단위가 결과지와 같은지 봐 주세요.' };
+  const st = n > x[1] ? '높아요' : n < x[0] ? '낮아요' : '범위 안이에요', why = n > x[1] ? r[5] : n < x[0] ? r[6] : '';
+  if (n !== v.val) rows.unshift(['바꿔 읽으면', `${n.toLocaleString('en-US')} ${r[2]}`]);
+  return { cap: `${r[1].split(' (')[0]} ${v.val.toLocaleString('en-US')}${who}`, big: st, unit: '', tone: why ? 'warn' : st === '낮아요' ? '' : 'ok', sub: why || (st === '범위 안이에요' ? '참고 범위에 들어가요.' : '근거로 쓴 자료에는 낮을 때 설명이 없어요. 걱정되면 병원에 물어보세요.'), rows };
+}
 export const CALCS = {
   pace: { run: pace, fields: [['race', '거리', 'seg', '10', [...RACES, ['x', '직접']]], ['dist', '몇 km', 'num', '15', { show: ['race', 'x'] }], ['mode', '무엇을 알고 있나요', 'seg', 'pace', [['pace', '페이스'], ['time', '걸린 시간']]], ['pm', '1km에 (분)', 'num', '6', { show: ['mode', 'pace'] }], ['ps', '(초)', 'num', '0', { show: ['mode', 'pace'] }], ['hh', '시간', 'num', '1', { show: ['mode', 'time'] }], ['mm', '분', 'num', '0', { show: ['mode', 'time'] }], ['ss', '초', 'num', '0', { show: ['mode', 'time'] }]] },
   rm: { run: rm, fields: [['w', '든 무게 (kg)', 'step', '60', 2.5], ['r', '몇 번 들었나요', 'step', '5', 1]] },
@@ -305,6 +337,7 @@ export const CALCS = {
   metab: { run: metab, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '91'], ['sbp', '위 혈압', 'num', '128'], ['dbp', '아래 혈압', 'num', '82'], ['glu', '공복혈당', 'num', '103'], ['tg', '중성지방', 'num', '160'], ['hdl', 'HDL', 'num', '48'], ['bpm', '혈압약', 'seg', 'n', [['n', '안 먹어요'], ['y', '먹어요']]], ['gm', '당뇨약', 'seg', 'n', [['n', '안 먹어요'], ['y', '먹어요']]]] },
   milk: { run: milk, fields: [['where', '어디에 두나요', 'sel', 'fridge', MILK.map((x) => [x[0], x[1]])], ['date', '날짜', 'date', 0], ['hour', '시각', 'sel', '9', Array.from({ length: 24 }, (_, h) => [String(h), hourKo(h)])]] },
   avg: { run: avg, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'sel', '30', AVG.map((x) => [x[0], x[1]])], ['h', '내 키 (cm)', 'num', '172'], ['w', '내 몸무게 (kg)', 'num', '70']] },
+  cbc: { run: cbc, fields: [['item', '검사 항목', 'sel', 'wbc', BLOOD.map((x) => [x[0], x[1]])], ['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']], { show: ['item', 'rbc', 'hct'] }], ['val', '결과지 숫자', 'num', '']] },
   waist: { run: waist, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '86'], ['h', '키 (cm)', 'num', '172']] },
   dogpreg: { run: dogpreg, fields: [['pet', '누구인가요', 'seg', 'dog', [['dog', '강아지'], ['cat', '고양이']]], ['date', '교배한 날', 'date', -30]] },
   a1c: { run: a1c, fields: [['a', '당화혈색소 (%)', 'step', '5.8', 0.1]] },
@@ -325,7 +358,7 @@ export const CALCS = {
   gad: { run: gad, quiz: GAD_Q, fields: GAD_Q.map((q, i) => ['q' + (i + 1), q, 'ans', '']) },
 };
 /* 칸 → 값 */
-export function readVals(key, get) { const o = {}; for (const [k, , kind] of CALCS[key].fields) { const s = String(get(k) == null ? '' : get(k)).trim().replace(/,/g, ''); o[k] = kind === 'num' || kind === 'step' ? (/^\d{1,5}(\.\d*)?$/.test(s) ? +s : NaN) : s; } if (key === 'pace') for (const k of ['pm', 'ps', 'hh', 'mm', 'ss']) if (!isFinite(o[k])) o[k] = 0; if (key === 'corrected' && !isFinite(o.day)) o.day = 0; return o; }
+export function readVals(key, get) { const o = {}; for (const [k, , kind] of CALCS[key].fields) { const s = String(get(k) == null ? '' : get(k)).trim().replace(/,/g, ''); o[k] = kind === 'num' || kind === 'step' ? (/^\d{1,6}(\.\d*)?$/.test(s) ? +s : NaN) : s; } if (key === 'pace') for (const k of ['pm', 'ps', 'hh', 'mm', 'ss']) if (!isFinite(o[k])) o[k] = 0; if (key === 'corrected' && !isFinite(o.day)) o.day = 0; return o; }
 /* 결과 → HTML. 빌드와 화면이 같은 것을 그린다 */
 const tb = (t) => (t ? `<div class="c2-t"><b>${t.title}</b><div class="tbl"><table><thead><tr>${t.head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr${r.on ? ' class="on"' : ''}>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : '');
 export function draw(o) {
