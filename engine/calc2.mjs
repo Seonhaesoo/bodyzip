@@ -344,6 +344,18 @@ function pulse(v) {
   const sub = hi ? '움직인 뒤, 긴장, 커피, 열, 탈수 때도 빨라져요. 10분 쉬고 다시 재 보세요. 그래도 빠르면 병원에서 확인하세요.' : lo ? (ad ? (v.bpm >= 40 ? '운동을 많이 하는 사람은 40~60회도 흔하고, 잘 때도 느려져요. 어지럽거나 기운이 없으면 병원에 가세요.' : '많이 느린 편이에요. 다시 재 보고 그대로면 병원에서 심전도를 받아 보세요.') : '다시 재 보고 그대로면 소아청소년과에 물어보세요.') : '쉬고 있을 때라면 정상 범위예요.';
   return { cap: `${r[1]} · 1분에 ${Math.round(v.bpm)}회`, big: hi ? '빨라요' : lo ? (ad && v.bpm >= 50 ? '조금 느려요' : '느려요') : '정상이에요', unit: '', tone: hi || (lo && !(ad && v.bpm >= 50)) ? 'warn' : lo ? '' : 'ok', sub, rows: [['정상 범위', `${rng}회`]], warn: hi || lo ? '가슴이 아프거나 숨이 차거나 쓰러질 것 같으면 바로 119에 전화하세요.' : '' };
 }
+/* ---------- 골격근지수(SMI)·근감소증 ---------- 아시아 근감소증 연구회 2025년 합의(AWGS 2025, Nature Aging). 인바디처럼 전기로 재는 기계(BIA) 기준. [남, 여] — 이 값보다 작으면 적은 편. 근육량과 악력이 함께 낮아야 근감소증 */
+export const SMI = { mid: { n: '50~64세', m: [7.6, 34], f: [5.7, 20] }, old: { n: '65세 이상', m: [7, 28], f: [5.7, 18] } };
+function smi(v) {
+  const g = SMI[v.age === 'old' ? 'old' : 'mid'], [cut, gc] = g[v.sex === 'f' ? 'f' : 'm'], who = `${v.age === 'yng' ? '50세 미만' : g.n} ${v.sex === 'f' ? '여자' : '남자'}`;
+  if (v.how === 'kg' && (!between(v.h, 120, 220) || !between(v.asm, 5, 60))) return { bad: '키와, 두 팔·두 다리 근육량을 더한 값을 넣어 주세요. 예: 172, 22.5' };
+  const x = v.how === 'kg' ? v.asm / (v.h / 100) ** 2 : v.smi;
+  if (!between(x, 2, 15)) return { bad: '골격근지수를 다시 확인해 주세요. 보통 5~10 사이 숫자예요. 골격근량(kg)이 아니라 SMI 라고 적힌 칸이에요.' };
+  const low = Math.round(x * 100) / 100 < cut, has = between(v.grip, 1, 100), weak = has && v.grip < gc, y = v.age === 'yng';
+  return { cap: `${who} · 골격근지수 ${x.toFixed(1)}`, big: low && weak && !y ? '근감소증 기준에 들어요' : low ? '근육이 적은 편' : weak ? '근육량은 괜찮고 힘이 약해요' : '근육량이 괜찮아요', unit: '', tone: low || weak ? 'warn' : 'ok',
+    sub: `기준 ${cut.toFixed(1)}보다 <b>${Math.abs(x - cut).toFixed(1)}</b> ${low ? '낮아요' : '높아요'}.${low && weak && !y ? ' 병원에서 정확히 재 보세요.' : low && !has ? ' 악력도 함께 약하면 근감소증을 의심해요.' : ''}`,
+    rows: [['근육량 기준', `${cut.toFixed(1)}부터`], ['악력 기준', `${gc}kg부터`], ...(has ? [['내 악력', `${v.grip}kg · ${weak ? '약한 편' : '괜찮아요'}`]] : [])], warn: y ? '50세 미만은 따로 정한 기준이 없어 50~64세 기준과 견주었어요.' : '' };
+}
 export const CALCS = {
   pace: { run: pace, fields: [['race', '거리', 'seg', '10', [...RACES, ['x', '직접']]], ['dist', '몇 km', 'num', '15', { show: ['race', 'x'] }], ['mode', '무엇을 알고 있나요', 'seg', 'pace', [['pace', '페이스'], ['time', '걸린 시간']]], ['pm', '1km에 (분)', 'num', '6', { show: ['mode', 'pace'] }], ['ps', '(초)', 'num', '0', { show: ['mode', 'pace'] }], ['hh', '시간', 'num', '1', { show: ['mode', 'time'] }], ['mm', '분', 'num', '0', { show: ['mode', 'time'] }], ['ss', '초', 'num', '0', { show: ['mode', 'time'] }]] },
   rm: { run: rm, fields: [['w', '든 무게 (kg)', 'step', '60', 2.5], ['r', '몇 번 들었나요', 'step', '5', 1]] },
@@ -359,6 +371,7 @@ export const CALCS = {
   cbc: { run: cbc, fields: [['item', '검사 항목', 'sel', 'wbc', BLOOD.map((x) => [x[0], x[1]])], ['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']], { show: ['item', 'rbc', 'hct'] }], ['val', '결과지 숫자', 'num', '']] },
   ftnd: { run: ftnd, quiz: FTND_Q, fields: FTND_Q.map((q, i) => ['q' + (i + 1), q, 'ans', '']) },
   pulse: { run: pulse, fields: [['age', '나이', 'sel', 'ad', PULSE.map((x) => [x[0], x[1]])], ['bpm', '1분 맥박', 'num', '']] },
+  smi: { run: smi, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'seg', 'mid', [['yng', '50세 미만'], ['mid', '50~64세'], ['old', '65세 이상']]], ['how', '아는 숫자', 'seg', 'smi', [['smi', '골격근지수 (SMI)'], ['kg', '팔다리 근육량']]], ['smi', '골격근지수', 'num', '7.4', { show: ['how', 'smi'] }], ['h', '키 (cm)', 'num', '172', { show: ['how', 'kg'] }], ['asm', '두 팔 + 두 다리 (kg)', 'num', '22.5', { show: ['how', 'kg'] }], ['grip', '악력 (kg, 몰라도 돼요)', 'num', '']] },
   waist: { run: waist, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '86'], ['h', '키 (cm)', 'num', '172']] },
   dogpreg: { run: dogpreg, fields: [['pet', '누구인가요', 'seg', 'dog', [['dog', '강아지'], ['cat', '고양이']]], ['date', '교배한 날', 'date', -30]] },
   a1c: { run: a1c, fields: [['a', '당화혈색소 (%)', 'step', '5.8', 0.1]] },
