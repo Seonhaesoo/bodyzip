@@ -17,16 +17,14 @@ export function buildTemp(ctx) {
   const S = TEMP_SRC;
   const siteOpts = TP.TEMP_SITES.map((s) => `<option value="${s.key}">${s.label}</option>`).join('');
   const ageOpts = TP.TEMP_AGES.map((a) => `<option value="${a.key}"${a.key === 'm3' ? ' selected' : ''}>${a.label}</option>`).join('');
-  const widget = `<form class="quick live" data-live="temp" style="margin-top:14px">
-<div class="live-head"><b>잰 곳 · 나이 · 체온만 넣으면</b><span>정상 · 미열 · 열 · 바로 진료</span></div>
-<div class="ye-grid">
+  const widget = `<form class="quick live calc c2" data-live="temp">
+<div class="ye-grid g2">
+<div class="ye-f" style="grid-column:1/-1"><span>체온 (℃)</span><div class="stepper"><button type="button" data-step="-0.1" aria-label="체온 내리기">−</button><input data-k="t" type="text" inputmode="decimal" value="37.5" maxlength="5" aria-label="체온"><button type="button" data-step="0.1" aria-label="체온 올리기">+</button></div></div>
 <label class="ye-f"><span>잰 곳</span><select data-k="site">${siteOpts}</select></label>
 <label class="ye-f"><span>나이</span><select data-k="age">${ageOpts}</select></label>
-<label class="ye-f"><span>체온 (℃)</span><input data-k="t" type="text" inputmode="decimal" placeholder="37.5" maxlength="5"></label>
 </div>
-<div class="tiles" style="grid-template-columns:1fr"><div class="tile"><small>판정</small><span class="num" data-out="label">—</span></div></div>
-<p class="sub" data-out="msg" aria-live="polite">잰 곳과 나이를 고르고 체온을 넣어 보세요.</p>
-<p class="cal-how">입력값은 이 기기 안에서만 계산되며 저장·전송되지 않습니다. 숫자보다 아이 상태가 먼저입니다 — 아래 응급 신호가 있으면 체온과 관계없이 바로 병원으로.</p>
+<div class="res" aria-live="polite"><small>판정</small><div class="res-big"><b data-out="label">${TP.tempCheck(37.5, 'axilla', 'm3').label}</b></div><p data-out="msg">${TP.tempCheck(37.5, 'axilla', 'm3').why}</p></div>
+<p class="cal-how">입력값은 이 기기 안에서만 계산되며 저장·전송되지 않습니다. 아래 응급 신호가 있으면 체온과 관계없이 바로 병원으로 가세요.</p>
 </form>`;
 
   const ex = (t, s, a) => TP.tempCheck(t, s, a).label;

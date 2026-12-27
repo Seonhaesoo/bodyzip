@@ -81,15 +81,14 @@ export function buildSeason(ctx) {
       { cells: ['백신', '있음 · 해마다', '독감 백신으로는 예방되지 않음'] },
       { cells: ['원인', '인플루엔자 바이러스', '라이노·코로나·아데노바이러스 등 여러 바이러스'] },
     ];
-    const widget = `<form class="quick live" data-live="flu" style="margin-top:14px">
-<div class="live-head"><b>생년월일만 넣으면</b><span>무료 대상인지, 몇 번, 언제부터인지</span></div>
-<div class="ye-grid">
+    const widget = `<form class="quick live calc c2" data-live="flu">
+<div class="ye-grid g2">
 <label class="ye-f"><span>생년월일</span><input data-k="birth" type="date" min="1900-01-01" max="2027-12-31"></label>
 <label class="ye-f"><span>지금까지 독감 접종</span><select data-k="hist"><option value="none">처음이거나 모름</option><option value="one">1회만 (2026.6.30까지)</option><option value="two" selected>2회 이상</option></select></label>
 <label class="flu-p"><input data-k="preg" type="checkbox"> 임신 중이에요</label>
 </div>
-<div class="tiles" style="margin-top:12px"><div class="tile"><small>무료 접종</small><span class="num" data-out="free">—</span></div><div class="tile"><small>시작일</small><span class="num" data-out="date">—</span></div><div class="tile"><small>횟수</small><span class="num" data-out="doses">—</span></div></div>
-<p class="sub" data-out="msg" aria-live="polite" style="margin-top:10px">생년월일을 넣어 보세요.</p>
+<div class="res" aria-live="polite"><small>국가 무료 접종</small><div class="res-big"><b data-out="free">—</b></div><p data-out="msg">생년월일을 넣어 보세요.</p></div>
+<dl class="c2-r"><div><dt>무료 시작일</dt><dd data-out="date">—</dd></div><div><dt>이번 절기 횟수</dt><dd data-out="doses">—</dd></div></dl>
 <p class="cal-how">입력값은 이 기기 안에서만 계산되며 저장·전송되지 않습니다. 접종 횟수와 가능 여부는 예진 의사가 정합니다.</p>
 </form>`;
     const qa = [

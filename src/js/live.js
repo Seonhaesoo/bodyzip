@@ -556,9 +556,9 @@
     bind(box, function () {
       var raw = (q(box, 't') || {}).value || '', t = parseFloat(String(raw).replace(',', '.'));
       var badge = box.querySelector('[data-out="label"]'), msg = box.querySelector('[data-out="msg"]');
-      if (!raw) { if (badge) { badge.textContent = '—'; badge.className = 'num'; } if (msg) msg.innerHTML = '잰 곳과 나이를 고르고 체온을 넣어 보세요.'; return; }
+      if (!raw) { if (badge) { badge.textContent = '—'; badge.closest('.res').classList.remove('warn'); } if (msg) msg.innerHTML = '잰 곳과 나이를 고르고 체온을 넣어 보세요.'; return; }
       var r = M.tempCheck(t, sel(box, 'site'), sel(box, 'age'));
-      if (badge) { badge.textContent = r.label; badge.className = 'num temp-' + (r.key || 'none'); }
+      if (badge) { badge.textContent = r.label; badge.closest('.res').classList.toggle('warn', r.key === 'fever' || r.key === 'urgent' || r.key === 'low'); }
       if (msg) msg.innerHTML = r.why;
     });
   });
