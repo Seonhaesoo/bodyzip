@@ -306,7 +306,7 @@ body.bare { background: transparent; }
 
 /* 명절 접시 담기 (/food/chuseok/) */
 .plate-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
-.plate-presets button { border: 1px solid var(--green-soft); background: var(--green-tint); color: var(--green-deep); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.plate-presets button { border: 1px solid var(--green-soft); background: var(--green-tint); color: var(--green-deep); border-radius: 999px; padding: 0 14px; min-height: 42px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .plate-presets button:hover { border-color: var(--green); }
 .plate-grp { margin-top: 12px; }
 .plate-grp h3 { font-family: var(--sans); font-size: 12px; font-weight: 700; color: var(--faint); padding-bottom: 3px; border-bottom: 1px solid var(--line); }
@@ -315,7 +315,7 @@ body.bare { background: transparent; }
 .plate-row .pn a { color: var(--ink); }
 .plate-row .pn small { font-size: 11.5px; color: var(--faint); }
 .plate-row .pq { display: flex; align-items: center; gap: 6px; flex: none; }
-.plate-row .pq button { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--green); font-size: 18px; line-height: 1; cursor: pointer; }
+.plate-row .pq button { width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--green); font-size: 18px; line-height: 1; cursor: pointer; }
 .plate-row .pq button:hover { border-color: var(--green); }
 .plate-row .pq b { min-width: 18px; text-align: center; font-family: var(--mono); font-size: 14px; color: var(--ghost); }
 .plate-row.on .pn a { color: var(--green-deep); font-weight: 700; }
@@ -753,3 +753,6 @@ details.more { margin-top: 4px; } details.more > summary { display: inline-flex;
 .res .today-bar { background: rgba(31, 111, 107, .16); }
 .pw-l summary span { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 13px; }
 .td-h { margin-top: 16px; font-size: 13.5px; } .td-h[hidden] { display: none; } .td-h p { display: grid; grid-template-columns: 76px 1fr 52px; gap: 8px; align-items: center; margin: 7px 0 0; } .td-h i { display: block; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; } .td-h u { display: block; height: 100%; background: var(--green); } .td-h u.over { background: #C96B3F; } .td-h em { font-style: normal; text-align: right; font-weight: 700; } .td-h .lnk { min-height: 42px; }
+.live .plate-sum .tiles { grid-template-columns: 1.1fr .9fr 1.2fr; gap: 6px; margin-top: 6px; } .plate-sum .tile { padding: 8px 10px; } .plate-sum .tile .num { font-family: var(--sans); font-size: 16px; font-weight: 700; white-space: nowrap; } .plate-sum .tile small { white-space: nowrap; }
+.plate-row .pn { font-size: 15px; } .plate-row .pn small { font-size: 12.5px; color: var(--muted); } .plate-row .pq b { font-family: var(--sans); font-size: 16px; } .plate-grp h3 { font-size: 14px; color: var(--ink); }
+.live .plate-sum .tiles .tile:last-child { grid-column: auto; } @media (max-width: 360px) { .plate-sum .tile { padding: 7px 7px; } .plate-sum .tile .num { font-size: 14px; } .plate-sum .tile small { font-size: 10.5px; } }

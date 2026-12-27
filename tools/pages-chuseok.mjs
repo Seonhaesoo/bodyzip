@@ -82,7 +82,7 @@ ${crumb([['/food/', '음식 칼로리'], [null, '추석 음식 칼로리']])}
 <div class="plate-presets">${PRESETS.map((p) => `<button type="button" data-preset="${esc(JSON.stringify(p.q))}">${p.label}</button>`).join('')}</div>
 ${GROUPS.map(([g, xs]) => `<div class="plate-grp"><h3>${g}</h3>${xs.map(rowHtml).join('')}</div>`).join('\n')}
 <div class="plate-sum">
-<div class="tiles"><div class="tile"><small>합계</small><span class="num" data-out="total">0kcal</span></div><div class="tile"><small>밥 공기로</small><span class="num" data-out="bowls">0공기</span></div><div class="tile"><small>걸어서 태우려면</small><span class="num" data-out="walk">—</span></div></div>
+<div class="tiles"><div class="tile"><small>합계</small><span class="num" data-out="total">0kcal</span></div><div class="tile"><small>밥 공기로</small><span class="num" data-out="bowls">0공기</span></div><div class="tile"><small>걸어서 태우면</small><span class="num" data-out="walk">—</span></div></div>
 <p class="sub" data-out="count" style="margin-top:6px">아직 담은 것이 없습니다</p>
 </div>
 <label class="ye-f plate-w"><span>내 몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" placeholder="60"></label>
