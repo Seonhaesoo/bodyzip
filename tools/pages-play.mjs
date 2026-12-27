@@ -1,0 +1,34 @@
+/* 놀이처럼 재는 것 (2026-12-27) — 반응속도 · 들리는 소리. 화면은 src/js/play.js, 점수 등급은 공식 기준이 없어 매기지 않는다 */
+import { TOOLS } from './tools-list.mjs';
+export function buildPlay({ write, shell, crumb, section }) {
+  const near = (us) => section('이것도 해 보세요', null, `<div class="tls">${us.map((u) => TOOLS.find((t) => t.url === u)).filter(Boolean).map((t) => `<a class="tl" href="${t.url}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`).join('')}</div>`);
+  const ul = (xs) => `<ul class="c2-l">${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`, base = { og: 'home', nav: 'all', modified: '2026-12-27', scripts: ['/js/play.js'] };
+  const T = (h, rs) => `<div class="tbl"><table><thead><tr>${h.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const go = (sec, v) => (sec * v / 3.6).toFixed(1) + 'm';
+  write('/reaction/', shell({ ...base, url: '/reaction/', title: '반응속도 테스트 — 초록불에 누르기, 다섯 번 평균 (ms)', desc: '화면이 초록으로 바뀌면 바로 누르세요. 다섯 번 재서 평균 반응속도와 가장 빠른 기록을 보여 드립니다. 그 사이 달리는 차가 몇 m를 가는지도 알려 드려요.', body: `
+${crumb([['/', '홈'], ['/all/#life', '마음·생활'], [null, '반응속도']])}
+<h1 class="title">반응속도 테스트</h1>
+<p class="meta">초록이 되면 바로 누르기 · 다섯 번 재서 평균</p>
+<form class="quick live calc c2" data-react onsubmit="return false">
+<button type="button" class="rx idle" data-pad><b>눌러서 시작</b><small>초록이 되면 바로 누르세요</small></button>
+<div class="rx-d" aria-hidden="true">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</div>
+<div class="res" aria-live="polite" hidden><small>다섯 번 평균</small><div class="res-big"><b data-out="avg">—</b><span class="unit">초</span></div><p data-out="say"></p></div></form>
+${section('반응이 늦으면 이만큼 더 가요', '브레이크를 밟기도 전에 차가 가는 거리', T(['반응', '시속 50km', '시속 100km'], [0.2, 0.3, 0.5, 1].map((s) => [`${s}초`, go(s, 50), go(s, 100)])))}
+${section('잘 재려면', null, ul(['휴대폰과 컴퓨터는 결과가 달라요. 견줄 때는 같은 기기로 하세요.', '화면과 손가락 신호가 늦게 닿는 시간도 조금 들어가요. 실제 반응은 이보다 빨라요.', '졸릴 때와 개운할 때를 견주어 보세요. <a href="/sleep/">잠자는 시간 맞추기</a>', '술을 마셨다면 숫자가 좋아도 운전하지 마세요. <a href="/alcohol/">술 깨는 시간</a>']))}
+${near(['/hearing/', '/sleep/', '/caffeine/', '/pulse/', '/grip/', '/alcohol/'])}
+<p class="note">거리는 속도에 시간을 곱한 값입니다. 재미로 재는 것이며 기록은 저장하지 않습니다.</p>` }));
+  write('/hearing/', shell({ ...base, url: '/hearing/', title: '고주파 듣기 테스트 — 몇 Hz까지 들리나 (8,000~20,000Hz)', desc: '8,000Hz부터 20,000Hz까지 점점 높은 소리를 들려 드립니다. 들리면 다음, 안 들리면 끝. 내 귀가 어디까지 듣는지 가족이나 친구와 견주어 보세요.', body: `
+${crumb([['/', '홈'], ['/all/#life', '마음·생활'], [null, '고주파 듣기']])}
+<h1 class="title">고주파 듣기 테스트</h1>
+<p class="meta">조용한 곳에서, 이어폰을 끼면 더 잘 돼요</p>
+<form class="quick live calc c2" data-hear onsubmit="return false">
+<div class="hz-b"><div class="hz-n" data-out="hz">1,000Hz</div><div class="hz"><i></i></div><p class="sub" data-out="msg" aria-live="polite">먼저 편하게 들릴 만큼만 소리를 맞추세요. 너무 키우지 마세요.</p>
+<button type="button" class="hz-p" data-play>맞춤 소리 듣기</button>
+<div class="hz-a"><button type="button" data-yes disabled>편하게 들려요</button><button type="button" data-no disabled hidden>안 들려요</button></div></div>
+<div class="res" aria-live="polite" hidden><small>내가 들은 가장 높은 소리</small><div class="res-big"><b data-out="top">—</b><span class="unit" data-out="unit">Hz까지</span></div><p data-out="say"></p></div>
+<button type="button" class="hz-r" data-again>처음부터 다시</button></form>
+${section('소리 높이는 이쯤이에요', null, T(['소리', '높이'], [['낮은 저음', '50~60Hz'], ['사람 말소리', '250~4,000Hz'], ['청력 검사에서 듣는 소리', '250~8,000Hz'], ['날카로운 높은 소리', '10,000Hz부터'], ['사람이 듣는 범위', '20~20,000Hz']]))}
+${section('알아두면 좋은 것', null, ul(['안 들린다고 소리를 키우지 마세요. 귀에는 안 들려도 소리는 크게 나고 있을 수 있어요.', '휴대폰 스피커와 무선 이어폰은 아주 높은 소리를 못 내기도 해요. 안 들려도 귀 때문이 아닐 수 있어요.', '85dB보다 큰 소리를 몇 시간 들으면 청력이 나빠질 수 있어요.', '<b>갑자기 한쪽 귀가 안 들리면</b> 바로 이비인후과에 가세요.', '말소리가 자꾸 안 들리면 이 테스트 말고 병원에서 청력 검사를 받으세요.']))}
+${near(['/reaction/', '/pulse/', '/sleep/', '/grip/', '/anxiety-test/', '/caffeine/'])}
+<p class="note">소리 높이와 85dB 안내는 미국 국립의학도서관 <a href="https://medlineplus.gov/ency/article/003341.htm" target="_blank" rel="noopener">MedlinePlus 청력 검사</a>를 따랐습니다. 재미로 해 보는 것이며 청력 검사가 아닙니다.</p>` }));
+}

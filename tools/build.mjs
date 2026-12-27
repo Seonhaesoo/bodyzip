@@ -37,6 +37,7 @@ import { buildTemp } from './pages-temp.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as KD from '../engine/kids.mjs';
 import { GUIDES } from '../data/guides.mjs';
+import { buildPlay } from './pages-play.mjs';
 import { buildCalc2, form as c2form, PAGES as C2PAGES } from './pages-calc2.mjs';
 import { GROUPS, TOOLS, TOP, seasonNow } from './tools-list.mjs';
 
@@ -70,7 +71,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
-  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 51가지를 넣고, 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
+  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 반응속도, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 51가지를 넣고, 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
   { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 배란일은 달력으로, 술 깨는 시각은 곡선으로, 카페인은 막대로 보여 주고, 수면과 물 계산기도 답부터 나옵니다. 물 섭취량 표가 음식에 든 물까지 합친 값이라는 설명을 바로잡았습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
@@ -772,7 +773,9 @@ function babyPage(birth) {
 ${crumb([['/baby/', '아기 개월수'], [null, D.fmt(birth)]])}
 <h1 class="title">${D.fmt(birth)}생 아기</h1>
 <p class="meta">${D.wd(birth)} 출생 · 초등학교 입학 ${D.schoolYear(birth)}년 3월 · 접종 일정은 질병관리청 표준 일정</p>
-<form class="quick live" data-live="baby" style="margin-top:14px"><div class="live-head"><b>오늘 기준</b><span>생일을 바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>생년월일</span><input data-k="birth" type="date" value="${D.iso(birth)}"></label></div><div class="tiles"><div class="tile"><small>개월수</small><span class="num" data-out="age"></span></div><div class="tile"><small>생후</small><span class="num" data-out="days"></span></div><div class="tile"><small>만 나이</small><span class="num" data-out="year"></span></div></div><p class="sub" style="margin-top:8px" data-out="growth"></p></form>
+<form class="quick live calc bb" data-live="baby"><label class="ye-f"><span>아기 생일</span><input data-k="birth" type="date" value="${D.iso(birth)}"></label>
+<div class="res"><small>오늘</small><div class="res-big"><b data-out="age">${age.months}개월 ${age.days}일</b></div><p><b data-out="days"></b> <span data-out="weeks"></span> <span data-out="year"></span></p><p data-out="mark"></p></div>
+${['shot', 'check'].map((k) => `<div class="bb-part" data-out="${k}" hidden><small></small><b></b><span></span></div>`).join('')}</form>
 ${lead(`${D.fmt(birth)}에 태어난 아기는 이 페이지를 만든 ${D.fmtShort(TODAY)} 기준 <b>${age.months}개월 ${age.days}일</b>, 생후 ${num(age.totalDays + 1)}일째입니다(위 상자는 열 때마다 오늘로 다시 계산). 100일은 ${D.fmt(marks[0][1])}, 첫돌은 ${D.fmt(marks[2][1])}이고 초등학교는 ${D.schoolYear(birth)}년 3월에 입학합니다.`)}
 ${section('기념일', null, tiles(marks.slice(0, 3).map(([l, dt]) => ({ label: l, value: `${dt.getUTCFullYear()}.${dt.getUTCMonth() + 1}.${dt.getUTCDate()}` }))) + tiles(marks.slice(3).concat([['초등 입학', D.utc(D.schoolYear(birth), 3, 2)]]).map(([l, dt]) => ({ label: l, value: `${dt.getUTCFullYear()}.${dt.getUTCMonth() + 1}.${dt.getUTCDate()}` }))))}
 ${section('예방접종 일정', '국가예방접종(무료) 표준 일정 · 날짜는 접종 시작 시기 · 지난 접종은 흐리게 · ＋는 구글 캘린더에 하나씩 추가', `<div class="tbl"><table><thead><tr><th>백신</th><th>시기</th><th>날짜</th><th>캘린더</th></tr></thead><tbody>${rows.map((r) => `<tr${r.past ? ' style="color:var(--ghost)"' : ''}>${r.cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
@@ -1058,7 +1061,7 @@ ovIndex(); MONTHS.forEach(([m, d]) => ovPage(m, d));
 const babyDates = []; for (let k = 3 * 365; k >= 0; k--) babyDates.push(D.addDays(TODAY, -k));
 babyIndex(babyDates); babyDates.forEach(babyPage);
 const CTX = { KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
-buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX); buildFasting(CTX); buildCalc2(CTX);
+buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX); buildFasting(CTX); buildCalc2(CTX); buildPlay(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
 fs.writeFileSync(path.join(OUT, 'js', 'bmi.js'), makeBmi());
 fs.writeFileSync(path.join(OUT, 'js', 'fasting.js'), makeFasting());
@@ -1070,7 +1073,7 @@ docs();
 /* noindex 페이지(위젯·약관·조합·날짜별 부가 페이지)는 사이트맵에서 뺀다 */
 const indexable = urls.filter((u) => !NOINDEX.has(u) && !['/terms/', '/privacy/'].includes(u));
 /* 사이트맵 분할 — 구역별 파일 + 인덱스 (색인 속도·구역별 색인 현황 확인용) */
-const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test|hcg|bone-density|homa-ir|fib-4|grip|shuttle-run|metabolic|average-height|blood-test|nicotine-test|pulse|muscle)\//], ['guide', /.*/]];
+const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test|hcg|bone-density|homa-ir|fib-4|grip|shuttle-run|metabolic|average-height|blood-test|nicotine-test|pulse|muscle|reaction|hearing)\//], ['guide', /.*/]];
 const smFiles = [];
 for (const [key, re] of SM_GROUPS) {
   const list = indexable.filter((u) => re.test(u) && !smFiles.some((f) => f.set.has(u)));

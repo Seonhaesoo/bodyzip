@@ -87,9 +87,8 @@ ${NOTE('미국수의사회(AVMA) 지침(중형견 기준 1살 15세·2살 24세�
 ${crumb([['/pet/', '반려동물'], [`/pet/${kind}-food/`, `${kindName(kind)} 사료량`], [null, `${kg}kg`]])}
 <h1 class="title">${kindName(kind)} ${kg}kg 하루 사료량</h1>
 <p class="meta">사료 100g에 ${P.KCAL_PER_100G}kcal인 건사료로 셈했어요</p>
-${tiles([{ label: '하루 사료 (중성화 성체)', value: `${r.grams}g` }, { label: '하루 열량', value: `${num(r.der)}kcal` }, { label: '기초 열량 RER', value: `${num(r.rer)}kcal` }])}
-${lead(`몸무게 ${kg}kg ${kindName(kind)}가 가만히 있어도 쓰는 기초 열량(RER)은 ${num(r.rer)}kcal이고, 중성화한 성체는 여기에 계수 ${r.factor.f}를 곱한 <b>${num(r.der)}kcal</b>, 사료로는 하루 약 <b>${r.grams}g</b>(두 끼면 ${r.perMeal2}g씩)입니다. 사료 봉지의 100g당 열량이 다르면 아래 계산기에 넣으세요.`)}
 ${foodForm(kind, kg)}
+${lead(`몸무게 ${kg}kg ${kindName(kind)}가 가만히 있어도 쓰는 기초 열량(RER)은 ${num(r.rer)}kcal이고, 중성화한 성체는 여기에 계수 ${r.factor.f}를 곱한 <b>${num(r.der)}kcal</b>, 사료로는 하루 약 <b>${r.grams}g</b>(두 끼면 ${r.perMeal2}g씩)입니다. 사료 봉지의 100g당 열량이 다르면 위 계산기에 넣으세요.`)}
 ${section('상태별 하루 사료량', `${kg}kg · 100g당 ${P.KCAL_PER_100G}kcal`, table(['상태', '계수', '하루 열량', '사료'], F.map((f) => { const x = P.petFood(kind, kg, f.key); return { cells: [f.label, `×${f.f}`, `${num(x.der)}kcal`, `${x.grams}g`], cls: f.key === 'neutered' ? 'on' : '' }; })))}
 ${ad()}
 ${section('몸무게별', '중성화 성체', wrapChips(KGS.map((k) => ({ label: `${k}kg`, href: foodUrl(kind, k), on: k === kg }))))}
