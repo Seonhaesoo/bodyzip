@@ -332,6 +332,18 @@ function ftnd(v) {
   const s = a.reduce((x, y) => x + y, 0), k = s >= 7 ? 2 : s >= 4 ? 1 : 0;
   return { cap: `${s}점 (10점 만점)`, big: ['의존도가 낮아요', '의존도가 중간이에요', '의존도가 높아요'][k], unit: '', tone: k > 1 ? 'warn' : '', sub: ['마음먹고 끊어 볼 만한 때예요. 담배와 라이터부터 치워 보세요.', s === 6 ? '6점부터는 니코틴 패치나 껌, 금연 상담을 함께 쓰는 것이 좋아요.' : '혼자 참기보다 상담을 받으며 끊는 것이 좋아요.', '의지만으로는 힘들어요. 병원이나 보건소에서 약과 상담을 함께 받으세요.'][k], rows: [['무료 금연상담전화', '<a href="tel:1544-9030">1544-9030</a>'], ['보건소 금연클리닉', '가까운 보건소에서 무료']] };
 }
+/* ---------- 정상 맥박 ---------- 쉬고 있을 때 1분 맥박. MedlinePlus(미국 국립의학도서관) 「Pulse」 나이별 범위. [키, 이름, 아래, 위] */
+export const PULSE = [['nb', '신생아 (한 달까지)', 70, 190], ['inf', '1~11개월', 80, 160], ['a1', '1~2세', 80, 130], ['a3', '3~4세', 80, 120], ['a5', '5~6세', 75, 115], ['a7', '7~9세', 70, 110], ['ad', '10세부터 어른', 60, 100]];
+/* 누른 시각(ms)들 → 1분 맥박. 3초 넘게 쉬면 그 뒤부터 다시 센다. 여섯 번부터 답한다 */
+export function tapBpm(ts) { let a = 0; for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > 3000) a = i; const n = ts.length - a; return { n, bpm: n >= 6 ? Math.round(60000 * (n - 1) / (ts[ts.length - 1] - ts[a])) : null }; }
+function pulse(v) {
+  const r = PULSE.find((x) => x[0] === v.age) || PULSE[6], ad = r[0] === 'ad', rng = `${r[2]}~${r[3]}`;
+  if (!isFinite(v.bpm)) return { cap: `${r[1]} 정상 맥박`, big: rng, unit: '회', tone: '', sub: '쉬고 있을 때 1분 동안 뛰는 수예요. 위 단추를 눌러 재거나 숫자를 넣어 보세요.', rows: [] };
+  if (!between(v.bpm, 25, 260)) return { bad: '맥박을 25~260 사이로 넣어 주세요.' };
+  const hi = v.bpm > r[3], lo = v.bpm < r[2];
+  const sub = hi ? '움직인 뒤, 긴장, 커피, 열, 탈수 때도 빨라져요. 10분 쉬고 다시 재 보세요. 그래도 빠르면 병원에서 확인하세요.' : lo ? (ad ? (v.bpm >= 40 ? '운동을 많이 하는 사람은 40~60회도 흔하고, 잘 때도 느려져요. 어지럽거나 기운이 없으면 병원에 가세요.' : '많이 느린 편이에요. 다시 재 보고 그대로면 병원에서 심전도를 받아 보세요.') : '다시 재 보고 그대로면 소아청소년과에 물어보세요.') : '쉬고 있을 때라면 정상 범위예요.';
+  return { cap: `${r[1]} · 1분에 ${Math.round(v.bpm)}회`, big: hi ? '빨라요' : lo ? (ad && v.bpm >= 50 ? '조금 느려요' : '느려요') : '정상이에요', unit: '', tone: hi || (lo && !(ad && v.bpm >= 50)) ? 'warn' : lo ? '' : 'ok', sub, rows: [['정상 범위', `${rng}회`]], warn: hi || lo ? '가슴이 아프거나 숨이 차거나 쓰러질 것 같으면 바로 119에 전화하세요.' : '' };
+}
 export const CALCS = {
   pace: { run: pace, fields: [['race', '거리', 'seg', '10', [...RACES, ['x', '직접']]], ['dist', '몇 km', 'num', '15', { show: ['race', 'x'] }], ['mode', '무엇을 알고 있나요', 'seg', 'pace', [['pace', '페이스'], ['time', '걸린 시간']]], ['pm', '1km에 (분)', 'num', '6', { show: ['mode', 'pace'] }], ['ps', '(초)', 'num', '0', { show: ['mode', 'pace'] }], ['hh', '시간', 'num', '1', { show: ['mode', 'time'] }], ['mm', '분', 'num', '0', { show: ['mode', 'time'] }], ['ss', '초', 'num', '0', { show: ['mode', 'time'] }]] },
   rm: { run: rm, fields: [['w', '든 무게 (kg)', 'step', '60', 2.5], ['r', '몇 번 들었나요', 'step', '5', 1]] },
@@ -346,6 +358,7 @@ export const CALCS = {
   avg: { run: avg, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'sel', '30', AVG.map((x) => [x[0], x[1]])], ['h', '내 키 (cm)', 'num', '172'], ['w', '내 몸무게 (kg)', 'num', '70']] },
   cbc: { run: cbc, fields: [['item', '검사 항목', 'sel', 'wbc', BLOOD.map((x) => [x[0], x[1]])], ['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']], { show: ['item', 'rbc', 'hct'] }], ['val', '결과지 숫자', 'num', '']] },
   ftnd: { run: ftnd, quiz: FTND_Q, fields: FTND_Q.map((q, i) => ['q' + (i + 1), q, 'ans', '']) },
+  pulse: { run: pulse, fields: [['age', '나이', 'sel', 'ad', PULSE.map((x) => [x[0], x[1]])], ['bpm', '1분 맥박', 'num', '']] },
   waist: { run: waist, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '86'], ['h', '키 (cm)', 'num', '172']] },
   dogpreg: { run: dogpreg, fields: [['pet', '누구인가요', 'seg', 'dog', [['dog', '강아지'], ['cat', '고양이']]], ['date', '교배한 날', 'date', -30]] },
   a1c: { run: a1c, fields: [['a', '당화혈색소 (%)', 'step', '5.8', 0.1]] },

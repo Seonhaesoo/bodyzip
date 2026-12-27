@@ -82,6 +82,12 @@ export const PAGES = [
       { h: '점수 보는 법', t: T(['점수', '니코틴 의존도'], [['0~3점', '낮음'], ['4~6점', '중간'], ['7~10점', '높음']]), note: '6점부터는 니코틴 패치나 껌, 전문가 상담을 함께 쓰라고 권해요.' },
       { h: '끊기로 했다면', p: ['끊을 날을 정하고 <a href="/quit-smoking/">금연 계산기</a>에 넣어 두세요. 모은 돈과 몸의 변화를 볼 수 있어요.', '담배, 라이터, 재떨이를 모두 치우세요.', '당분간 담배 피우는 술자리는 피하세요.', '금연상담전화 <a href="tel:1544-9030">1544-9030</a>과 보건소 금연클리닉은 무료예요.'] }],
     src: `여섯 문항은 파거스트롬 니코틴 의존도 검사(FTND)이고, 점수 구간은 ${A('https://www.nhis.or.kr/magazin/mobile/201701/c05.html', '국민건강보험공단이 옮긴 보건소 금연클리닉 상담 매뉴얼')}입니다. 국가암정보센터처럼 다섯 단계로 나누는 곳도 있습니다.` },
+  { key: 'pulse', url: '/pulse/', nav: 'checkup', og: 'checkup', h1: '정상 맥박', title: '정상 맥박수 — 나이별 심박수 범위와 맥박 재기 (어른 60~100회)', desc: '어른의 정상 맥박은 쉬고 있을 때 1분에 60~100회입니다. 맥박에 맞춰 단추를 누르면 몇 회인지 바로 재 드리고, 신생아부터 어른까지 나이별 정상 범위와 견주어 봅니다.',
+    meta: '맥박에 맞춰 단추를 누르면 재 드려요 · 10분 쉰 뒤에 재세요', extra: '<button type="button" class="tap" data-tap><b>눌러서 재기</b><small>맥박이 뛸 때마다 톡톡 누르세요</small></button>', more: [
+      { h: '나이별 정상 맥박', t: T(['나이', '1분 맥박'], C.PULSE.map((r) => [r[1], `${r[2]}~${r[3]}회`]).concat([['운동을 많이 하는 사람', '40~60회']])) },
+      { h: '맥박 찾는 법', p: ['한 손바닥을 위로 펴세요. 엄지 아래쪽 손목에 다른 손 검지와 중지를 살짝 대면 뛰는 것이 느껴져요.', '엄지로는 재지 마세요. 엄지 자체의 맥박과 헷갈려요.', '단추 없이 잴 때는 30초 동안 센 수에 2를 곱하세요.', '목에서 잴 때는 앉아서, 한쪽만 살짝 누르세요. 양쪽을 함께 누르면 안 돼요.'] },
+      { h: '병원에 가 볼 때', p: ['쉬고 있는데도 계속 100회를 넘을 때', '맥박이 들쑥날쑥하거나 자꾸 건너뛸 때', '느리면서 어지럽거나 기운이 없을 때', '<b>가슴이 아프거나 숨이 차거나 쓰러질 것 같으면 바로 119</b>'] }],
+    src: `나이별 범위와 재는 법은 ${A('https://medlineplus.gov/ency/article/003399.htm', '미국 국립의학도서관 MedlinePlus')}, 어른 60~100회와 부정맥 안내는 ${A('https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=1102', '질병관리청 국가건강정보포털')}을 따랐습니다. 맥박이 고른지는 이 단추로 알 수 없습니다.` },
   { key: 'waist', url: '/waist/', nav: 'bmi', og: 'bmi', h1: '허리둘레 계산기', title: '허리둘레 기준 계산기 — 남자 90cm·여자 85cm, 복부비만과 인치 환산', desc: '허리둘레와 키를 넣으면 복부비만인지, 기준까지 몇 cm 남았는지, 키에 견준 비율(0.5)까지 나옵니다. 바지 인치 환산표와 바르게 재는 법도 있습니다.',
     meta: '남자 90cm · 여자 85cm부터 복부비만', more: [
       { h: '이렇게 재세요', p: ['두 발을 조금 벌리고 서서 숨을 편하게 내쉬어요.', '<b>갈비뼈 맨 아래와 골반 맨 위의 가운데</b>에 줄자를 둘러요. 배꼽이나 바지 허리선이 아니에요.', '살이 눌리지 않게 재요.'] },
@@ -184,7 +190,7 @@ export function form(p, today) {
     return `<div class="ye-f${wide ? ' full' : ''}"${hide ? ' hidden' : ''}><span>${name}</span>${inner}</div>`;
   });
   const out = C.draw(c.run(C.readVals(p.key, (k) => vals[k]), today, KD));
-  return c.quiz ? `<form class="quick live calc c2 c2-q" data-c2="${p.key}">${parts.join('')}<div data-out="c2" aria-live="polite">${out}</div><button type="button" class="lnk" data-again>처음부터 다시</button></form>` : `<form class="quick live calc c2" data-c2="${p.key}"><div class="ye-grid g2">${parts.join('')}</div><div data-out="c2" aria-live="polite">${out}</div></form>`;
+  return c.quiz ? `<form class="quick live calc c2 c2-q" data-c2="${p.key}">${parts.join('')}<div data-out="c2" aria-live="polite">${out}</div><button type="button" class="lnk" data-again>처음부터 다시</button></form>` : `<form class="quick live calc c2" data-c2="${p.key}"><div class="ye-grid g2">${parts.join('')}</div>${p.extra || ''}<div data-out="c2" aria-live="polite">${out}</div></form>`;
 }
 export function buildCalc2(ctx) {
   const { write, shell, crumb, section, TODAY } = ctx;

@@ -26,6 +26,19 @@
   }
   /* 다른 검사 항목을 고르면 앞 숫자를 비운다 */
   if (key === 'cbc') el('item').addEventListener('change', function () { el('val').value = ''; draw(); });
+  /* 맥박에 맞춰 누르기 — 손가락은 닿는 순간, 자판은 누른 순간을 센다 */
+  var tap = f.querySelector('[data-tap]');
+  if (tap) (function () {
+    var ts = [], tx = tap.querySelector('b'), sm = tap.querySelector('small');
+    function hit(t) {
+      ts.push(t); var r = E.tapBpm(ts); if (r.n < ts.length) ts = ts.slice(-r.n);
+      tap.classList.remove('hit'); void tap.offsetWidth; tap.classList.add('hit');
+      if (r.bpm) { tx.textContent = r.bpm + '회'; sm.textContent = r.n < 15 ? '계속 누르면 더 정확해요 (' + r.n + '번)' : '이만하면 됐어요 (' + r.n + '번)'; el('bpm').value = r.bpm; draw(); }
+      else { tx.textContent = r.n + '번'; sm.textContent = '맥박이 뛸 때마다 누르세요'; }
+    }
+    tap.addEventListener('pointerdown', function (e) { hit(e.timeStamp); });
+    tap.addEventListener('click', function (e) { if (e.detail === 0) hit(e.timeStamp); });
+  })();
   window.addEventListener('pageshow', draw);
   draw();
 })();

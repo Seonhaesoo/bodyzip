@@ -54,4 +54,4 @@ export function makeBundle() {
 }
 
 /* 새 계산기 공통 (2026-12-27) — engine/calc2.mjs 한 벌 */
-export const makeCalc2 = () => read('src/js/calc2.js').replace('/*CALC*/', () => wrap('E', strip(read('calc2.mjs')), ['CALCS', 'readVals', 'draw', 'isoOf', 'plus']));
+export const makeCalc2 = () => read('src/js/calc2.js').replace('/*CALC*/', () => wrap('E', strip(read('calc2.mjs')), ['CALCS', 'tapBpm', 'readVals', 'draw', 'isoOf', 'plus']));
