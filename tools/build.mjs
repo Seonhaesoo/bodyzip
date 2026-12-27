@@ -11,6 +11,7 @@ import * as X from '../engine/extra.mjs';
 import * as I from '../engine/ics.mjs';
 import * as P from '../engine/pet.mjs';
 import { num, pct } from '../engine/fmt.mjs';
+import { DAY as DAY_VAL } from '../data/foods-brand.mjs';
 import { FOODS, FOOD_CATS, FOODS_ASOF, FOOD_ALIAS } from '../data/foods.mjs';
 import { EXERCISES, EX_ALIAS } from '../data/exercises.mjs';
 import { makeBundle, makeBmi, makeFasting, makeHeart, makeOvulation, makeSleep, makeAlcohol, makeCaffeine, makeWater, makeCalc2 } from './bundle.mjs';
@@ -71,7 +72,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
-  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 체력 등급, 반응속도, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 51가지를 넣고, 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
+  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 체력 등급, 반응속도, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 라면과 과자 같은 상표 제품까지 백 가지쯤 더했고(<a href="/food/ramen-rank/">라면 칼로리 순위</a>), 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
   { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 배란일은 달력으로, 술 깨는 시각은 곡선으로, 카페인은 막대로 보여 주고, 수면과 물 계산기도 답부터 나옵니다. 물 섭취량 표가 음식에 든 물까지 합친 값이라는 설명을 바로잡았습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
@@ -97,7 +98,7 @@ const NUM_LEAF = /^([\d.]+|\d+-(boy|girl)|[ehm]\d-(boy|girl)|\d{4}-\d{2}-\d{2}|\
  * (data/index-keep-items.json)만 구글 색인에 남긴다. 네이버(주 유입)·링크·계산은 그대로 */
 const ITEM_KEEP = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'index-keep-items.json'), 'utf8')).keep);
 const ITEM_LEAF = /^\/(food|exercise)\/[^/]+\/$/;
-const thinPage = (u) => { if (ITEM_LEAF.test(u)) return !ITEM_KEEP.has(u); const p = u.split('/').filter(Boolean); return p.length >= 2 && NUM_LEAF.test(p[p.length - 1]) && !INDEX_KEEP.has(u) && !/^\/checkup\/\d{4}\/$/.test(u); };
+const thinPage = (u) => { if (/^\/food\/[a-z]+-rank\/$/.test(u)) return false; if (ITEM_LEAF.test(u)) return !ITEM_KEEP.has(u); const p = u.split('/').filter(Boolean); return p.length >= 2 && NUM_LEAF.test(p[p.length - 1]) && !INDEX_KEEP.has(u) && !/^\/checkup\/\d{4}\/$/.test(u); };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const n = (v, unit = '') => `<span class="num">${typeof v === 'number' ? num(v) : v}${unit}</span>`;
@@ -520,7 +521,35 @@ function eatForm(f) {
   const step = (k, v, by, name) => `<div class="ye-f"><span>${name}</span><div class="stepper"><button type="button" data-step="-${by}" aria-label="${name} 줄이기">−</button><input data-k="${k}" type="text" inputmode="decimal" value="${v}" aria-label="${name}" autocomplete="off"><button type="button" data-step="${by}" aria-label="${name} 늘리기">+</button></div></div>`;
   return `<form class="quick live calc c2" data-eat data-kcal="${f.kcal}" data-g="${g}" data-u="${u}" data-name="${esc(f.name)}"><div class="ye-grid g2">${step('n', 1, 0.5, `몇 인분 (${f.serving.length > 7 ? '적힌 양 = 1' : f.serving + ' = 1'})`)}${g ? step('g', g, st, `무게로 (${u})`) : ''}</div><div class="res" aria-live="polite"><small>내가 먹은 칼로리</small><div class="res-big"><b data-out="k">${num(f.kcal)}</b><span class="unit">kcal</span></div><p data-out="s">밥 ${K.bowls(f.kcal)}공기 · 60kg이 걸으면 ${K.minutesFor(f.kcal, 3, 60)}분</p></div></form>`;
 }
+/* 상표 음식 묶음 (2026-12-27) — 견주는 화면 넷. 많이 들은 것을 나란히 볼 수 있게 나트륨(라면)이나 당류를 함께 */
+const BRAND_SETS = [
+  { g: 'ramen', url: '/food/ramen-rank/', h: '라면 칼로리 순위', key: 'na', kn: '나트륨', ku: 'mg', more: '컵라면까지', words: '신라면·불닭볶음면·짜파게티', src: 'ramen', tips: ['국물을 남기면 나트륨이 많이 줄어요. 볶음면은 소스를 덜 넣어 보세요.', '하루 나트륨 기준은 2,000mg이에요. 국물 라면 하나면 거의 다 차요.', '밥 한 공기를 말면 300kcal가 더해져요.', '컵누들처럼 당면으로 만든 것은 칼로리가 낮지만 나트륨은 적지 않아요.'] },
+  { g: 'snack', url: '/food/snack-rank/', h: '과자 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '초코파이는 한 개', words: '새우깡·초코파이·빼빼로', tips: ['봉지마다 크기가 달라요. 견줄 때는 100g당 칼로리를 보세요.', '파이는 한 개 기준이에요. 두 개 먹으면 두 배예요.', '하루 당류 기준은 100g이에요.'] },
+  { g: 'ice', url: '/food/icecream-rank/', h: '아이스크림 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '한 개 기준', words: '메로나·월드콘·붕어싸만코', tips: ['하드는 대체로 가볍고, 콘과 샌드는 과자까지 더해 높아요.', '칼로리가 낮아도 당류는 비슷한 것이 많아요.', '하루 당류 기준은 100g이에요.'] },
+  { g: 'drink', url: '/food/drink-rank/', h: '음료수 칼로리 순위', key: 'sugar', kn: '당류', ku: 'g', more: '한 캔 기준', words: '칠성사이다·핫식스·밀키스', tips: ['같은 캔이라도 크기가 달라요. 양을 함께 보세요.', '에너지음료는 <a href="/caffeine/">카페인</a>도 확인하세요.', '하루 당류 기준은 100g이에요. 큰 캔 하나면 40g 안팎이에요.'] },
+];
+const brandRows = (st, on = '') => FOODS.filter((x) => x.label && x.label.g === st.g).sort((a, b) => b.kcal - a.kcal || a.slug.localeCompare(b.slug)).map((x) => ({ cls: x.slug === on ? 'on' : '', cells: [`<a href="${foodUrl(x.slug)}">${x.name}</a><br><small>${x.serving}</small>`, num(x.kcal), `${num(x.label[st.key])}${st.ku}`] }));
+const BRAND_SRC = `<a href="https://various.foodsafetykorea.go.kr/nutrient/" target="_blank" rel="noopener">식품의약품안전처 식품영양성분 데이터베이스</a>`;
+function brandPages() {
+  for (const st of BRAND_SETS) {
+    const L = FOODS.filter((x) => x.label && x.label.g === st.g).sort((a, b) => b.kcal - a.kcal), hi = L[0], lo = L[L.length - 1], top = L.slice().sort((a, b) => b.label[st.key] - a.label[st.key]);
+    const bars = top.slice(0, 5);
+    const body = `
+${crumb([['/food/', '음식 칼로리'], [null, st.h]])}
+<h1 class="title">${st.h}</h1>
+<p class="meta">${L.length}가지 · ${st.more} · 제품에 적힌 영양 표시 기준</p>
+<div class="bk-t"><div><small>가장 높아요</small><b>${num(hi.kcal)}<i>kcal</i></b><span>${hi.name}</span></div><div><small>가장 낮아요</small><b>${num(lo.kcal)}<i>kcal</i></b><span>${lo.name}</span></div></div>
+<div class="bk" data-long>${table(['이름', 'kcal', st.kn], brandRows(st))}</div>
+${ad()}
+${section(`${st.kn}이 많은 다섯`, `하루 기준 ${num(DAY_VAL[st.key])}${st.ku}와 견주면`, `<div class="bk-b">${bars.map((x) => `<p><a href="${foodUrl(x.slug)}">${x.name}</a><i><u style="width:${Math.min(100, x.label[st.key] / DAY_VAL[st.key] * 100).toFixed(0)}%"></u></i><b>${Math.round(x.label[st.key] / DAY_VAL[st.key] * 100)}%</b></p>`).join('')}</div>`)}
+${section('알아두면 좋은 것', null, `<ul class="c2-l">${st.tips.map((t) => `<li>${t}</li>`).join('')}</ul>`)}
+${section('다른 순위', null, `<div class="tls">${BRAND_SETS.filter((x) => x !== st).map((x) => `<a class="tl" href="${x.url}"><span><b>${x.h}</b><small>${x.words}</small></span></a>`).join('')}<a class="tl" href="/today/"><span><b>오늘 먹은 것</b><small>담으면 더해 줘요</small></span></a></div>`)}
+<p class="note">${BRAND_SRC}에 제조사가 신고한 값을 한 개 양으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 값도 달라지니 봉지에 적힌 표시가 먼저입니다. 순위는 여기 모은 ${L.length}가지 안에서 매긴 것입니다.</p>`;
+    write(st.url, shell({ url: st.url, nav: 'food', og: 'food', modified: '2026-12-27', title: `${st.h} — ${st.words} ${L.length}가지 비교 (${st.kn} 포함)`, desc: `${L.slice(0, 3).map((x) => `${x.name} ${num(x.kcal)}kcal`).join(', ')} 순으로 높고 ${lo.name}이(가) ${num(lo.kcal)}kcal로 가장 낮습니다. ${L.length}가지의 칼로리와 ${st.kn}을 한눈에 견주어 보세요.`.replace(/(.)이\(가\)/g, (m, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 > 0 ? '이' : '가')), body, scripts: ['/js/today.js'] }));
+  }
+}
 function foodPage(f) {
+  const lb = f.label, st = lb && BRAND_SETS.find((x) => x.g === lb.g);
   const url = foodUrl(f.slug);
   const same = FOODS.filter((x) => x.cat === f.cat && x.slug !== f.slug).slice(0, 8);
   const tiny = f.kcal < 30;
@@ -530,16 +559,17 @@ function foodPage(f) {
   const body = `
 ${crumb([['/food/', '음식 칼로리'], [null, f.name]])}
 <h1 class="title">${f.name} 칼로리</h1>
-<p class="meta">${f.serving} 기준 · ${f.cat} · 식약처 식품영양성분 DB 대략값</p>
+<p class="meta">${f.serving} 기준 · ${f.cat} · ${lb ? '제품에 적힌 영양 표시' : '식약처 식품영양성분 DB 대략값'}</p>
 ${lead(tiny ? `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>로 칼로리가 거의 없어 밥 공기·운동 환산이 의미 없습니다. 설탕·시럽·크림이 들어가면 얘기가 달라지니 같은 종류의 다른 음식과 비교해 보세요.` : `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>입니다. 밥 한 공기(300kcal)의 ${K.bowls(f.kcal)}배이고, 성인 하루 필요 칼로리(약 2,000kcal)의 ${pct(f.kcal / 2000, 0)}입니다. 60kg인 사람이 걷기로 태우려면 ${K.minutesFor(f.kcal, EX.walking.met, 60)}분, 달리기로는 ${K.minutesFor(f.kcal, EX['running-8'].met, 60)}분이 걸립니다.`)}
 ${hero({ label: `${f.name} (${f.serving})`, value: num(f.kcal), unit: 'kcal', sub: tiny ? '칼로리가 거의 없는 음식' : `밥 ${K.bowls(f.kcal)}공기 · 하루 2,000kcal의 ${pct(f.kcal / 2000, 0)}${f.per100 ? ` · 100g당 ${num(f.per100)}kcal` : ''}`, bars: [Math.min(1, f.kcal / 2000)], legendL: '0', legendR: '하루 2,000kcal' })}
 ${tiny ? '' : eatForm(f)}
 <div class="btn-row"><button type="button" class="btn btn-share" data-add="${f.slug}" data-name="${f.name}" data-kcal="${f.kcal}">오늘 먹은 것에 담기</button><a class="btn" href="/today/">오늘 담은 것 보기 →</a></div>
+${lb ? section('영양 표시', `${f.serving} · 하루 기준과 견주면`, `<div class="bk-b">${[['na', '나트륨', 'mg'], ['sugar', '당류', 'g'], ['carb', '탄수화물', 'g'], ['fat', '지방', 'g'], ['protein', '단백질', 'g']].map(([k, n, u]) => `<p><span>${n} <small>${num(lb[k])}${u}</small></span><i><u style="width:${Math.min(100, lb[k] / DAY_VAL[k] * 100).toFixed(0)}%"></u></i><b>${Math.round(lb[k] / DAY_VAL[k] * 100)}%</b></p>`).join('')}</div>`) + section(st.h, `${st.kn}까지 견주기`, table(['이름', 'kcal', st.kn], brandRows(st, f.slug)) + `<p class="sub" style="margin-top:8px"><a href="${st.url}">${st.h} 자세히 →</a></p>`) : ''}
 ${tiny ? '' : section('태우려면', '몸무게별 · 분', table(['운동', '50kg', '60kg', '70kg', '80kg'], burnRows))}
 ${ad()}
 ${same.length ? section(`다른 ${f.cat}`, 'kcal', chips(same.map((x) => ({ label: x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name, value: num(x.kcal), href: foodUrl(x.slug) })))) : ''}
 ${section('이어서 계산하기', null, list((SEOLLAL_SLUGS.has(f.slug) ? [{ href: '/food/seollal/', title: '설 음식 칼로리 한눈에', sub: '떡국·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat(CHUSEOK_SLUGS.has(f.slug) ? [{ href: '/food/chuseok/', title: '추석 음식 칼로리 한눈에', sub: '송편·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat([{ href: '/bmr/', title: '내 하루 필요 칼로리', sub: '이 음식이 하루의 몇 %인지' }, { href: '/exercise/', title: '운동 소모 칼로리표', sub: '몸무게·시간별' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별' }])))}
-<p class="note">${FOODS_ASOF} 기준 대략값입니다. 식당·브랜드·조리법·양에 따라 ±20% 이상 차이 날 수 있으니 정확한 값은 제품 영양성분표를 보세요. <a href="/method/">계산 기준 보기</a></p>`;
+<p class="note">${lb ? `${BRAND_SRC}에 제조사가 신고한 값(자료 ${lb.day.replace('-', '년 ').replace(/ 0/, ' ')}월)을 ${f.serving}으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 달라지니 봉지에 적힌 표시가 먼저입니다.` : `${FOODS_ASOF} 기준 대략값입니다. 식당·브랜드·조리법·양에 따라 ±20% 이상 차이 날 수 있으니 정확한 값은 제품 영양성분표를 보세요.`} <a href="/method/">계산 기준 보기</a></p>`;
   write(url, shell({ url, title, desc, body, nav: 'food', scripts: ['/js/food.js', '/js/today.js'] }));
 }
 
@@ -552,6 +582,7 @@ ${crumb([['/', '홈'], [null, '음식 칼로리']])}
 <div class="ff-c" role="group" aria-label="갈래">${FOOD_CATS.map((c) => `<button type="button" data-c="${c}" aria-pressed="false">${c}</button>`).join('')}</div>
 <div class="ff-c ff-s" role="group" aria-label="줄 세우기"><button type="button" data-s="lo" aria-pressed="false">칼로리 낮은 순</button><button type="button" data-s="hi" aria-pressed="false">칼로리 높은 순</button><a href="/today/">오늘 먹은 것 보기 →</a></div></form>
 <section class="section" data-fr hidden aria-live="polite"><h2></h2><div class="tbl ff-t"><table><thead><tr><th>음식</th><th>kcal</th><th>밥 공기</th><th>담기</th></tr></thead><tbody></tbody></table></div></section>
+<div class="tls">${BRAND_SETS.map((x) => `<a class="tl" href="${x.url}"><span><b>${x.h}</b><small>${x.words}</small></span></a>`).join('')}</div>
 ${list([{ href: '/food/seollal/', title: '설 음식 칼로리', sub: '떡국·전·갈비찜 한 상을 접시에 담아 합계와 걷기 시간까지' }, { href: '/food/chuseok/', title: '추석 음식 칼로리', sub: '송편·전·갈비찜 한 상을 접시에 담아 합계와 걷기 시간까지' }])}
 ${FOOD_CATS.map((c) => { const items = FOODS.filter((f) => f.cat === c); return items.length ? `<section class="section" data-fc="${c}"><h2>${c}</h2><div class="tbl ff-t"><table><thead><tr><th>음식</th><th>kcal</th><th>밥 공기</th><th>담기</th></tr></thead><tbody>${items.map((f) => `<tr data-n="${esc([f.name, c, ...(FOOD_ALIAS[f.slug] || [])].join(' ').toLowerCase().replace(/\s+/g, ''))}" data-kc="${f.kcal}"><td><a href="${foodUrl(f.slug)}">${f.name}</a><small>${f.serving}</small></td><td>${num(f.kcal)}</td><td>${K.bowls(f.kcal)}</td><td><button type="button" class="ff-a" data-add="${f.slug}" data-name="${esc(f.name)}" data-kcal="${f.kcal}" aria-label="${esc(f.name)} 담기">+</button></td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('\n')}
 ${ad()}
@@ -1053,7 +1084,7 @@ fs.cpSync(SRC, OUT, { recursive: true });
 home();
 bmiIndex(); for (const h of HEIGHTS) { heightPage(h); for (const w of WEIGHTS) bmiPage(h, w); }
 bmrPage(); bodyfatPage();
-foodIndex(); FOODS.forEach(foodPage);
+foodIndex(); brandPages(); FOODS.forEach(foodPage);
 exerciseIndex(); EXERCISES.forEach(exercisePage);
 waterIndex(); WATER_KG.forEach(waterPage);
 dueIndex(); MONTHS.forEach(([m, d]) => duePage(m, d));

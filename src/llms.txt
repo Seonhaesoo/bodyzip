@@ -69,3 +69,7 @@
 - [고주파 듣기 테스트](https://bodyzip.com/hearing/): 8,000~20,000Hz 가운데 어디까지 들리는지
 - [내 체력 등급](https://bodyzip.com/fitness-test/): 윗몸일으키기, 악력, 셔틀런, 제자리멀리뛰기, 앉아 윗몸 앞으로 굽히기 가운데 잰 것만 넣으면 또래 기준 몇 등급인지, 얼마나 더 하면 위 등급인지 나옵니다. 중학생부터 85세 이상까지 국민체력100 기준입니다.
 - [타바타·인터벌 타이머](https://bodyzip.com/timer/): 운동과 쉬는 시간, 횟수를 정해 소리로 알려 주는 타이머
+- [라면 칼로리 순위](https://bodyzip.com/food/ramen-rank/): 라면과 컵라면 23가지의 칼로리와 나트륨(식약처 자료)
+- [과자 칼로리 순위](https://bodyzip.com/food/snack-rank/): 과자 17가지의 칼로리와 당류
+- [아이스크림 칼로리 순위](https://bodyzip.com/food/icecream-rank/)
+- [음료수 칼로리 순위](https://bodyzip.com/food/drink-rank/)
