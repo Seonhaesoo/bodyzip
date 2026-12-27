@@ -27,14 +27,13 @@
       localStorage.setItem(KEY, JSON.stringify(s));
     } catch (e) { keep.checked = false; }   /* 저장을 막아 둔 브라우저 */
   }
-  var old = read(); keep.checked = !!old;
+  var old = keep ? read() : null; if (keep) keep.checked = !!old;
   if (old) {
     if (dateOf(old.lmp)) el.lmp.value = old.lmp;
     ['len', 'lo', 'hi'].forEach(function (k) { if (days(old[k]) !== null) el[k].value = old[k]; });
     if (old.reg === '0') { el.reg.value = '0'; el.reg.dispatchEvent(new Event('change', { bubbles: true })); }
   }
-  keep.addEventListener('change', save);
-  window.addEventListener('pageshow', function () { keep.checked = !!read(); });
+  if (keep) { keep.addEventListener('change', save); window.addEventListener('pageshow', function () { keep.checked = !!read(); }); }
 
   /* ---------- 달력 ---------- */
   function drawMonth() {
@@ -89,7 +88,7 @@
     var a = o('ics');
     try { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([I.cycleIcs(lmp, len)], { type: 'text/calendar;charset=utf-8' })); a.href = url; a.download = '생리주기.ics'; a.hidden = false; } catch (e) { a.hidden = true; }
   }
-  Object.keys(el).forEach(function (k) { ['input', 'change'].forEach(function (t) { el[k].addEventListener(t, function () { draw(); if (keep.checked && !window.BZ_BACK) save(); }); }); });
+  Object.keys(el).forEach(function (k) { ['input', 'change'].forEach(function (t) { el[k].addEventListener(t, function () { draw(); if (keep && keep.checked && !window.BZ_BACK) save(); }); }); });
   f.addEventListener('submit', function (e) { e.preventDefault(); draw(); });
   draw();
 })();

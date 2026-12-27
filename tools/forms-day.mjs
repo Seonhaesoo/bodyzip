@@ -32,8 +32,9 @@ const ICON = {
 const tile = (k, icon, name, sub, n) => `<div class="dkt${n ? ' has' : ''}" data-dk="${k}"><div class="dk-n">${ICON[icon]}<span><b>${name}</b><small>${sub}</small></span></div>${stepper(k, n, name, 1, 'decimal')}</div>`;
 
 /* ---------- 배란일 ---------- */
-export function ovulationForm(today) {
-  const lmp = D.addDays(today, -10), c = C.cycleAt(lmp, 28, 0), n = [1, 2, 3].map((k) => C.cycleAt(lmp, 28, k - 1)), y = c.from.getUTCFullYear(), m = c.from.getUTCMonth() + 1, day = (d) => `${D.fmtShort(d)} (${D.wd(d)[0]})`;
+/* 날짜별 쪽은 시작일(day0)을 넣어 연다 — 기억하기 칸이 없고 저장한 값도 읽거나 지우지 않는다 */
+export function ovulationForm(today, day0 = null) {
+  const lmp = day0 || D.addDays(today, -10), c = C.cycleAt(lmp, 28, 0), n = [1, 2, 3].map((k) => C.cycleAt(lmp, 28, k - 1)), y = c.from.getUTCFullYear(), m = c.from.getUTCMonth() + 1, day = (d) => `${D.fmtShort(d)} (${D.wd(d)[0]})`;
   return `<form class="quick live calc dv ov" data-ovulation>
 <div class="ye-grid g2"><label class="ye-f"><span>마지막 생리 시작일</span><input data-k="lmp" type="date" value="${D.iso(lmp)}"></label><div data-reg>${cell('생리 주기 (일)', stepper('len', 28, '생리 주기'))}</div></div>
 ${seg('reg', [['1', '주기가 규칙적'], ['0', '들쭉날쭉해요']], '1', '주기가 규칙적인지')}
@@ -45,8 +46,7 @@ ${seg('reg', [['1', '주기가 규칙적'], ['0', '들쭉날쭉해요']], '1', '
 <p class="ov-no"><b>어림한 날짜예요. 피임에는 쓸 수 없어요.</b></p>
 <div class="ov-test"><b>임신 테스트는 언제?</b><p data-out="test">생리가 늦어진 첫날인 <b>${D.fmtShort(c.next)}</b>부터 해 볼 수 있어요.</p></div>
 <div data-next3><div class="calc-lab">앞으로 세 번</div><div class="tbl ov-t"><table><thead><tr><th>가임기</th><th>배란 예상</th><th>생리 예정</th></tr></thead><tbody data-out="rows">${n.map((r) => `<tr><td>${D.fmtShort(r.from)} ~ ${D.fmtShort(r.to)}</td><td>${D.fmtShort(r.ov)}</td><td>${D.fmtShort(r.next)}</td></tr>`).join('')}</tbody></table></div><div class="live-foot"><a data-out="ics" href="/ovulation/" hidden>내 캘린더에 넣기 (.ics) →</a></div></div></div>
-<div class="ye-checks"><label><input type="checkbox" data-keep-cycle><span>이 기기에 기억하기 · 체크를 풀면 지워요</span></label></div>
-</form>`;
+${day0 ? '' : '<div class="ye-checks"><label><input type="checkbox" data-keep-cycle><span>이 기기에 기억하기 · 체크를 풀면 지워요</span></label></div>\n'}</form>`;
 }
 
 /* ---------- 수면 ---------- */

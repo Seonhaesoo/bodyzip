@@ -708,13 +708,15 @@ function ovPage(m, d) {
   fs.mkdirSync(path.join(OUT, url), { recursive: true }); fs.writeFileSync(path.join(OUT, url, 'cycle.ics'), I.cycleIcs(recent, 28, { now: TODAY }));
   const title = `생리 시작 ${m}월 ${d}일 배란일·가임기 — 배란 ${D.fmtShort(c28.ovulation)}, 가임기 ${D.fmtShort(c28.fertileStart)}~${D.fmtShort(c28.fertileEnd)} (주기 28일)`;
   const desc = `${recent.getUTCFullYear()}년 ${m}월 ${d}일에 생리가 시작했다면 주기 28일 기준 배란일은 ${D.fmtShort(c28.ovulation)}, 가임기는 ${D.fmtShort(c28.fertileStart)}~${D.fmtShort(c28.fertileEnd)}, 다음 생리는 ${D.fmtShort(c28.next)}입니다. 주기 24~35일별 표.`;
+  const ago = D.diffDays(recent, TODAY), fresh = ago >= 0 && ago <= 28;   /* 최근 한 달 안의 날짜는 달력 있는 계산기, 그 밖은 날짜 답 */
+  const leadHtml = lead(`${recent.getUTCFullYear()}년 ${m}월 ${d}일에 생리가 시작했고 주기가 28일이면 배란일은 <b>${D.fmt(c28.ovulation)}</b>, 임신 가능성이 높은 가임기는 ${D.fmtShort(c28.fertileStart)}부터 ${D.fmtShort(c28.fertileEnd)}까지, 다음 생리는 ${D.fmtShort(c28.next)} 무렵입니다. 주기가 다르면 아래 표에서 내 주기를 찾으세요.`);
+  const old = `${hero({ label: '배란일 (주기 28일)', value: `${c28.ovulation.getUTCMonth() + 1}월 ${c28.ovulation.getUTCDate()}일`, unit: '', sub: `가임기 ${D.fmtShort(c28.fertileStart)} ~ ${D.fmtShort(c28.fertileEnd)} · 다음 생리 ${D.fmtShort(c28.next)}` })}
+<form class="quick live" data-live="cycle" data-lmp="${D.iso(recent)}" data-ics="${url}cycle.ics" style="margin-top:14px"><div class="live-head"><b>내 주기로</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>생리 시작일</span><input data-k="lmp" type="date" value="${D.iso(recent)}"></label><label class="ye-f"><span>생리주기 (일)</span><input data-k="len" type="text" inputmode="numeric" value="28"></label></div><div class="tiles"><div class="tile"><small>배란일</small><span class="num" data-out="ov"></span></div><div class="tile"><small>가임기</small><span class="num" data-out="fertile"></span></div><div class="tile"><small>다음 생리</small><span class="num" data-out="next"></span></div></div><div class="live-foot"><a data-out="ics" href="${url}cycle.ics">생리·배란·가임기 캘린더 파일(.ics) →</a></div></form>`;
   const body = `
 ${crumb([['/ovulation/', '배란일'], [null, `${m}월 ${d}일`]])}
 <h1 class="title">생리 시작 ${m}월 ${d}일 — 배란일과 가임기</h1>
 <p class="meta">다음 생리 예정일 − 14일 = 배란일 · 가임기 = 배란 5일 전 ~ 1일 뒤</p>
-${lead(`${recent.getUTCFullYear()}년 ${m}월 ${d}일에 생리가 시작했고 주기가 28일이면 배란일은 <b>${D.fmt(c28.ovulation)}</b>, 임신 가능성이 높은 가임기는 ${D.fmtShort(c28.fertileStart)}부터 ${D.fmtShort(c28.fertileEnd)}까지, 다음 생리는 ${D.fmtShort(c28.next)} 무렵입니다. 주기가 다르면 아래 표에서 내 주기를 찾으세요.`)}
-${hero({ label: '배란일 (주기 28일)', value: `${c28.ovulation.getUTCMonth() + 1}월 ${c28.ovulation.getUTCDate()}일`, unit: '', sub: `가임기 ${D.fmtShort(c28.fertileStart)} ~ ${D.fmtShort(c28.fertileEnd)} · 다음 생리 ${D.fmtShort(c28.next)}` })}
-<form class="quick live" data-live="cycle" data-lmp="${D.iso(recent)}" data-ics="${url}cycle.ics" style="margin-top:14px"><div class="live-head"><b>내 주기로</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>생리 시작일</span><input data-k="lmp" type="date" value="${D.iso(recent)}"></label><label class="ye-f"><span>생리주기 (일)</span><input data-k="len" type="text" inputmode="numeric" value="28"></label></div><div class="tiles"><div class="tile"><small>배란일</small><span class="num" data-out="ov"></span></div><div class="tile"><small>가임기</small><span class="num" data-out="fertile"></span></div><div class="tile"><small>다음 생리</small><span class="num" data-out="next"></span></div></div><div class="live-foot"><a data-out="ics" href="${url}cycle.ics">생리·배란·가임기 캘린더 파일(.ics) →</a></div></form>
+${fresh ? ovulationForm(TODAY, recent) + '\n' + leadHtml : leadHtml + '\n' + old}
 ${section('주기별', `${m}월 ${d}일 시작`, table(['주기', '배란일', '가임기', '다음 생리'], rows))}
 <div class="cal-box">
   <div class="cal-head"><b>앞으로 6번의 주기를 캘린더에</b><span>생리 예정일 · 배란 예정일 · 가임기 (주기 28일)</span></div>
@@ -731,7 +733,7 @@ ${section('날짜가 바뀌면', '배란일 (28일)', chips([-2, -1, 0, 1, 2].ma
 ${section('이어서', null, list([{ href: dueUrl(m, d), title: `${m}월 ${d}일 시작 출산예정일`, sub: '임신했다면' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '임신 준비 체중 관리' }]))}
 <p class="note">평균 주기와 황체기 14일을 가정한 추정입니다. 다낭성난소증후군 등으로 주기가 불규칙하면 맞지 않을 수 있습니다.</p>`;
   /* 날짜별 366장 — 검색 제외(2026-09-13), 허브 /ovulation/ 은 색인 */
-  write(url, shell({ url, title, desc, body, nav: 'preg', noindex: true, scripts: ['/js/engine.js', '/js/live.js'] }));
+  write(url, shell({ url, title, desc, body, nav: 'preg', noindex: true, dark: fresh, scripts: fresh ? ['/js/ovulation.js'] : ['/js/engine.js', '/js/live.js'] }));
 }
 function ovIndex() {
   const grid12 = [];
