@@ -86,7 +86,7 @@ export function buildSeason(ctx) {
 <div class="ye-grid">
 <label class="ye-f"><span>생년월일</span><input data-k="birth" type="date" min="1900-01-01" max="2027-12-31"></label>
 <label class="ye-f"><span>지금까지 독감 접종</span><select data-k="hist"><option value="none">처음이거나 모름</option><option value="one">1회만 (2026.6.30까지)</option><option value="two" selected>2회 이상</option></select></label>
-<label class="ye-f"><span>&nbsp;</span><span style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--ink);font-size:14px"><input data-k="preg" type="checkbox" style="width:auto"> 임신 중</span></label>
+<label class="flu-p"><input data-k="preg" type="checkbox"> 임신 중이에요</label>
 </div>
 <div class="tiles" style="margin-top:12px"><div class="tile"><small>무료 접종</small><span class="num" data-out="free">—</span></div><div class="tile"><small>시작일</small><span class="num" data-out="date">—</span></div><div class="tile"><small>횟수</small><span class="num" data-out="doses">—</span></div></div>
 <p class="sub" data-out="msg" aria-live="polite" style="margin-top:10px">생년월일을 넣어 보세요.</p>

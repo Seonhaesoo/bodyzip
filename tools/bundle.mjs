@@ -44,7 +44,7 @@ export function makeBundle() {
     wrap('FM', strip(read('formula.mjs')), ['ML_PER_KG', 'DAY_MAX', 'FIRST_WEEK', 'FEEDS', 'FEEDS_RANGE', 'FEEDS_TEXT', 'SOLIDS', 'SOLID_PER', 'MILK_12', 'r10', 'feedsFor', 'dailyFor', 'perRange', 'solidsDaily', 'formulaPlan']),
     wrap('PW', strip(read('pregweight.mjs')), ['PW_CATS', 'FIRST_TRI', 'EXTRA_KCAL', 'PW_STATUS', 'pwBmi', 'pwCat', 'pwCatBy', 'trimester', 'gainRange', 'pregWeight']),
     wrap('BL', 'const { bloodPressure } = CK;\n' + strip(read('bplog.mjs')), ['HOME_LIMIT', 'LOW_BP', 'SLOT_NAME', 'slotOf', 'bpValid', 'homeAvg', 'readingTag']),
-    wrap('FV', strip(read('fever.mjs')), ['FEVER_AGES', 'feverAge', 'FEVER_DRUGS', 'APAP_LABEL', 'DEXI_LABEL', 'labelRow', 'feverDose', 'feverAll']),
+    wrap('FV', strip(read('fever.mjs')), ['FEVER_AGES', 'feverAge', 'FEVER_DRUGS', 'APAP_LABEL', 'DEXI_LABEL', 'labelRow', 'feverDose', 'feverAll', 'feverCards']),
     wrap('TP', strip(read('temp.mjs')), ['TEMP_SITES', 'TEMP_AGES', 'FEVER_AT', 'HIGH_AT', 'ANY_FEVER', 'LOW_AT', 'tempCheck']),
     wrap('MC', strip(read('macro.mjs')), ['AMDR_2025', 'AMDR_2020', 'KCAL_PER_G', 'SPLITS', 'gramsOf', 'macroPlan']),   /* 2026-11-28 탄단지 */
     wrap('DP', strip(read('diaper.mjs')), ['DIAPER_STEPS', 'stepRange', 'DIAPER_PER_DAY', 'perDayFor', 'diaperStep', 'diaperOutgrow', 'typicalStep']),   /* 2026-11-28 기저귀 단계 */

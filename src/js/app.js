@@ -251,6 +251,8 @@
     sel.addEventListener('change', function () { Array.prototype.forEach.call(g.children, function (x, i) { var on = i === sel.selectedIndex; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); });
     sel.hidden = true; sel.parentNode.insertBefore(g, sel.nextSibling);
   });
+  /* 휴대폰에서 오른쪽이 잘리는 표는 칸 안에서 줄을 바꾼다 (2026-12-27) */
+  if (innerWidth <= 640) [].forEach.call(document.querySelectorAll('.tbl'), function (t) { if (t.scrollWidth > t.clientWidth + 1) t.classList.add('wr'); });
   /* 긴 표는 앞부분만 보이고 단추로 편다 (2026-12-27) — 글은 문서에 그대로 있다. 눈에 띄게 칠한 줄은 늘 보이게 */
   [].forEach.call(document.querySelectorAll('main .tbl, .wrap .tbl, body .tbl'), function (t) {
     if (t._cut || t.closest('form, details, [data-fc], [data-fr], [data-long], .gr-tbl')) return; t._cut = 1;

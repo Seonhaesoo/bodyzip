@@ -94,3 +94,15 @@ export function feverDose(drug, kg, mo) {
 }
 
 export const feverAll = (kg, mo) => ['apap', 'ibu', 'dexi'].map((k) => feverDose(k, kg, mo));
+
+/* 결과 카드 (2026-12-27) — 휴대폰에서 표 오른쪽(하루 최대)이 잘리던 것을 약마다 한 장으로. now = 지금 시각(분)이면 다음에 먹일 수 있는 가장 빠른 시각도 */
+export function feverCards(kg, mo, now = null) {
+  const two = (a) => (a[0] === a[1] ? `${a[0]}` : `${a[0]}~${a[1]}`);
+  const clock = (m) => { const d = m >= 1440, x = m % 1440, h = Math.floor(x / 60); return `${d ? '내일 ' : ''}${h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : '밤'} ${h ? h % 12 || 12 : 0}시${x % 60 ? ` ${x % 60}분` : ''}`; };
+  return feverAll(kg, mo).map((r) => {
+    const head = `<h3>${r.name}<small>${r.strength}</small></h3>`;
+    if (!r.ok) return `<div class="fv-c off">${head}<p>${r.reason}</p></div>`;
+    const lab = r.label ? `설명서 표 ${r.label.age} · ${r.label.kg[1] > 900 ? `${r.label.kg[0]}kg 이상` : `${r.label.kg[0]}~${r.label.kg[1]}kg`}: ${r.label.ml}mL` : r.band ? `설명서 표 ${r.band.label}: ${r.band.lo}~${r.band.hi}mg` : '';
+    return `<div class="fv-c">${head}<p class="fv-b"><small>한 번에</small><b>${two(r.ml)}</b>mL <span>(${two(r.mg)}mg)</span></p><dl class="c2-r"><div><dt>다시 먹이려면</dt><dd>${r.interval} 뒤</dd></div>${now === null ? '' : `<div><dt>지금 먹이면 다음은</dt><dd>빨라도 ${clock(now + r.minHours * 60)}</dd></div>`}<div><dt>하루에</dt><dd>${r.maxDoses}번, 모두 ${r.dayMl}mL까지</dd></div></dl>${lab ? `<p class="fv-s">${lab}</p>` : ''}${r.notes.map((n) => `<p class="fv-s">${n}</p>`).join('')}</div>`;
+  }).join('');
+}

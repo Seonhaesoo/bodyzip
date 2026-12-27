@@ -419,6 +419,7 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   ok([[1, '정상'], [1.1, '골감소증'], [2.4, '골감소증'], [2.5, '골다공증 범위']].every(([t, w]) => go('bone', { sg: 'm', t }).big === w), '골밀도 — 1.0·2.5 경계');
   ok(go('homa', { g: 100, i: 8.1 }).big === '2.00' && Math.abs(C.fib4(50, 40, 36, 200) - 1.6667) < 0.001 && go('fib', { age: 70, ast: 30, alt: 25, plt: 230 }).tone === '', '인슐린 저항성·FIB-4');
   ok(go('ksleep', { age: 't', night: 9, nap: 1.5 }).tone === 'warn' && go('ksleep', { age: 't', night: 10, nap: 1 }).big.includes('알맞'), '아이 잠 — 1~2세 11시간');
+  { const F = await import('../engine/fever.mjs'), h = F.feverCards(10, 12, 22 * 60 + 10); ok(h.includes('<b>3.2~4.6</b>') && h.includes('내일 새벽 2시 10분') && h.includes('내일 새벽 4시 10분') && h.includes('5번, 모두 23.4mL까지') && (F.feverCards(5, 2).match(/fv-c off/g) || []).length === 3, '해열제 카드 — 10kg 1세, 밤 10시 10분에 먹이면'); }
   const { TOOLS } = await import('./tools-list.mjs'), { PAGES } = await import('./pages-calc2.mjs');
   ok(PAGES.every((p) => TOOLS.some((t) => t.url === p.url)) && new Set(TOOLS.map((t) => t.url)).size === TOOLS.length, '새 계산기는 모두 목록에 있고 주소가 겹치지 않는다');
 }

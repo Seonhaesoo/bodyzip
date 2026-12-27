@@ -24,13 +24,12 @@ export function buildFever(ctx) {
   const ex = FV.feverDose('apap', 10, 12), exD = FV.feverDose('dexi', 10, 12), exI = FV.feverDose('ibu', 10, 12);
 
   const ageOpts = FV.FEVER_AGES.map((a) => `<option value="${a.mo}"${a.key === 'y1' ? ' selected' : ''}>${a.label}</option>`).join('');
-  const widget = `<form class="quick live" data-live="fever" style="margin-top:14px">
-<div class="live-head"><b>몸무게와 나이만 넣으면</b><span>성분별 1회 용량 · 간격 · 하루 최대</span></div>
-<div class="ye-grid">
-<label class="ye-f"><span>아이 몸무게 (kg)</span><input data-k="kg" type="text" inputmode="decimal" placeholder="10" value="10"></label>
+  const widget = `<form class="quick live calc c2" data-live="fever">
+<div class="ye-grid g2">
+<div class="ye-f"><span>아이 몸무게 (kg)</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="몸무게 줄이기">−</button><input data-k="kg" type="text" inputmode="decimal" value="10" aria-label="몸무게"><button type="button" data-step="0.5" aria-label="몸무게 늘리기">+</button></div></div>
 <label class="ye-f"><span>나이</span><select data-k="age">${ageOpts}</select></label>
 </div>
-<div class="tbl fever-tbl"><table><thead><tr><th>성분 · 농도</th><th>1회</th><th>간격</th><th>하루 최대</th></tr></thead><tbody data-out="rows"></tbody></table></div>
+<div class="fv" data-out="rows" aria-live="polite">${FV.feverCards(10, 12)}</div>
 <p class="sub" data-out="msg" aria-live="polite"></p>
 <p class="cal-how">입력값은 이 기기 안에서만 계산되며 어디에도 저장·전송되지 않습니다. mL는 라벨 상한을 넘지 않게 위쪽을 내림했습니다.</p>
 </form>`;
