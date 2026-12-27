@@ -834,3 +834,7 @@ html { scroll-padding-top: 72px; }
 .calc .segs.tight button { font-size: 13px; letter-spacing: -0.05em; padding: 0 2px; }
 .live .ye-f select:not([hidden]) { min-height: 48px; padding: 0 28px 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background-color: var(--paper); font-weight: 700; }
 @media (max-width: 360px) { .tbl.wr { padding: 3px 6px 2px; } .tbl.wr td { font-size: 12px; padding: 9px 1.5px; letter-spacing: -0.06em; } .tbl.wr th { font-size: 11px; padding: 8px 1.5px 6px; letter-spacing: -0.06em; } }
+/* 남의 글에 붙는 위젯 — 이미 퍼진 코드가 높이 270 이라 그 안에 들어가야 한다 */
+.em { padding: 10px 12px; } .em-row { margin-top: 6px; } .em-row span { font-size: 12px; } .em-row input { font-size: 18px; min-height: 0; padding: 2px 2px 4px; }
+.em .tiles, .em .tiles-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .em .tile, .em .tiles-wide .tile:last-child:nth-child(odd) { grid-column: auto; padding: 7px 8px; } .em .tile small { font-size: 11.5px; } .em .tile .num { font-size: 14px; letter-spacing: -0.03em; } .em-foot { margin-top: 6px; }
+.live .ye-f input::placeholder { font-size: 14px; letter-spacing: -0.04em; }
