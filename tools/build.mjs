@@ -533,6 +533,7 @@ const BRAND_SETS = [
 const brandRows = (st, on = '') => FOODS.filter((x) => x.label && x.label.g === st.g).sort((a, b) => b.kcal - a.kcal || a.slug.localeCompare(b.slug)).map((x) => ({ cls: x.slug === on ? 'on' : '', cells: [`<a href="${foodUrl(x.slug)}">${x.name}</a><br><small>${x.serving}</small>`, num(x.kcal), `${num(x.label[st.key])}${st.ku}`] }));
 const BRAND_SRC = `<a href="https://various.foodsafetykorea.go.kr/nutrient/" target="_blank" rel="noopener">식품의약품안전처 식품영양성분 데이터베이스</a>`;
 function brandPages() {
+  for (const [g, L] of Object.entries(BRAND_OF)) for (const x of L) if (!FOODS.some((f) => f.slug === x)) throw new Error('BRAND_OF 에 없는 음식: ' + g + '/' + x);
   for (const st of BRAND_SETS) {
     const L = FOODS.filter((x) => x.label && x.label.g === st.g).sort((a, b) => b.kcal - a.kcal), hi = L[0], lo = L[L.length - 1], top = L.slice().sort((a, b) => b.label[st.key] - a.label[st.key]);
     const bars = top.slice(0, 5);
@@ -550,8 +551,10 @@ ${section('다른 순위', null, `<div class="tls">${BRAND_SETS.filter((x) => x 
     write(st.url, shell({ url: st.url, nav: 'food', og: 'food', modified: '2026-12-27', title: `${st.h} — ${st.words} ${L.length}가지 비교 (${st.kn} 포함)`, desc: `${L.slice(0, 3).map((x) => `${x.name} ${num(x.kcal)}kcal`).join(', ')} 순으로 높고 ${lo.name}이(가) ${num(lo.kcal)}kcal로 가장 낮습니다. ${L.length}가지의 칼로리와 ${st.kn}을 한눈에 견주어 보세요.`.replace(/(.)이\(가\)/g, (m, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 > 0 ? '이' : '가')), body, scripts: ['/js/today.js'] }));
   }
 }
+/* 상표가 없는 예전 음식 쪽(라면 한 봉지, 햄버거…)에도 상표별 표를 붙인다 */
+const BRAND_OF = { ramen: ['ramen', 'cup-ramen', 'cup-noodle-small', 'ramyeon-tteok'], burger: ['hamburger', 'cheeseburger', 'chicken-burger'], cafe: ['americano', 'americano-iced', 'latte', 'vanilla-latte', 'caramel-macchiato', 'green-tea-latte', 'frappuccino'], drink: ['cider', 'cola', 'energy-drink', 'sports-drink'], ice: ['ice-cream', 'yogurt-icecream'] };
 function foodPage(f) {
-  const lb = f.label, st = lb && BRAND_SETS.find((x) => x.g === lb.g);
+  const lb = f.label, st = lb && BRAND_SETS.find((x) => x.g === lb.g), near = !lb && BRAND_SETS.find((x) => (BRAND_OF[x.g] || []).includes(f.slug));
   const url = foodUrl(f.slug);
   const same = FOODS.filter((x) => x.cat === f.cat && x.slug !== f.slug).slice(0, 8);
   const tiny = f.kcal < 30;
@@ -567,6 +570,7 @@ ${hero({ label: `${f.name} (${f.serving})`, value: num(f.kcal), unit: 'kcal', su
 ${tiny ? '' : eatForm(f)}
 <div class="btn-row"><button type="button" class="btn btn-share" data-add="${f.slug}" data-name="${f.name}" data-kcal="${f.kcal}">오늘 먹은 것에 담기</button><a class="btn" href="/today/">오늘 담은 것 보기 →</a></div>
 ${lb ? section('영양 표시', `${f.serving} · 하루 기준과 견주면`, `<div class="bk-b">${[['na', '나트륨', 'mg'], ['sugar', '당류', 'g'], ['carb', '탄수화물', 'g'], ['fat', '지방', 'g'], ['protein', '단백질', 'g']].filter(([k]) => lb[k] != null).map(([k, n, u]) => `<p><span>${n} <small>${num(lb[k])}${u}</small></span><i><u style="width:${Math.min(100, lb[k] / DAY_VAL[k] * 100).toFixed(0)}%"></u></i><b>${Math.round(lb[k] / DAY_VAL[k] * 100)}%</b></p>`).join('')}</div>`) + section(st.h, `${st.kn}까지 견주기`, table(['이름', 'kcal', st.kn], brandRows(st, f.slug)) + `<p class="sub" style="margin-top:8px"><a href="${st.url}">${st.h} 자세히 →</a></p>`) : ''}
+${near ? section(near.h.replace(' 순위', ''), `상표별 · ${near.kn}까지`, table(['이름', 'kcal', near.kn], brandRows(near)) + `<p class="sub" style="margin-top:8px"><a href="${near.url}">${near.h} 자세히 →</a></p>`) : ''}
 ${tiny ? '' : section('태우려면', '몸무게별 · 분', table(['운동', '50kg', '60kg', '70kg', '80kg'], burnRows))}
 ${ad()}
 ${same.length ? section(`다른 ${f.cat}`, 'kcal', chips(same.map((x) => ({ label: x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name, value: num(x.kcal), href: foodUrl(x.slug) })))) : ''}
