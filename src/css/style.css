@@ -828,3 +828,8 @@ html { scroll-padding-top: 72px; }
 @media (min-width: 640px) { .hdr .nav { gap: 2px; margin-left: auto; } .hdr .nav a { padding: 8px 10px; font-size: 15px; } .home-hero p { text-wrap: balance; } }
 @media (min-width: 1024px) { .hdr .nav a { padding: 8px 14px; font-size: 16px; } }
 @media (max-width: 480px) { .tbl.wr td { font-size: 12.8px; letter-spacing: -0.045em; } }
+/* 칸 사이 여백이 겹치지 않게 — .quick 의 gap 하나로만 띄운다(.c2 는 제 여백을 쓴다) */
+.quick:is(.calc, .live):not(.c2) > :is(.ye-grid, .segs, .calc-lab, .res, .tiles, .sub, .btn-row, .live-foot, .ye-checks, .live-head, .card-prev, .chart, .tbl) { margin-top: 0; margin-bottom: 0; }
+.quick.calc:not(.c2) > .calc-lab { font-size: 13.5px; margin-bottom: -6px; } .quick.calc:not(.c2) > .live-foot { font-size: 13px; } .calc .ye-f > span { font-size: 13.5px; } .tm-s { margin-top: 14px !important; } .calc .segs button { font-size: 14px; }
+.calc .segs.tight button { font-size: 13px; letter-spacing: -0.05em; padding: 0 2px; }
+.live .ye-f select:not([hidden]) { min-height: 48px; padding: 0 28px 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background-color: var(--paper); font-weight: 700; }
