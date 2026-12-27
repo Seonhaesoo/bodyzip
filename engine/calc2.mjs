@@ -285,6 +285,14 @@ function milk(v, today) {
   const past = gap(today, e) < 0;
   return { cap: r[1], big: r[3] ? `${ymdw(e)}까지` : `${mdw(e)}<br>${hourKo(eh)}까지`, unit: '', tone: past ? 'warn' : '', sub: past ? '<b>이미 지났어요.</b> 먹이지 말고 버리세요.' : r[4], rows: [[`${r[5]} 때`, `${md(d)} ${hourKo(h)}`], ['둘 수 있는 시간', r[3] ? '여섯 달까지가 좋아요' : r[2] === 96 ? '나흘' : `${r[2]}시간`]] };
 }
+/* ---------- 나이별 평균 키·몸무게 ---------- 국민건강보험공단 건강검진통계 2024 (KOSIS 350-DT_35007_N130·N132, 전국). 새 해 값은 2월쯤 나온다. [키, 이름, 남 키, 남 몸무게, 여 키, 여 몸무게] */
+export const AVG = [['19', '19세 이하', 174.23, 75.45, 161.86, 60.25], ['20', '20대', 174.19, 76.81, 161.83, 58.57], ['30', '30대', 174.55, 79.76, 161.91, 60.19], ['40', '40대', 173.87, 78.36, 160.93, 60.19], ['50', '50대', 171.14, 73.89, 158.3, 58.9], ['60', '60대', 168.29, 69.84, 155.57, 57.96], ['70', '70대', 165.81, 66.86, 152.85, 57.1], ['80', '80세 이상', 163.76, 63.53, 149.29, 53.68], ['all', '전체', 171.56, 74.72, 158.37, 58.78]];
+function avg(v) {
+  const r = AVG.find((x) => x[0] === v.age) || AVG[2], m = v.sex === 'm', h = r1(m ? r[2] : r[4]), w = r1(m ? r[3] : r[5]), who = `${r[1]} ${m ? '남자' : '여자'}`;
+  if ((isFinite(v.h) && !between(v.h, 100, 230)) || (isFinite(v.w) && !between(v.w, 25, 250))) return { bad: '키와 몸무게를 다시 확인해 주세요. 비워 두어도 평균은 나와요.' };
+  const cmp = (a, b, u, up, dn) => { const d = r1(a - b); return d === 0 ? '평균과 같아요' : `평균보다 ${Math.abs(d)}${u} ${d > 0 ? up : dn}`; }, has = isFinite(v.h);
+  return { cap: `${who} 평균`, big: `${h.toFixed(1)}cm<br>${w.toFixed(1)}kg`, unit: '', tone: '', sub: '', rows: [...(has ? [['내 키', cmp(v.h, h, 'cm', '커요', '작아요')]] : []), ...(isFinite(v.w) ? [['내 몸무게', cmp(v.w, w, 'kg', '무거워요', '가벼워요')]] : []), ['평균 키와 몸무게의 BMI', (w / (h / 100) ** 2).toFixed(1)], ...(has && isFinite(v.w) ? [['내 BMI', (v.w / (v.h / 100) ** 2).toFixed(1)]] : [])] };
+}
 export const CALCS = {
   pace: { run: pace, fields: [['race', '거리', 'seg', '10', [...RACES, ['x', '직접']]], ['dist', '몇 km', 'num', '15', { show: ['race', 'x'] }], ['mode', '무엇을 알고 있나요', 'seg', 'pace', [['pace', '페이스'], ['time', '걸린 시간']]], ['pm', '1km에 (분)', 'num', '6', { show: ['mode', 'pace'] }], ['ps', '(초)', 'num', '0', { show: ['mode', 'pace'] }], ['hh', '시간', 'num', '1', { show: ['mode', 'time'] }], ['mm', '분', 'num', '0', { show: ['mode', 'time'] }], ['ss', '초', 'num', '0', { show: ['mode', 'time'] }]] },
   rm: { run: rm, fields: [['w', '든 무게 (kg)', 'step', '60', 2.5], ['r', '몇 번 들었나요', 'step', '5', 1]] },
@@ -296,6 +304,7 @@ export const CALCS = {
   shuttle: { run: shuttle, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'num', '17'], ['n', '왕복 횟수', 'step', '40', 1]] },
   metab: { run: metab, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '91'], ['sbp', '위 혈압', 'num', '128'], ['dbp', '아래 혈압', 'num', '82'], ['glu', '공복혈당', 'num', '103'], ['tg', '중성지방', 'num', '160'], ['hdl', 'HDL', 'num', '48'], ['bpm', '혈압약', 'seg', 'n', [['n', '안 먹어요'], ['y', '먹어요']]], ['gm', '당뇨약', 'seg', 'n', [['n', '안 먹어요'], ['y', '먹어요']]]] },
   milk: { run: milk, fields: [['where', '어디에 두나요', 'sel', 'fridge', MILK.map((x) => [x[0], x[1]])], ['date', '날짜', 'date', 0], ['hour', '시각', 'sel', '9', Array.from({ length: 24 }, (_, h) => [String(h), hourKo(h)])]] },
+  avg: { run: avg, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'sel', '30', AVG.map((x) => [x[0], x[1]])], ['h', '내 키 (cm)', 'num', '172'], ['w', '내 몸무게 (kg)', 'num', '70']] },
   waist: { run: waist, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '86'], ['h', '키 (cm)', 'num', '172']] },
   dogpreg: { run: dogpreg, fields: [['pet', '누구인가요', 'seg', 'dog', [['dog', '강아지'], ['cat', '고양이']]], ['date', '교배한 날', 'date', -30]] },
   a1c: { run: a1c, fields: [['a', '당화혈색소 (%)', 'step', '5.8', 0.1]] },
