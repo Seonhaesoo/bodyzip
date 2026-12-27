@@ -185,8 +185,8 @@ const FOOT_TOOLS = ['/bmi/', '/kcal-need/', '/food/', '/ovulation/', '/due-date/
 const NEXT = [
   [/^\/bmi\//, ['/waist/', '/obesity-drug/', '/military-bmi/', '/bmr/']], [/^\/(bmr|kcal-need|macro)\//, ['/protein/', '/waist/', '/food/', '/diet/']], [/^\/(bodyfat|weight|diet)\//, ['/protein/', '/waist/', '/obesity-drug/', '/exercise/']],
   [/^\/(exercise|steps|heart-rate)\//, ['/pace/', '/grip/', '/shuttle-run/', '/protein/']], [/^\/ovulation\//, ['/period/', '/due-date/', '/hcg/', '/due-date/ivf/']], [/^\/due-date\/$/, ['/due-date/ivf/', '/hcg/', '/blood-type/', '/anemia/']], [/^\/pregnancy\//, ['/anemia/', '/blood-type/', '/due-date/', '/protein/']],
-  [/^\/baby\//, ['/baby/corrected/', '/kids/sleep/', '/blood-type/', '/baby/formula/', '/baby/growth/']], [/^\/(kids|child-height)\//, ['/kids/obesity/', '/kids/sleep/', '/child-height/', '/kids/']],
-  [/^\/liver\//, ['/fib-4/', '/alcohol/', '/waist/', '/a1c/']], [/^\/glucose\//, ['/a1c/', '/homa-ir/', '/egfr/', '/waist/']], [/^\/checkup\//, ['/a1c/', '/egfr/', '/anemia/', '/bone-density/']], [/^\/(bp|cholesterol|ldl|hdl|triglyceride|liver|uric)\//, ['/a1c/', '/egfr/', '/anemia/', '/waist/']],
+  [/^\/baby\//, ['/baby/breast-milk/', '/baby/formula/', '/baby/corrected/', '/kids/sleep/']], [/^\/(kids|child-height)\//, ['/kids/obesity/', '/kids/sleep/', '/child-height/', '/kids/']],
+  [/^\/liver\//, ['/fib-4/', '/alcohol/', '/waist/', '/a1c/']], [/^\/glucose\//, ['/a1c/', '/homa-ir/', '/egfr/', '/waist/']], [/^\/checkup\//, ['/metabolic/', '/a1c/', '/egfr/', '/anemia/', '/bone-density/']], [/^\/(bp|cholesterol|ldl|hdl|triglyceride|liver|uric)\//, ['/metabolic/', '/a1c/', '/egfr/', '/waist/']],
   [/^\/(sleep|caffeine)\//, ['/depression-test/', '/anxiety-test/', '/sleep/', '/caffeine/']], [/^\/pet\//, ['/pet/dog-pregnancy/', '/pet/chocolate/', '/pet/', '/pet/dog-food/']],
 ];
 function nextBox(o) {
@@ -1020,7 +1020,7 @@ docs();
 /* noindex 페이지(위젯·약관·조합·날짜별 부가 페이지)는 사이트맵에서 뺀다 */
 const indexable = urls.filter((u) => !NOINDEX.has(u) && !['/terms/', '/privacy/'].includes(u));
 /* 사이트맵 분할 — 구역별 파일 + 인덱스 (색인 속도·구역별 색인 현황 확인용) */
-const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test|hcg|bone-density|homa-ir|fib-4|grip|shuttle-run)\//], ['guide', /.*/]];
+const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test|hcg|bone-density|homa-ir|fib-4|grip|shuttle-run|metabolic)\//], ['guide', /.*/]];
 const smFiles = [];
 for (const [key, re] of SM_GROUPS) {
   const list = indexable.filter((u) => re.test(u) && !smFiles.some((f) => f.set.has(u)));

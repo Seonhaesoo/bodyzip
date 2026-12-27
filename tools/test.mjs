@@ -419,6 +419,10 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   ok([[1, '정상'], [1.1, '골감소증'], [2.4, '골감소증'], [2.5, '골다공증 범위']].every(([t, w]) => go('bone', { sg: 'm', t }).big === w), '골밀도 — 1.0·2.5 경계');
   ok(go('homa', { g: 100, i: 8.1 }).big === '2.00' && Math.abs(C.fib4(50, 40, 36, 200) - 1.6667) < 0.001 && go('fib', { age: 70, ast: 30, alt: 25, plt: 230 }).tone === '', '인슐린 저항성·FIB-4');
   ok(go('ksleep', { age: 't', night: 9, nap: 1.5 }).tone === 'warn' && go('ksleep', { age: 't', night: 10, nap: 1 }).big.includes('알맞'), '아이 잠 — 1~2세 11시간');
+  { const B = { sex: 'm', waist: 91, sbp: 128, dbp: 82, glu: 103, tg: 160, hdl: 48, bpm: 'n', gm: 'n' }, M = (o) => C.CALCS.metab.run({ ...B, ...o }).big;
+    ok(M({}) === '대사증후군' && M({ waist: 89.9 }) === '아니에요' && M({ waist: NaN }) === '아직 몰라요' && M({ tg: 149, dbp: 85 }) === '대사증후군' && M({ tg: 149, hdl: NaN, bpm: 'y' }) === '대사증후군' && M({ sex: 'f', tg: 100 }) === '대사증후군', '대사증후군 — 세 가지부터, 빈칸은 모름, 약은 한 가지');
+    const K = (w, date, hour) => C.CALCS.milk.run({ where: w, date, hour }, day);
+    ok(K('room', '2026-12-27', '22').big === '12월 28일 (월)<br>새벽 2시까지' && K('fridge', '2026-12-27', '9').big === '12월 31일 (목)<br>오전 9시까지' && K('freezer', '2026-08-31', '9').big === '2027년 2월 28일 (일)까지' && K('fridge', '2026-12-20', '9').sub.includes('지났'), '모유 보관 — 실온 4시간·냉장 나흘·냉동 여섯 달'); }
   { const G = (v) => C.CALCS.grip.run(v), S = (v) => C.CALCS.shuttle.run(v), g = G({ sex: 'm', age: 35, w: 70, g: 38 });
     ok(g.big === '개선' && g.sub.includes('3.3kg') && G({ sex: 'm', age: 35, w: 70, g: 41.3 }).big === '건강' && G({ sex: 'm', age: 35, w: 70, g: 41.2 }).big !== '건강', '악력 — 35세 남 70kg 은 41.3kg 부터 건강');
     ok(G({ sex: 'f', age: 75, w: NaN, g: 14.9 }).big === '위험' && G({ sex: 'f', age: 75, w: NaN, g: 19 }).big === '건강' && G({ sex: 'm', age: 12, w: 40, g: 20 }).bad, '악력 — 75세 여, 12세는 기준 없음');

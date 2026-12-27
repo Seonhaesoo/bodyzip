@@ -266,6 +266,25 @@ function shuttle(v) {
   const f = fitRow(SHUTTLE, v.age, v.sex), t = fitOf(v.n, f);
   return { cap: `${f.span} ${v.sex === 'm' ? '남자' : '여자'}, ${v.n}회`, big: t[0], unit: '구역', tone: t[1], sub: t[0] === '건강' ? '또래 기준으로 심폐 체력이 좋은 편이에요.' : `<b>${f.hi - v.n}번</b> 더 뛰면 건강 구역이에요.`, rows: [['건강 구역', `${f.hi}회부터`], ['위험 구역', `${f.lo}회까지`], ['뛴 거리', `${comma(v.n * 20)}m`]] };
 }
+/* ---------- 대사증후군 ---------- 다섯 가지 가운데 셋 이상 (질병관리청 국가건강정보포털, 수치는 서울시 대사증후군 관리사업 안내) */
+function metab(v) {
+  const m = v.sex === 'm', wc = m ? 90 : 85, hc = m ? 40 : 50, has = (x) => isFinite(x), out = (x, a, b) => has(x) && !between(x, a, b);
+  if (out(v.waist, 40, 200) || out(v.sbp, 60, 260) || out(v.dbp, 30, 160) || out(v.glu, 30, 600) || out(v.tg, 10, 5000) || out(v.hdl, 5, 200)) return { bad: '숫자를 다시 확인해 주세요. 모르는 칸은 비워도 돼요.' };
+  const bp = v.bpm === 'y' || v.sbp >= 130 || v.dbp >= 85 ? 1 : has(v.sbp) && has(v.dbp) ? 0 : null;
+  const L = [['허리둘레', has(v.waist) ? (v.waist >= wc ? 1 : 0) : null, `${wc}cm 이상`], ['혈압', bp, '130/85 이상'], ['공복혈당', v.gm === 'y' ? 1 : has(v.glu) ? (v.glu >= 100 ? 1 : 0) : null, '100 이상'], ['중성지방', has(v.tg) ? (v.tg >= 150 ? 1 : 0) : null, '150 이상'], ['HDL 콜레스테롤', has(v.hdl) ? (v.hdl < hc ? 1 : 0) : null, `${hc} 미만`]];
+  const n = L.filter((x) => x[1] === 1).length, un = L.filter((x) => x[1] === null).length, yes = n >= 3, dunno = !yes && n + un >= 3;
+  if (un === 5) return { bad: '검진 결과표에서 아는 숫자만 넣어 보세요.' };
+  return { cap: `다섯 가지 중 ${n}가지 해당`, big: yes ? '대사증후군' : dunno ? '아직 몰라요' : '아니에요', unit: '', tone: yes ? 'warn' : '', sub: yes ? '심장병과 당뇨병 위험이 높아진 상태예요. 병원에서 한 번 상담해 보세요.' : dunno ? `빈칸 <b>${un}개</b>를 채우면 알 수 있어요.` : n ? `<b>${3 - n}가지</b>가 더 겹치면 대사증후군이에요. 걸린 것부터 관리해 보세요.` : '걸린 것이 하나도 없어요.', rows: L.map(([a, b, c]) => [`${a} <small>${c}</small>`, b === null ? '모름' : b ? '<b class="c2-hit">해당</b>' : '괜찮아요']) };
+}
+/* ---------- 모유 보관 ---------- 미국 보건복지부 여성건강국(womenshealth.gov) 표. [키, 이름, 시간, 달, 덧붙일 말, 언제부터] */
+export const MILK = [['room', '실온 (25℃까지)', 4, 0, '더운 방이면 더 빨리 먹이세요.', '짠'], ['bag', '아이스팩 넣은 가방', 24, 0, '그 뒤에는 냉장고나 냉동실로 옮겨요.', '짠'], ['fridge', '냉장고 (4℃)', 96, 0, '문 쪽 말고 안쪽에 두세요. 나흘 안에 못 먹이면 처음부터 얼려요.', '짠'], ['freezer', '냉동실 (−18℃)', 0, 6, '늦어도 열두 달 안에는 먹여요.', '짠'], ['thaw', '냉장고에서 녹인 것', 24, 0, '다시 얼리지 마세요.', '다 녹은'], ['warm', '데웠거나 실온이 된 것', 2, 0, '다시 얼리지 마세요.', '데운'], ['left', '먹다 남은 것', 2, 0, '시간이 지나면 버려요.', '다 먹은']];
+const hourKo = (h) => (h === 0 ? '밤 12시' : h === 12 ? '낮 12시' : h < 6 ? `새벽 ${h}시` : h < 12 ? `오전 ${h}시` : h < 18 ? `오후 ${h - 12}시` : `저녁 ${h - 12}시`);
+function milk(v, today) {
+  const d = toDate(v.date), r = MILK.find((x) => x[0] === v.where) || MILK[0], h = +v.hour; if (!d || !(h >= 0 && h < 24)) return { bad: '날짜를 넣어 주세요.' };
+  let e, eh = h; if (r[3]) { e = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + r[3], 1)); const last = new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth() + 1, 0)).getUTCDate(); e = plus(e, Math.min(d.getUTCDate(), last) - 1); } else { const t = h + r[2]; e = plus(d, Math.floor(t / 24)); eh = t % 24; }
+  const past = gap(today, e) < 0;
+  return { cap: r[1], big: r[3] ? `${ymdw(e)}까지` : `${mdw(e)}<br>${hourKo(eh)}까지`, unit: '', tone: past ? 'warn' : '', sub: past ? '<b>이미 지났어요.</b> 먹이지 말고 버리세요.' : r[4], rows: [[`${r[5]} 때`, `${md(d)} ${hourKo(h)}`], ['둘 수 있는 시간', r[3] ? '여섯 달까지가 좋아요' : r[2] === 96 ? '나흘' : `${r[2]}시간`]] };
+}
 export const CALCS = {
   pace: { run: pace, fields: [['race', '거리', 'seg', '10', [...RACES, ['x', '직접']]], ['dist', '몇 km', 'num', '15', { show: ['race', 'x'] }], ['mode', '무엇을 알고 있나요', 'seg', 'pace', [['pace', '페이스'], ['time', '걸린 시간']]], ['pm', '1km에 (분)', 'num', '6', { show: ['mode', 'pace'] }], ['ps', '(초)', 'num', '0', { show: ['mode', 'pace'] }], ['hh', '시간', 'num', '1', { show: ['mode', 'time'] }], ['mm', '분', 'num', '0', { show: ['mode', 'time'] }], ['ss', '초', 'num', '0', { show: ['mode', 'time'] }]] },
   rm: { run: rm, fields: [['w', '든 무게 (kg)', 'step', '60', 2.5], ['r', '몇 번 들었나요', 'step', '5', 1]] },
@@ -275,6 +294,8 @@ export const CALCS = {
   blood: { run: blood, fields: [['f', '아빠', 'seg', 'A', [['A', 'A형'], ['B', 'B형'], ['O', 'O형'], ['AB', 'AB형']]], ['fr', '아빠 Rh', 'seg', '+', [['+', 'Rh+'], ['-', 'Rh−']]], ['m', '엄마', 'seg', 'B', [['A', 'A형'], ['B', 'B형'], ['O', 'O형'], ['AB', 'AB형']]], ['mr', '엄마 Rh', 'seg', '+', [['+', 'Rh+'], ['-', 'Rh−']]]] },
   grip: { run: grip, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'num', '35'], ['w', '몸무게 (kg)', 'step', '70', 1], ['g', '악력 (kg)', 'step', '38', 1]] },
   shuttle: { run: shuttle, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['age', '나이', 'num', '17'], ['n', '왕복 횟수', 'step', '40', 1]] },
+  metab: { run: metab, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '91'], ['sbp', '위 혈압', 'num', '128'], ['dbp', '아래 혈압', 'num', '82'], ['glu', '공복혈당', 'num', '103'], ['tg', '중성지방', 'num', '160'], ['hdl', 'HDL', 'num', '48'], ['bpm', '혈압약', 'seg', 'n', [['n', '안 먹어요'], ['y', '먹어요']]], ['gm', '당뇨약', 'seg', 'n', [['n', '안 먹어요'], ['y', '먹어요']]]] },
+  milk: { run: milk, fields: [['where', '어디에 두나요', 'sel', 'fridge', MILK.map((x) => [x[0], x[1]])], ['date', '날짜', 'date', 0], ['hour', '시각', 'sel', '9', Array.from({ length: 24 }, (_, h) => [String(h), hourKo(h)])]] },
   waist: { run: waist, fields: [['sex', '성별', 'seg', 'm', [['m', '남자'], ['f', '여자']]], ['waist', '허리둘레 (cm)', 'num', '86'], ['h', '키 (cm)', 'num', '172']] },
   dogpreg: { run: dogpreg, fields: [['pet', '누구인가요', 'seg', 'dog', [['dog', '강아지'], ['cat', '고양이']]], ['date', '교배한 날', 'date', -30]] },
   a1c: { run: a1c, fields: [['a', '당화혈색소 (%)', 'step', '5.8', 0.1]] },

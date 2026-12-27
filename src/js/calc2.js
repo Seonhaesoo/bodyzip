@@ -7,6 +7,7 @@
   function el(k) { return f.querySelector('[data-k="' + k + '"]'); }
   function get(k) { var e = el(k); if (e) return e.value; var r = f.querySelector('input[name="' + k + '"]:checked'); return r ? r.value : ''; }
   c.fields.forEach(function (x) { if (x[2] === 'date') { var e = el(x[0]); if (e && e.value === e.defaultValue) e.value = E.isoOf(E.plus(today, x[3])); if (e && !e.hasAttribute('data-later')) e.max = E.isoOf(today); } });
+  if (key === 'milk' && el('hour').value === '9') el('hour').value = String(now.getHours());
   function draw() {
     c.fields.forEach(function (x) { var s = x[5] && x[5].show; if (s) el(x[0]).closest('.ye-f').hidden = get(s[0]) !== s[1]; });
     out.innerHTML = E.draw(c.run(E.readVals(key, get), today, window.Bodyzip));
