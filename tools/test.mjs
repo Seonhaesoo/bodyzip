@@ -419,6 +419,10 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   ok([[1, '정상'], [1.1, '골감소증'], [2.4, '골감소증'], [2.5, '골다공증 범위']].every(([t, w]) => go('bone', { sg: 'm', t }).big === w), '골밀도 — 1.0·2.5 경계');
   ok(go('homa', { g: 100, i: 8.1 }).big === '2.00' && Math.abs(C.fib4(50, 40, 36, 200) - 1.6667) < 0.001 && go('fib', { age: 70, ast: 30, alt: 25, plt: 230 }).tone === '', '인슐린 저항성·FIB-4');
   ok(go('ksleep', { age: 't', night: 9, nap: 1.5 }).tone === 'warn' && go('ksleep', { age: 't', night: 10, nap: 1 }).big.includes('알맞'), '아이 잠 — 1~2세 11시간');
+  { const G = (v) => C.CALCS.grip.run(v), S = (v) => C.CALCS.shuttle.run(v), g = G({ sex: 'm', age: 35, w: 70, g: 38 });
+    ok(g.big === '개선' && g.sub.includes('3.3kg') && G({ sex: 'm', age: 35, w: 70, g: 41.3 }).big === '건강' && G({ sex: 'm', age: 35, w: 70, g: 41.2 }).big !== '건강', '악력 — 35세 남 70kg 은 41.3kg 부터 건강');
+    ok(G({ sex: 'f', age: 75, w: NaN, g: 14.9 }).big === '위험' && G({ sex: 'f', age: 75, w: NaN, g: 19 }).big === '건강' && G({ sex: 'm', age: 12, w: 40, g: 20 }).bad, '악력 — 75세 여, 12세는 기준 없음');
+    ok(S({ sex: 'm', age: 17, n: 44 }).big === '건강' && S({ sex: 'm', age: 17, n: 25 }).big === '위험' && S({ sex: 'f', age: 18, n: 24 }).big === '개선' && S({ sex: 'm', age: 65, n: 9 }).bad, '셔틀런 구역'); }
   { const F = await import('../engine/fever.mjs'), h = F.feverCards(10, 12, 22 * 60 + 10); ok(h.includes('<b>3.2~4.6</b>') && h.includes('내일 새벽 2시 10분') && h.includes('내일 새벽 4시 10분') && h.includes('5번, 모두 23.4mL까지') && (F.feverCards(5, 2).match(/fv-c off/g) || []).length === 3, '해열제 카드 — 10kg 1세, 밤 10시 10분에 먹이면'); }
   const { TOOLS } = await import('./tools-list.mjs'), { PAGES } = await import('./pages-calc2.mjs');
   ok(PAGES.every((p) => TOOLS.some((t) => t.url === p.url)) && new Set(TOOLS.map((t) => t.url)).size === TOOLS.length, '새 계산기는 모두 목록에 있고 주소가 겹치지 않는다');
