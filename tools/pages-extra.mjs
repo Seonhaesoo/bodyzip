@@ -310,21 +310,21 @@ ${section('이어서', null, list([{ href: '/kids/', title: '아이 키 백분�
   const alUrl = (k, c) => `/alcohol/${k}/${c}/`;
   const alName = (k, c) => `${DR[k].label.split(' ')[0]} ${c}${k === 'wine' ? '잔' : '병'}`;
   /* 술별 페이지의 계산 칸 — 허브 /alcohol/ 은 forms-day.mjs alcoholForm */
-  const alForm = (k, c) => `<form class="quick live" data-live="alcohol" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>술</span><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === k ? ' selected' : ''}>${d.label}</option>`).join('')}</select></label><label class="ye-f"><span>양 (병·잔)</span><input data-k="n" type="text" inputmode="decimal" value="${c}"></label><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="70"></label><label class="ye-f"><span>마지막 잔 마신 지 (시간)</span><input data-k="hrs" type="text" inputmode="decimal" value="0"></label></div><div class="tiles"><div class="tile"><small>최고 농도</small><span class="num" data-out="peak"></span></div><div class="tile"><small>지금 농도</small><span class="num" data-out="now"></span></div><div class="tile"><small>판정</small><span class="num" data-out="level"></span></div></div><div class="tiles"><div class="tile"><small>0.03% 아래로 (마지막 잔부터)</small><span class="num" data-out="drive"></span></div><div class="tile"><small>완전 분해</small><span class="num" data-out="sober"></span></div><div class="tile"><small>알코올 양</small><span class="num" data-out="grams"></span></div></div></form>`;
+  const alForm = (k, c) => `<form class="quick live calc c2" data-live="alcohol" style="margin-top:14px"><div class="ye-grid g2"><div class="ye-f full"><span>술</span><select data-k="drink" aria-label="술">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === k ? ' selected' : ''}>${d.label}</option>`).join('')}</select></div><div class="ye-f full"><span>성별</span><select data-k="sex" data-seg aria-label="성별"><option value="m">남자</option><option value="f">여자</option></select></div>${[['n', '몇 병(잔)', c, 1], ['w', '몸무게 (kg)', 70, 1]].map(([q, t, v, st]) => `<div class="ye-f"><span>${t}</span><div class="stepper"><button type="button" data-step="-${st}" aria-label="${t} 줄이기">−</button><input data-k="${q}" type="text" inputmode="decimal" value="${v}" aria-label="${t}"><button type="button" data-step="${st}" aria-label="${t} 늘리기">+</button></div></div>`).join('')}</div><div class="res warn" aria-live="polite"><small>가장 높을 때</small><div class="res-big"><b data-out="peak"></b></div><p data-out="level"></p></div><dl class="c2-r"><div><dt>0.03% 아래로</dt><dd data-out="drive"></dd></div><div><dt>다 깨는 데</dt><dd data-out="sober"></dd></div><div><dt>마신 알코올</dt><dd data-out="grams"></dd></div></dl></form>`;
   const ROWS = [['m', 60], ['m', 70], ['m', 80], ['m', 90], ['f', 50], ['f', 55], ['f', 60], ['f', 70]];
   for (const k of DRINK_PAGES) for (const c of DRINK_COUNTS) {
     const d = DR[k], url = alUrl(k, c), g = X.alcoholGrams(d.ml * c, d.abv), m70 = X.bac(g, 70, 'm'), f55 = X.bac(g, 55, 'f');
     const name = alName(k, c);
     const title = `${name} 마시면 혈중알코올농도는? 70kg 남 ${m70.peak}% · 55kg 여 ${f55.peak}% — 다 깨는 데 ${m70.soberHours}~${f55.soberHours}시간`;
-    const desc = `${name}(알코올 약 ${Math.round(g)}g)을 마시면 위드마크 공식으로 70kg 남성은 최고 ${m70.peak}%(${X.bacLevel(m70.peak)}), 55kg 여성은 ${f55.peak}%입니다. 마지막 잔부터 0.03% 아래로 내려오는 데 ${m70.driveHours}~${f55.driveHours}시간, 완전 분해까지 ${m70.soberHours}~${f55.soberHours}시간.`;
+    const desc = `${name}(알코올 약 ${Math.round(g)}g)을 마시면 위드마크 공식으로 70kg 남성은 최고 ${m70.peak}%(${X.bacLevel(m70.peak)}), 55kg 여성은 ${f55.peak}%입니다. ${m70.driveHours > 0 ? `마지막 잔부터 0.03% 아래로 내려오는 데 ${m70.driveHours}~${f55.driveHours}시간, ` : '단속 기준 아래로 나와도 운전하면 안 됩니다. '}완전 분해까지 ${m70.soberHours}~${f55.soberHours}시간.`;
     const body = `
 ${crumb([['/alcohol/', '혈중알코올농도'], [null, name]])}
 <h1 class="title">${name} 마시면</h1>
 <p class="meta">${d.label} × ${c} · 알코올 약 ${Math.round(g)}g · 위드마크 공식 · 마지막 잔 뒤 흡수 1.5시간 + 시간당 0.015%p 분해</p>
-${tiles([{ label: '70kg 남성 최고 농도', value: `${m70.peak}%` }, { label: '55kg 여성 최고 농도', value: `${f55.peak}%` }, { label: '0.03% 아래로 (남/여)', value: `${m70.driveHours}/${f55.driveHours}시간` }])}
-${lead(`${name}에는 순수 알코올이 약 ${Math.round(g)}g 들어 있습니다. 70kg 남성이 마시면 혈중알코올농도가 최고 <b>${m70.peak}%</b>(${X.bacLevel(m70.peak).split(' (')[0]}), 55kg 여성은 <b>${f55.peak}%</b>(${X.bacLevel(f55.peak).split(' (')[0]})까지 오릅니다. 마지막 잔을 마신 때부터 흡수 시간 1.5시간을 포함해 단속 기준 0.03% 아래로 내려오는 데 남성 ${m70.driveHours}시간, 여성 ${f55.driveHours}시간이 걸리고 완전히 0이 되는 데는 ${m70.soberHours}~${f55.soberHours}시간입니다.`)}
+${tiles([{ label: '70kg 남성 최고 농도', value: `${m70.peak}%` }, { label: '55kg 여성 최고 농도', value: `${f55.peak}%` }, { label: '0.03% 아래로 (남/여)', value: m70.driveHours > 0 ? `${m70.driveHours}/${f55.driveHours}시간` : `기준 아래/${f55.driveHours}시간` }])}
+${lead(`${name}에는 순수 알코올이 약 ${Math.round(g)}g 들어 있습니다. 70kg 남성이 마시면 혈중알코올농도가 최고 <b>${m70.peak}%</b>(${X.bacLevel(m70.peak).split(' (')[0]}), 55kg 여성은 <b>${f55.peak}%</b>(${X.bacLevel(f55.peak).split(' (')[0]})까지 오릅니다. 마지막 잔을 마신 때부터 흡수 시간 1.5시간을 포함해 단속 기준 0.03% 아래로 내려오는 데 ${m70.driveHours > 0 ? `남성 ${m70.driveHours}시간, ` : ''}여성 ${f55.driveHours}시간이 걸리고 완전히 0이 되는 데는 ${m70.soberHours}~${f55.soberHours}시간입니다.`)}
 ${alForm(k, c)}
-${section('몸무게·성별로', `${name}`, table(['구분', '최고 농도', '판정', '0.03% 아래로', '완전 분해'], ROWS.map(([s, kg]) => { const r = X.bac(g, kg, s); return { cells: [`${s === 'm' ? '남' : '여'} ${kg}kg`, `${r.peak}%`, X.bacLevel(r.peak).split(' (')[0], `${r.driveHours}시간`, `${r.soberHours}시간`], cls: (s === 'm' && kg === 70) ? 'on' : '' }; })))}
+${section('몸무게·성별로', `${name}`, table(['구분', '최고 농도', '판정', '0.03% 아래로', '완전 분해'], ROWS.map(([s, kg]) => { const r = X.bac(g, kg, s); return { cells: [`${s === 'm' ? '남' : '여'} ${kg}kg`, `${r.peak}%`, X.bacLevel(r.peak).split(' (')[0], r.driveHours > 0 ? `${r.driveHours}시간` : '운전 금지', `${r.soberHours}시간`], cls: (s === 'm' && kg === 70) ? 'on' : '' }; })))}
 ${ad()}
 ${section('같은 술 다른 양', null, wrapChips(DRINK_COUNTS.map((x) => ({ label: alName(k, x), href: alUrl(k, x), on: x === c }))))}
 ${section('다른 술', `${c}${k === 'wine' ? '잔' : '병'} 기준`, wrapChips(DRINK_PAGES.filter((x) => x !== k).map((x) => ({ label: alName(x, c), href: alUrl(x, c) }))))}
@@ -357,23 +357,23 @@ ${section('이어서', null, list([{ href: '/alcohol/team/', title: '회식 음�
 <p class="note">위드마크(Widmark, 1932) 공식: 농도(%) = 알코올(g) × 0.9 ÷ (몸무게 × r × 10), r = 남 0.68 · 여 0.55, 마지막 잔 뒤 흡수 1.5시간, 시간당 0.015%p(평균)·0.010%p(느린 사람) 분해. 단속 기준은 도로교통법 제44조·제148조의2. 이 계산은 참고용이며 음주운전 가능 여부를 보증하지 않습니다. 술을 마셨다면 운전하지 마세요. <a href="/method/">계산 기준 보기</a></p>` }));
 
   /* ---------- 회식 음주 표 ---------- */
-  const teamRow = (i, name, sex, kg, drink, n) => `<div class="team-row" data-row="${i}"><input data-k="name" type="text" placeholder="이름" value="${name}" maxlength="6"><select data-k="sex"><option value="m"${sex === 'm' ? ' selected' : ''}>남</option><option value="f"${sex === 'f' ? ' selected' : ''}>여</option></select><input data-k="kg" type="text" inputmode="numeric" placeholder="kg" value="${kg}"><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === drink ? ' selected' : ''}>${d.label.split(' (')[0]}</option>`).join('')}</select><input data-k="n" type="text" inputmode="decimal" placeholder="양" value="${n}"></div>`;
-  write('/alcohol/team/', shell({ og: 'alcohol', url: '/alcohol/team/', title: '회식 다음 날, 술은 언제 깰까 — 우리 팀 혈중알코올농도 표 만들기', desc: '이름·몸무게·마신 술과 양을 넣으면 사람별 최고 혈중알코올농도와 0.03% 아래로 내려오는 시각, 완전 분해 시각이 표와 카드 이미지로 나옵니다. 단톡방에 올려 대리·택시를 정하세요.', nav: 'food', scripts: ['/js/engine.js', '/js/team-card.js'], body: `
+  const teamIn = (k, name, v) => `<label><span>${name}</span><input data-k="${k}" type="text" inputmode="decimal" value="${v}" placeholder="0" autocomplete="off"></label>`;
+  const teamRow = (i, name, sex, kg, so, be, ma) => `<div class="tm" data-row="${i}"${kg ? '' : ' hidden'}><div class="tm-a"><input data-k="name" type="text" placeholder="이름" value="${name}" maxlength="6" aria-label="이름" autocomplete="off"><select data-k="sex" data-seg="tight" aria-label="성별"><option value="m"${sex === 'm' ? ' selected' : ''}>남</option><option value="f"${sex === 'f' ? ' selected' : ''}>여</option></select></div><div class="tm-b">${teamIn('kg', '몸무게', kg)}${teamIn('soju', '소주 (병)', so)}${teamIn('beer', '맥주 (잔)', be)}${teamIn('makgeolli', '막걸리 (병)', ma)}</div></div>`;
+  write('/alcohol/team/', shell({ og: 'alcohol', modified: '2026-12-27', url: '/alcohol/team/', title: '회식 다음 날, 술은 언제 깰까 — 우리 팀 혈중알코올농도 표 만들기', desc: '몸무게와 마신 소주·맥주·막걸리를 넣으면 사람마다 최고 혈중알코올농도와 다음 날 몇 시에 0.03% 아래로 내려가는지 나옵니다. 섞어 마신 것도 더해 드리고, 카드로 저장할 수 있습니다. 단톡방에 올려 대리·택시를 정하세요.', nav: 'food', scripts: ['/js/engine.js', '/js/team-card.js'], body: `
 ${crumb([['/alcohol/', '혈중알코올농도'], [null, '회식 음주 표']])}
 <h1 class="title">회식 음주 계산기</h1>
 <p class="callout"><b>운전해도 되는 시각이 아니에요.</b> 0.03%보다 낮아도 술이 남아 있으면 운전하지 마세요.</p>
-<p class="meta">사람별 · 위드마크 공식 · 마지막 잔 시각 기준 · 표와 카드 이미지</p>
-<form class="quick live" data-live="team" style="margin-top:14px">
-<div class="live-head"><b>우리 팀</b><span>이름 · 성별 · 몸무게 · 술 · 양(병·잔)</span></div>
-<div class="team-rows">${[['김대리', 'm', 70, 'soju', 1], ['이과장', 'm', 80, 'soju', 2], ['박주임', 'f', 55, 'beer', 2], ['', 'm', '', 'soju', ''], ['', 'f', '', 'beer', ''], ['', 'm', '', 'makgeolli', '']].map((r, i) => teamRow(i, ...r)).join('')}</div>
-<label class="ye-f" style="margin-top:10px;max-width:220px"><span>마지막 잔 마신 시각</span><input data-k="end" type="time" value="23:00"></label>
-<p class="sub" style="margin-top:8px" data-out="hint"></p>
-<div class="tbl"><table><thead><tr><th>이름</th><th>최고 농도</th><th>0.03% 아래</th><th>완전 분해</th></tr></thead><tbody data-out="rows"></tbody></table></div>
+<p class="meta">섞어 마신 것도 더해요 · 맥주는 500mL 한 잔 · 늦게 깨는 사람 기준</p>
+<form class="quick live calc c2" data-live="team" style="margin-top:14px">
+<div class="ye-f full"><span>마지막 잔 마신 시각</span><input data-k="end" type="time" value="23:00" aria-label="마지막 잔 마신 시각"></div>
+<div class="tms">${[['김대리', 'm', 70, 1, '', ''], ['이과장', 'm', 80, 1, 2, ''], ['박주임', 'f', 55, '', 2, ''], ...[3, 4, 5, 6, 7].map(() => ['', 'm', '', '', '', ''])].map((r, i) => teamRow(i, ...r)).join('')}</div>
+<button type="button" class="c2-send" data-act="more">+ 사람 더하기</button>
+<div data-out="rows" class="tmr" aria-live="polite"></div>
 <div class="card-prev"><img id="card-img" alt="회식 음주 표 카드"><canvas id="card-canvas" hidden></canvas></div>
 <div class="btn-row"><button type="button" class="btn" data-act="save">카드 저장</button><button type="button" class="btn btn-share" data-act="share">단톡방에 공유</button></div>
 <p class="cal-how">카드는 이 기기 안에서만 그려지고 입력값은 저장되지 않습니다.</p>
 </form>
-${lead('회식 자리에서 한 사람씩 넣으면 누가 언제부터 운전할 수 있는지 한 장으로 나옵니다. 0.03% 아래 시각은 마지막 잔을 마신 때부터 흡수 시간 1.5시간을 더한 값이고, 그 시각이 되어도 술이 남은 느낌이면 운전하지 마세요.')}
+${lead('한 사람씩 넣으면 다음 날 아침 누가 차를 두고 와야 하는지 한 장으로 나옵니다. 시각은 마지막 잔 뒤 흡수 시간 1.5시간을 더하고, 술이 늦게 깨는 사람(시간당 0.010%p)으로 셈했습니다. 그 시각이 지나도 술이 다 깬 것은 아닙니다.')}
 ${section('알아두면 좋은 것', null, `<div class="doc">
 <p><b>같은 양이라도 몸무게가 가볍고 여성이면 농도가 높습니다.</b> 체수분 비율 차이 때문이며, 표에서 55kg 여성이 70kg 남성보다 1.5배 가까이 높게 나오는 이유입니다.</p>
 <p><b>자고 일어나도 남아 있습니다.</b> 소주 2병을 자정에 끝냈다면 0.03% 아래는 다음 날 낮이 되어야 합니다. 숙취 운전은 아침 출근길에 가장 많이 단속됩니다.</p>
@@ -381,7 +381,7 @@ ${section('알아두면 좋은 것', null, `<div class="doc">
 </div>`)}
 ${ad()}
 ${section('이어서', null, list([{ href: '/alcohol/', title: '혈중알코올농도 계산기', sub: '한 사람 자세히' }, { href: '/alcohol/soju/2/', title: '소주 2병 마시면', sub: '몸무게·성별 표' }, { href: '/guide/alcohol-bac/', title: '위드마크 공식 설명', sub: '서재' }]))}
-<p class="note">위드마크 공식(흡수율 90%, 남 0.68·여 0.55, 마지막 잔 뒤 흡수 1.5시간, 시간당 0.015%p 분해)의 평균값이며 공복·음주 속도·체질에 따라 실제 농도는 더 높을 수 있습니다. 실제 단속은 호흡측정기로 하며, 이 표는 음주운전 가능 여부를 보증하지 않습니다.</p>` }));
+<p class="note">위드마크 공식(흡수율 90%, 남 0.68·여 0.55, 마지막 잔 뒤 흡수 1.5시간, 늦게 깨는 사람 기준 시간당 0.010%p 분해)으로 어림한 값이며 공복·음주 속도·체질에 따라 실제 농도는 더 높을 수 있습니다. 실제 단속은 호흡측정기로 하며, 이 표는 음주운전 가능 여부를 보증하지 않습니다.</p>` }));
 
   /* ---------- 다이어트 기간 ---------- */
   const dietUrl = (kg) => `/diet/${kg}/`;

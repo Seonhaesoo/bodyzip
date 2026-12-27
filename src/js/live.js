@@ -176,8 +176,9 @@
       var d = null; for (var i = 0; i < M.DRINKS.length; i++) if (M.DRINKS[i].key === key) d = M.DRINKS[i];
       if (!d) return;
       var g = M.alcoholGrams(d.ml * n, d.abv), r = M.bac(g, kg, sex, hrs);
-      out(box, 'peak', r.peak + '%'); out(box, 'now', r.now + '%'); out(box, 'level', M.bacLevel(r.now).split(' (')[0]);
-      out(box, 'drive', r.driveHours <= 0 ? '기준 미만' : '마지막 잔 뒤 ' + r.driveHours + '시간'); out(box, 'sober', '마지막 잔 뒤 ' + r.soberHours + '시간'); out(box, 'grams', Math.round(g) + 'g');
+      var span = function (a, z) { a = Math.ceil(a); z = Math.ceil(z); return '마지막 잔 뒤 ' + (a === z ? a : a + '~' + z) + '시간'; };
+      out(box, 'peak', r.peak + '%'); out(box, 'level', r.peak < 0.03 ? '단속 기준보다 낮아도 운전하면 안 돼요.' : M.bacLevel(r.peak).split(' (')[0] + ' 수치예요.');
+      out(box, 'drive', r.driveHoursSlow <= 0 ? '기준 아래여도 운전 금지' : span(r.driveHours, r.driveHoursSlow)); out(box, 'sober', span(r.soberHours, r.soberHoursSlow)); out(box, 'grams', Math.round(g) + 'g');
     });
   });
 
