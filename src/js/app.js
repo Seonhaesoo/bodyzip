@@ -191,6 +191,14 @@
     Array.prototype.forEach.call(smart.querySelectorAll('.quick-ex button'), function (bt) { bt.addEventListener('click', function () { sin.value = bt.textContent; show(); sin.focus(); }); });
   }
 
+  /* 첫 화면 갈래 고르기 (2026-12-27) */
+  var cats = document.querySelector('[data-cats]'), tgs = document.querySelector('.tgs');
+  if (cats && tgs) {
+    var cat = function (k) { tgs.setAttribute('data-c', k); [].forEach.call(cats.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-c') === k); }); };
+    cats.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) cat(b.getAttribute('data-c')); });
+    var hs = location.hash.slice(1); if (hs && cats.querySelector('[data-c="' + hs.replace(/[^a-z]/g, '') + '"]')) cat(hs);
+  }
+
   /* 키·몸무게 두 칸 폼 */
   var hw = document.querySelector('form[data-quick="hw"]:not([data-bmi])');   /* data-bmi 는 bmi.js 가 그 자리에서 보여 준다 */
   if (hw) hw.addEventListener('submit', function (e) {

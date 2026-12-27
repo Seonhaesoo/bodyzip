@@ -72,7 +72,7 @@ const MODIFIED = new Map();
 const PRIVACY_DATE = '2026-09-10';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
-  { date: '2026-12-27', text: '첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 체력 등급, 반응속도, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 라면과 과자 같은 상표 제품까지 백 가지쯤 더했고(<a href="/food/ramen-rank/">라면 칼로리 순위</a>), 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
+  { date: '2026-12-27', text: '화면 전체를 밝은 바탕과 큰 글씨로 바꾸고, 첫 화면에서 갈래를 눌러 고르게 했습니다. 첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 체력 등급, 반응속도, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 라면과 과자 같은 상표 제품까지 백 가지쯤 더했고(<a href="/food/ramen-rank/">라면 칼로리 순위</a>), 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
   { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 배란일은 달력으로, 술 깨는 시각은 곡선으로, 카페인은 막대로 보여 주고, 수면과 물 계산기도 답부터 나옵니다. 물 섭취량 표가 음식에 든 물까지 합친 값이라는 설명을 바로잡았습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
   { date: '2026-11-16', text: '어린이 해열제 용량 계산기를 열었습니다. 아이 몸무게와 나이를 넣으면 아세트아미노펜·이부프로펜·덱시부프로펜 시럽의 1회 mg·mL와 간격, 하루 최대량이 식약처 허가 용법 기준으로 나오고, 번갈아 먹이는 법과 바로 병원에 가야 할 신호를 함께 적었습니다. 2026년 국가건강검진 페이지에 12월 31일 마감 전 할 일과 남은 날을 더하고, 공단 안내에 맞춰 의료급여 대상 나이(20~64세), 노인신체기능검사 나이(66·70·80세), 확진검사 기한(다음 해 3월 31일, 위·대장암 2차는 1월 31일), 폐암 고위험군 기준, 전년도 미수검자 추가 신청 방법을 바로잡았습니다.' },
@@ -283,7 +283,7 @@ ${o.noindex === 'google' ? '<meta name="robots" content="max-image-preview:large
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+${(o.scripts || []).some((x) => /card/.test(x)) ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>` : ''}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="(min-width: 768px)">
 <link rel="stylesheet" href="/css/style.css">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>${crumbLd ? `\n<script type="application/ld+json">${JSON.stringify(crumbLd)}</script>` : ''}
@@ -419,7 +419,7 @@ function bmiIndex() {
 ${crumb([['/', '홈'], [null, 'BMI']])}
 <h1 class="title">BMI 계산기</h1>
 <p class="meta">키와 몸무게만 넣으면 정상 체중까지 · 대한비만학회 기준</p>
-<form class="quick" data-quick="hw" data-bmi data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="decimal" placeholder="65"><span>kg</span></div><button class="btn" type="submit">자세히</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>
+<form class="quick" data-quick="hw" data-bmi data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>키와 몸무게를 넣으면 바로 나와요</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="키" aria-label="키"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="decimal" placeholder="몸무게" aria-label="몸무게"><span>kg</span></div><button class="btn" type="submit">계산</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>
 ${BMI_RES}${KEEP}</form>
 ${lead('BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 한국 기준으로 18.5 미만은 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25 이상 비만입니다. 키를 누르면 몸무게별 BMI 표와 나이별 기초대사량이 나옵니다.')}
 ${section('키별 정상 체중', 'kg · 5cm 간격 (사이 키는 검색창에)', table(['키', '정상 체중', '표준체중 남', '표준체중 여'], rows))}
@@ -860,25 +860,27 @@ ${section('함께 보면 좋은 것', null, list([{ href: '/baby/month/', title:
 
 /* ---------- 홈 ---------- */
 /* 첫 화면(2026-12-27) — 찾기 → 많이 쓰는 여덟 개 → 요즘 → 갈래별 전체. 목록은 tools-list.mjs 한 곳 */
-const tbtn = (t) => `<a class="tl" href="${t.url}" data-w="${esc(`${t.name} ${t.sub} ${t.words}`)}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`;
+const tbtn = (t) => `<a class="tl g-${t.group}" href="${t.url}" data-w="${esc(`${t.name} ${t.sub} ${t.words}`)}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`;
 const toolGroups = () => GROUPS.map((g) => `<section class="section tg" id="${g.key}"><h2>${g.name}</h2><div class="tls">${TOOLS.filter((t) => t.group === g.key).map(tbtn).join('')}</div></section>`).join('\n');
 const toolFind = (id, label, ph) => `<form class="quick quick-smart" data-quick="smart" data-find><label for="${id}">${label}</label><div class="quick-row"><div class="quick-in"><input id="${id}" type="search" placeholder="${ph}" autocomplete="off" enterkeyhint="search"></div><button class="btn" type="submit">찾기</button></div><div class="quick-hint off" data-hint aria-live="polite" hidden></div><div class="tls find" data-found hidden></div>`;
 function home() {
   const season = seasonNow(BUILD_ISO.slice(5));
   const body = `
-<div class="home-hero">
+<div class="hm"><div class="hm-in"><div class="home-hero">
   <h1>내 몸 숫자, 바로 계산</h1>
   <p>키·몸무게·날짜만 넣으면 답이 나와요. 넣은 값은 어디로도 보내지 않아요.</p>
 </div>
-${toolFind('q-home', '무엇이 궁금하세요?', '예: 배란일, 키 170 몸무게 65')}<div class="quick-ex"><button type="button">키 170 몸무게 65</button><button type="button">치킨 칼로리</button><button type="button">2개월 분유량</button><button type="button">혈압 130 85</button><button type="button">소주 1병</button></div></form>
+${toolFind('q-home', '무엇이 궁금하세요?', '예: 배란일, 키 170 몸무게 65')}<div class="quick-ex"><button type="button">키 170 몸무게 65</button><button type="button">치킨 칼로리</button><button type="button">2개월 분유량</button><button type="button">혈압 130 85</button><button type="button">소주 1병</button></div></form></div></div>
 ${grid()}
-<nav class="top8" aria-label="많이 쓰는 계산기">${TOP.map((u) => TOOLS.find((t) => t.url === u)).map((t) => `<a href="${t.url}"><i aria-hidden="true">${t.icon}</i><b>${t.name}</b></a>`).join('')}</nav>
+<nav class="top8" aria-label="많이 쓰는 계산기">${TOP.map((u) => TOOLS.find((t) => t.url === u)).map((t) => `<a class="g-${t.group}" href="${t.url}"><i aria-hidden="true">${t.icon}</i><b>${t.name}</b></a>`).join('')}</nav>
 ${season.length ? `<section class="section now"><h2>요즘 많이 찾아요</h2><div class="nows">${season.map(([, , u, t, d]) => `<a href="${u}"><b>${t}</b><small>${d}</small></a>`).join('')}</div></section>` : ''}
-${toolGroups()}
+<section class="section cat-h"><h2>계산기 고르기</h2><div class="cats" data-cats role="group" aria-label="갈래">${GROUPS.map((g, k) => `<button type="button" data-c="${g.key}" aria-pressed="${k === 0}">${g.name}</button>`).join('')}<button type="button" data-c="all" aria-pressed="false">모두</button></div></section>
+<noscript><style>.tgs .tg { display: block !important; }</style></noscript>
+<div class="tgs" data-c="body">${toolGroups().replace(/<section/g, '<div').replace(/<\/section>/g, '</div>')}</div>
 ${section('많이 보는 표', null, list([170, 175, 160, 165, 180].map((h) => { const rr = B.normalRange(h); return { href: bmiUrl(h), title: `키 ${h}cm 정상 체중`, sub: `표준체중 남 ${B.standardWeight(h, 'm')} · 여 ${B.standardWeight(h, 'f')}kg`, value: `${rr.min}~${rr.max}kg` }; })))}
 ${ad()}
-<section class="section intro"><p class="intro-label">바디집 이야기</p><h2>바디집은 이렇게 계산해요</h2><ol class="steps"><li><i aria-hidden="true">1</i><div><b>공개된 기준과 공식으로 계산합니다</b><p>BMI 판정은 대한비만학회 「비만 진료지침 2022」, 기초대사량은 Mifflin-St Jeor 식, 음식 칼로리는 식품의약품안전처 식품영양성분 DB, 운동 소모 칼로리는 Compendium of Physical Activities의 MET 값을 씁니다. 혈압·혈당·콜레스테롤은 대한고혈압학회·대한당뇨병학회·한국지질동맥경화학회 진료지침으로, 아이 성장은 질병관리청 「2017 소아청소년 성장도표」와 WHO 성장 표준으로 판정합니다.</p></div></li><li><i aria-hidden="true">2</i><div><b>배포할 때마다 값을 대조합니다</b><p>표와 계산기는 같은 계산 엔진에서 나옵니다. 자동 테스트로 공식이 기준 사례와 같은 값을 내는지 확인하고, 성장도표 값은 국민건강보험공단 공공데이터와, 명절 음식 칼로리는 식약처 식품영양성분 검색값과 대조했습니다. 기준이 개정되면 모든 페이지를 한 번에 다시 계산하고, 날짜가 들어가는 표는 매일 오늘 기준으로 새로 만듭니다.</p></div></li><li><i aria-hidden="true">3</i><div><b>결과는 참고용입니다</b><p>같은 BMI라도 근육량에 따라, 같은 검진 수치라도 나이와 병력에 따라 뜻이 달라집니다. 진단이나 치료가 필요한 결정은 의료진과 상의하세요.</p></div></li></ol><div class="intro-links"><a href="/method/">계산 기준과 출처</a><a href="/guide/">서재: 기준을 풀어 쓴 글</a><a href="/about/">바디집 소개</a></div></section>
-${section('처음이라면 읽어 볼 글', '숫자가 나온 기준을 풀어 쓴 서재 글', list(['bmi-korea', 'waist-belly', 'checkup-read', 'bmr-diet', 'growth-percentile', 'due-date-change'].map((s) => GUIDES.find((g) => g.slug === s)).filter(Boolean).map((g) => ({ href: `/guide/${g.slug}/`, title: g.title.split(' — ')[0], sub: g.desc.length > 60 ? g.desc.slice(0, 60) + '…' : g.desc }))) + `<p class="sub" style="margin-top:8px"><a href="/guide/">서재 전체 보기 →</a></p>`)}`;
+<section class="section intro"><p class="intro-label">바디집 이야기</p><h2>바디집은 이렇게 계산해요</h2><div class="why"><details><summary>공개된 기준과 공식으로 계산합니다</summary><p>BMI 판정은 대한비만학회 「비만 진료지침 2022」, 기초대사량은 Mifflin-St Jeor 식, 음식 칼로리는 식품의약품안전처 식품영양성분 DB, 운동 소모 칼로리는 Compendium of Physical Activities의 MET 값을 씁니다. 혈압·혈당·콜레스테롤은 대한고혈압학회·대한당뇨병학회·한국지질동맥경화학회 진료지침으로, 아이 성장은 질병관리청 「2017 소아청소년 성장도표」와 WHO 성장 표준으로 판정합니다.</p></details><details><summary>배포할 때마다 값을 대조합니다</summary><p>표와 계산기는 같은 계산 엔진에서 나옵니다. 자동 테스트로 공식이 기준 사례와 같은 값을 내는지 확인하고, 성장도표 값은 국민건강보험공단 공공데이터와, 명절 음식 칼로리는 식약처 식품영양성분 검색값과 대조했습니다. 기준이 개정되면 모든 페이지를 한 번에 다시 계산하고, 날짜가 들어가는 표는 매일 오늘 기준으로 새로 만듭니다.</p></details><details><summary>결과는 참고용입니다</summary><p>같은 BMI라도 근육량에 따라, 같은 검진 수치라도 나이와 병력에 따라 뜻이 달라집니다. 진단이나 치료가 필요한 결정은 의료진과 상의하세요.</p></details></div><div class="intro-links"><a href="/method/">계산 기준과 출처</a><a href="/guide/">서재: 기준을 풀어 쓴 글</a><a href="/about/">바디집 소개</a></div></section>
+${section('처음이라면 읽어 볼 글', '숫자가 나온 기준을 풀어 쓴 서재 글', list(['bmi-korea', 'waist-belly', 'checkup-read', 'bmr-diet', 'growth-percentile', 'due-date-change'].map((s) => GUIDES.find((g) => g.slug === s)).filter(Boolean).map((g) => ({ href: `/guide/${g.slug}/`, title: g.title.split(' — ')[0] }))) + `<p class="sub" style="margin-top:8px"><a href="/guide/">서재 전체 보기 →</a></p>`)}`;
   write('/', shell({ url: '/', title: `바디집 — BMI·기초대사량·칼로리·출산예정일·아기 개월수 계산 사전 (${YEAR})`, desc: '키·몸무게별 BMI와 정상 체중, 기초대사량과 하루 칼로리, 음식·운동 칼로리, 출산예정일·배란일, 아기 개월수와 예방접종 일정을 숫자별로 미리 계산한 몸 계산 사전.', body }));
   write('/all/', shell({ url: '/all/', nav: 'all', modified: '2026-12-27', title: `계산기 전체 보기 — 몸무게·임신·아기·건강검진 계산기 ${TOOLS.length}가지 | 바디집`, desc: 'BMI, 하루 칼로리, 배란일, 출산예정일, 분유량, 건강검진 수치, 러닝 페이스까지 바디집 계산기를 한곳에 모았습니다.', body: `${crumb([['/', '홈'], [null, '계산기 전체']])}\n<h1 class="title">계산기 전체</h1>\n${toolFind('q-all', '이름으로 찾기', '예: 혈압, 분유, 페이스')}</form>\n<nav class="tg-nav" aria-label="갈래">${GROUPS.map((g) => `<a href="#${g.key}">${g.name}</a>`).join('')}</nav>\n${grid()}\n${toolGroups()}` }));
 }
