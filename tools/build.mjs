@@ -433,10 +433,10 @@ ${NOTE_BMI}`;
 function bodyfatPage() {
   const body = `
 ${crumb([['/', '홈'], [null, '체지방률']])}
-<h1 class="title">체지방률 계산 — 줄자로 재는 미 해군 공식</h1>
+<h1 class="title">체지방률 계산기</h1>
 <p class="meta">키·허리·목(여성은 엉덩이 추가) 둘레로 추정 · 인바디 없이 · 오차 ±3~4%p</p>
 <form class="quick live" data-live="bodyfat" style="margin-top:16px">
-<div class="live-head"><b>직접 계산</b><span>cm 단위</span></div>
+<div class="live-head"><b>직접 계산</b><span>줄자만 있으면 돼요</span></div>
 <div class="ye-grid">
 <label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label>
 <label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="175"></label>
@@ -567,7 +567,7 @@ ${ad()}
 function waterIndex() {
   const body = `
 ${crumb([['/', '홈'], [null, '물 섭취량']])}
-<h1 class="title">하루 물, 얼마나 마실까</h1>
+<h1 class="title">하루 물 섭취량 계산기</h1>
 ${waterForm(KEEP)}
 ${section('몸무게별 물과 단백질', '물은 음식에 든 것까지 합친 어림값 · 컵은 200ml', table(['몸무게', '물 (ml)', '컵', '단백질'], WATER_KG.map((kg) => { const w = B.water(kg), p = B.protein(kg); return { cells: [`<a href="/water/${kg}/">${kg}kg</a>`, num(w.ml), `${w.cups}잔`, `${p.base}~${p.active}g`] }; })))}
 ${section('나라 기준', '하루 충분섭취량 · 마실 양 / 음식까지 합친 양 (ml)', table(['나이', '남', '여'], B.WATER_AI.map((r) => ({ cells: [r.label, r.m.map(num).join(' / '), r.f.map(num).join(' / ')] }))) + '<p class="note">마실 양은 물·음료·우유를 모두 더한 값입니다. 임신부는 합친 양 200ml, 수유부는 마실 양 500ml를 포함해 700ml를 더합니다.</p>')}
@@ -638,7 +638,7 @@ function dueIndex() {
   for (let m = 1; m <= 12; m++) grid12.push(`<div class="cell" style="flex-direction:column;align-items:stretch"><small>${m}월</small><div class="chips" style="margin-top:6px;overflow:visible;flex-wrap:wrap">${Array.from({ length: D.daysInMonth(2024, m) }, (_, i) => i + 1).map((d) => `<a class="chip" style="min-width:0;padding:4px 7px" href="${dueUrl(m, d)}">${d}</a>`).join('')}</div></div>`);
   const body = `
 ${crumb([['/', '홈'], [null, '출산예정일']])}
-<h1 class="title">출산예정일 계산 — 마지막 생리일로</h1>
+<h1 class="title">출산예정일 계산기</h1>
 <p class="meta">날짜만 넣으면 예정일과 오늘 몇 주인지 나와요</p>
 <form class="quick live" data-live="due" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>날짜를 넣으면 바로</span></div><div class="due-mode"><select data-k="mode" data-seg aria-label="계산 방법"><option value="lmp" selected>마지막 생리일로</option><option value="due">병원 예정일로</option></select></div><div class="ye-grid"><label class="ye-f" data-for="lmp"><span>마지막 생리 시작일</span><input data-k="lmp" type="date" value="${D.iso(D.addDays(TODAY, -56))}"></label><label class="ye-f" data-for="lmp"><span>생리주기 (일, 선택)</span><input data-k="len" type="text" inputmode="numeric" maxlength="4" value="28"></label><label class="ye-f" data-for="due" hidden><span>병원에서 알려 준 예정일</span><input data-k="due" type="date"></label></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p><div class="tiles"><div class="tile"><small>출산예정일</small><span class="num" data-out="due"></span></div><div class="tile"><small>오늘 주수</small><span class="num" data-out="week"></span></div><div class="tile"><small>남은 날</small><span class="num" data-out="left"></span></div></div><div class="live-foot"><a data-out="link" href="/due-date/">이 날짜의 주수별 일정 →</a></div><div class="due-plan" data-out="plan" hidden>${table(['주수', '날짜', '이 무렵'], [])}</div></form>
 ${lead('출산예정일은 마지막 생리 시작일에 280일(40주)을 더해 구합니다. 아래에서 날짜를 누르면 그 날짜 기준 주수별 검사 일정과 오늘 몇 주인지가 나옵니다.')}
@@ -688,7 +688,7 @@ function ovIndex() {
   for (let m = 1; m <= 12; m++) grid12.push(`<div class="cell" style="flex-direction:column;align-items:stretch"><small>${m}월</small><div class="chips" style="margin-top:6px;overflow:visible;flex-wrap:wrap">${Array.from({ length: D.daysInMonth(2024, m) }, (_, i) => i + 1).map((d) => `<a class="chip" style="min-width:0;padding:4px 7px" href="${ovUrl(m, d)}">${d}</a>`).join('')}</div></div>`);
   const body = `
 ${crumb([['/', '홈'], [null, '배란일']])}
-<h1 class="title">배란일·가임기 계산</h1>
+<h1 class="title">배란일 계산기</h1>
 ${ovulationForm(TODAY)}
 ${section('어떻게 셈하나요', null, `<div class="doc">
 <p><b>규칙적일 때</b> 다음 생리 예정일에서 14일을 뺀 날이 배란 예상일이고, 그 5일 전부터 하루 뒤까지가 가임기예요. 실제 배란은 다음 생리 10~16일 전 사이에서 움직입니다.</p>

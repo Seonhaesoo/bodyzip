@@ -172,7 +172,7 @@ ${section('이어서', null, list([{ href: '/baby/', title: '아기 개월수 �
   /* ---------- 걸음 수 ---------- */
   const stepUrl = (s) => `/steps/${s}/`;
   const KGS = [50, 60, 70, 80, 90];
-  const stepsForm = (n) => `<form class="quick live" data-live="steps" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>걸음 수·몸무게·키</span></div><div class="ye-grid"><label class="ye-f"><span>걸음 수</span><input data-k="n" type="text" inputmode="numeric" value="${n}"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="60"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="170"></label></div><div class="tiles"><div class="tile"><small>거리</small><span class="num" data-out="km"></span></div><div class="tile"><small>걷는 시간</small><span class="num" data-out="min"></span></div><div class="tile"><small>소모 칼로리</small><span class="num" data-out="kcal"></span></div></div><div class="live-foot"><a data-out="link" href="/steps/10000/">걸음 수별 표 →</a></div></form>`;
+  const stepsForm = (n) => `<form class="quick live" data-live="steps" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>걸음 수</span><input data-k="n" type="text" inputmode="numeric" value="${n}"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="60"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="170"></label></div><div class="tiles"><div class="tile"><small>거리</small><span class="num" data-out="km"></span></div><div class="tile"><small>걷는 시간</small><span class="num" data-out="min"></span></div><div class="tile"><small>소모 칼로리</small><span class="num" data-out="kcal"></span></div></div><div class="live-foot"><a data-out="link" href="/steps/10000/">걸음 수별 표 →</a></div></form>`;
   for (const s of STEPS) {
     const url = stepUrl(s), r = X.steps(s, 60, 170);
     const foods = FOODS.filter((f) => f.kcal <= r.kcal && f.kcal >= r.kcal * 0.5).sort((a, b) => b.kcal - a.kcal).slice(0, 5);
@@ -202,7 +202,7 @@ ${NOTE('소모 칼로리 = MET 3.0 × 3.5 × 몸무게 ÷ 200 × 분. 보폭은 
   { const r = X.steps(10000, 60, 170);
   write('/steps/', shell({ og: 'steps', url: '/steps/', title: '걸음 수 칼로리 계산기 — 만보 걸으면 몇 칼로리·몇 km (몸무게·키별)', desc: `만보는 약 ${r.km}km, ${r.minutes}분, 60kg 기준 ${num(r.kcal)}kcal입니다. 1,000~30,000보를 걸음 수·몸무게·키별로 거리와 소모 칼로리로 환산했습니다.`, nav: 'exercise', scripts: ['/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/exercise/', '운동'], [null, '걸음 수']])}
-<h1 class="title">걸음 수 → 거리·칼로리</h1>
+<h1 class="title">걸음 수 칼로리 계산기</h1>
 <p class="meta">걸음 수만 넣으면 몇 km를 걸었고 몇 kcal를 썼는지 나와요</p>
 ${stepsForm(10000)}
 ${lead(`만보는 키 170cm 기준 약 ${r.km}km, ${r.minutes}분이고 60kg 성인은 ${num(r.kcal)}kcal을 씁니다. 걸음 수를 누르면 몸무게·키별 표와 그만큼의 음식이 나옵니다.`)}
@@ -212,7 +212,7 @@ ${section('이어서', null, list([{ href: '/exercise/', title: '운동별 소�
 
   /* ---------- 수면 ---------- */
   const sleepUrl = (min) => `/sleep/${slot(min)}/`;
-  const sleepForm = (wake) => `<form class="quick live" data-live="sleep" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>90분 주기 · 잠드는 데 15분</span></div><div class="ye-grid"><label class="ye-f"><span>일어날 시각</span><input data-k="wake" type="time" value="${hhmm(wake)}"></label><label class="ye-f"><span>눕는 시각 (기본 지금)</span><input data-k="bed" type="time" value=""></label></div><div class="tiles"><div class="tile"><small>취침 6주기 (9시간)</small><span class="num" data-out="b6"></span></div><div class="tile"><small>5주기 (7.5시간)</small><span class="num" data-out="b5"></span></div><div class="tile"><small>4주기 (6시간)</small><span class="num" data-out="b4"></span></div></div><div class="tiles"><div class="tile"><small>지금 누우면 · 6주기</small><span class="num" data-out="n6"></span></div><div class="tile"><small>5주기</small><span class="num" data-out="n5"></span></div><div class="tile"><small>4주기</small><span class="num" data-out="n4"></span></div></div></form>`;
+  const sleepForm = (wake) => `<form class="quick live" data-live="sleep" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>일어날 시각</span><input data-k="wake" type="time" value="${hhmm(wake)}"></label><label class="ye-f"><span>눕는 시각 (기본 지금)</span><input data-k="bed" type="time" value=""></label></div><div class="tiles"><div class="tile"><small>취침 6주기 (9시간)</small><span class="num" data-out="b6"></span></div><div class="tile"><small>5주기 (7.5시간)</small><span class="num" data-out="b5"></span></div><div class="tile"><small>4주기 (6시간)</small><span class="num" data-out="b4"></span></div></div><div class="tiles"><div class="tile"><small>지금 누우면 · 6주기</small><span class="num" data-out="n6"></span></div><div class="tile"><small>5주기</small><span class="num" data-out="n5"></span></div><div class="tile"><small>4주기</small><span class="num" data-out="n4"></span></div></div></form>`;
   for (const wake of WAKES) {
     const url = sleepUrl(wake), bt = X.bedtimes(Math.floor(wake / 60), wake % 60);
     const title = `${hhmm(wake)}에 일어나려면 몇 시에 자야 할까 — 취침 ${bt[1].time} (5주기 7.5시간) · ${bt[0].time} (6주기)`;
@@ -238,7 +238,7 @@ ${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 
   }
   write('/sleep/', shell({ og: 'sleep', url: '/sleep/', title: '수면 시간 계산기 — 7시에 일어나려면 몇 시에 자야 할까 (90분 수면 주기)', desc: '일어날 시각을 고르면 몇 시에 누울지, 지금 누우면 몇 시에 일어날지가 바로 나옵니다. 90분 수면 주기에 잠드는 15분을 더하고 나이별 권장 수면 시간에 맞췄습니다. 기상 5시~10시 표.', nav: 'bmr', modified: '2026-12-26', dark: true, scripts: ['/js/sleep.js'], body: `
 ${crumb([['/', '홈'], [null, '수면']])}
-<h1 class="title">몇 시에 자야 개운할까</h1>
+<h1 class="title">수면 시간 계산기</h1>
 ${sleepFirst(7 * 60)}
 ${section('기상 시각별 취침 시각', '5주기(7.5시간) · 6주기(9시간)', table(['기상', '5주기', '6주기', '4주기'], WAKES.map((t) => { const b = X.bedtimes(Math.floor(t / 60), t % 60); return { cells: [`<a href="${sleepUrl(t)}">${hhmm(t)}</a>`, b[1].time, b[0].time, b[2].time], cls: t === 7 * 60 ? 'on' : '' }; })))}
 ${section('나이별 권장 수면 시간', '하루 24시간 동안', table(['나이', '권장'], sleepAges.map((c) => ({ cells: c, cls: c[0] === '18~60세' ? 'on' : '' }))))}
@@ -253,7 +253,7 @@ ${section('이어서', null, list([{ href: '/guide/sleep-cycle/', title: '90분 
   /* ---------- 아이 키 예측 ---------- */
   const chUrl = (f, m) => `/child-height/${f}-${m}/`;
   const chCard = `<div class="card-wrap" data-card="child"><div class="card-prev"><img alt="아이 예상 키 카드"><canvas hidden></canvas></div><div class="btn-row"><button type="button" class="btn" data-act="save">결과 카드 저장</button><button type="button" class="btn btn-share" data-act="share">바로 공유</button></div><p class="cal-how">위 계산기 숫자로 그린 카드입니다. 아빠·엄마 키를 바꾸면 카드도 바뀝니다.</p></div>`;
-  const chForm = (f, m) => `<form class="quick live" data-live="child" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>부모 키(cm)</span></div><div class="ye-grid"><label class="ye-f"><span>아빠 키</span><input data-k="f" type="text" inputmode="numeric" value="${f}"></label><label class="ye-f"><span>엄마 키</span><input data-k="m" type="text" inputmode="numeric" value="${m}"></label></div><div class="tiles"><div class="tile"><small>아들 예상</small><span class="num" data-out="boy"></span></div><div class="tile"><small>딸 예상</small><span class="num" data-out="girl"></span></div><div class="tile"><small>범위 (±8.5cm)</small><span class="num" data-out="range"></span></div></div><div class="live-foot"><a href="/child-height/#combo">다른 키 조합 표 →</a></div></form>`;
+  const chForm = (f, m) => `<form class="quick live" data-live="child" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>아빠 키</span><input data-k="f" type="text" inputmode="numeric" value="${f}"></label><label class="ye-f"><span>엄마 키</span><input data-k="m" type="text" inputmode="numeric" value="${m}"></label></div><div class="tiles"><div class="tile"><small>아들 예상</small><span class="num" data-out="boy"></span></div><div class="tile"><small>딸 예상</small><span class="num" data-out="girl"></span></div><div class="tile"><small>범위 (±8.5cm)</small><span class="num" data-out="range"></span></div></div><div class="live-foot"><a href="/child-height/#combo">다른 키 조합 표 →</a></div></form>`;
   for (const f of FATHERS) for (const m of MOTHERS) {
     const url = chUrl(f, m), c = X.childHeight(f, m);
     const title = `아빠 ${f}cm 엄마 ${m}cm 아이 예상 키 — 아들 ${c.boy}cm · 딸 ${c.girl}cm (부모 키로 계산)`;
@@ -283,7 +283,7 @@ ${section('이어서', null, list([{ href: '/guide/child-height/', title: '우�
   }
   write('/child-height/', shell({ og: 'child', url: '/child-height/', modified: '2026-11-11', title: '아이 키 예측 계산기 — 부모 키로 아들·딸 예상 키 (중간 부모 키 공식)', desc: '아빠 키와 엄마 키를 넣으면 아들·딸의 예상 성인 키와 95% 범위가 나오고 결과 카드로 저장·공유할 수 있습니다. 아빠 160~190cm × 엄마 150~175cm 조합표.', nav: 'baby', scripts: ['/js/engine.js', '/js/live.js', '/js/child-card.js'], body: `
 ${crumb([['/', '홈'], [null, '아이 키 예측']])}
-<h1 class="title">아이 키 예측</h1>
+<h1 class="title">아이 예상 키 계산기</h1>
 <p class="meta">엄마 아빠 키로 어림해요. 열에 아홉 넘게 위아래 8.5cm 안에 들어요</p>
 ${chForm(175, 162)}
 ${chCard}
@@ -302,7 +302,7 @@ ${section('이어서', null, list([{ href: '/kids/', title: '아이 키 백분�
   const alUrl = (k, c) => `/alcohol/${k}/${c}/`;
   const alName = (k, c) => `${DR[k].label.split(' ')[0]} ${c}${k === 'wine' ? '잔' : '병'}`;
   /* 술별 페이지의 계산 칸 — 허브 /alcohol/ 은 forms-day.mjs alcoholForm */
-  const alForm = (k, c) => `<form class="quick live" data-live="alcohol" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>위드마크 공식</span></div><div class="ye-grid"><label class="ye-f"><span>술</span><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === k ? ' selected' : ''}>${d.label}</option>`).join('')}</select></label><label class="ye-f"><span>양 (병·잔)</span><input data-k="n" type="text" inputmode="decimal" value="${c}"></label><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="70"></label><label class="ye-f"><span>마지막 잔 마신 지 (시간)</span><input data-k="hrs" type="text" inputmode="decimal" value="0"></label></div><div class="tiles"><div class="tile"><small>최고 농도</small><span class="num" data-out="peak"></span></div><div class="tile"><small>지금 농도</small><span class="num" data-out="now"></span></div><div class="tile"><small>판정</small><span class="num" data-out="level"></span></div></div><div class="tiles"><div class="tile"><small>0.03% 아래로 (마지막 잔부터)</small><span class="num" data-out="drive"></span></div><div class="tile"><small>완전 분해</small><span class="num" data-out="sober"></span></div><div class="tile"><small>알코올 양</small><span class="num" data-out="grams"></span></div></div></form>`;
+  const alForm = (k, c) => `<form class="quick live" data-live="alcohol" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>술</span><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === k ? ' selected' : ''}>${d.label}</option>`).join('')}</select></label><label class="ye-f"><span>양 (병·잔)</span><input data-k="n" type="text" inputmode="decimal" value="${c}"></label><label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="70"></label><label class="ye-f"><span>마지막 잔 마신 지 (시간)</span><input data-k="hrs" type="text" inputmode="decimal" value="0"></label></div><div class="tiles"><div class="tile"><small>최고 농도</small><span class="num" data-out="peak"></span></div><div class="tile"><small>지금 농도</small><span class="num" data-out="now"></span></div><div class="tile"><small>판정</small><span class="num" data-out="level"></span></div></div><div class="tiles"><div class="tile"><small>0.03% 아래로 (마지막 잔부터)</small><span class="num" data-out="drive"></span></div><div class="tile"><small>완전 분해</small><span class="num" data-out="sober"></span></div><div class="tile"><small>알코올 양</small><span class="num" data-out="grams"></span></div></div></form>`;
   const ROWS = [['m', 60], ['m', 70], ['m', 80], ['m', 90], ['f', 50], ['f', 55], ['f', 60], ['f', 70]];
   for (const k of DRINK_PAGES) for (const c of DRINK_COUNTS) {
     const d = DR[k], url = alUrl(k, c), g = X.alcoholGrams(d.ml * c, d.abv), m70 = X.bac(g, 70, 'm'), f55 = X.bac(g, 55, 'f');
@@ -332,7 +332,7 @@ ${section('이어서', null, list([{ href: '/guide/alcohol-bac/', title: '소주
   const hhmmd = (c) => `${c.time}${c.nextDay ? ' (다음 날)' : ''}`;
   write('/alcohol/', shell({ og: 'alcohol', url: '/alcohol/', modified: '2026-12-26', dark: true, title: '혈중알코올농도 계산기 — 소주·맥주 몇 병이면 면허 정지, 술은 언제 다 깨나 (위드마크)', desc: `마신 술과 몸무게를 고르면 최고 혈중알코올농도와 다 깨는 데 걸리는 시간을 곡선으로 보여 줍니다. 소주 1병을 마신 70kg 남성은 늦게 깨면 ${EX1.soberHoursSlow}시간이 걸립니다. 소주·맥주·막걸리·와인 1~5병 표.`, nav: 'food', scripts: ['/js/alcohol.js'], body: `
 ${crumb([['/', '홈'], [null, '혈중알코올농도']])}
-<h1 class="title">혈중알코올농도</h1>
+<h1 class="title">혈중알코올농도 계산기</h1>
 ${alcoholForm()}
 ${lead(`알코올은 시간당 혈중농도 0.010~0.015%p씩만 분해되고, 물·커피·사우나로 빨라지지 않습니다. 소주 1병을 마신 70kg 남성이 다 깨는 데는 마지막 잔 뒤 평균 ${EX1.soberHours}시간, 분해가 느린 사람은 <b>${EX1.soberHoursSlow}시간</b>이 걸리고, 2병이면 ${EX2.soberHours}~${EX2.soberHoursSlow}시간입니다. 아래 표에서 술 종류와 양을 누르면 몸무게·성별 표가 나옵니다.`)}
 ${section('셈하는 법과 보기', '늦은 쪽으로 읽으세요', `<div class="doc">
@@ -352,7 +352,7 @@ ${section('이어서', null, list([{ href: '/alcohol/team/', title: '회식 음�
   const teamRow = (i, name, sex, kg, drink, n) => `<div class="team-row" data-row="${i}"><input data-k="name" type="text" placeholder="이름" value="${name}" maxlength="6"><select data-k="sex"><option value="m"${sex === 'm' ? ' selected' : ''}>남</option><option value="f"${sex === 'f' ? ' selected' : ''}>여</option></select><input data-k="kg" type="text" inputmode="numeric" placeholder="kg" value="${kg}"><select data-k="drink">${X.DRINKS.map((d) => `<option value="${d.key}"${d.key === drink ? ' selected' : ''}>${d.label.split(' (')[0]}</option>`).join('')}</select><input data-k="n" type="text" inputmode="decimal" placeholder="양" value="${n}"></div>`;
   write('/alcohol/team/', shell({ og: 'alcohol', url: '/alcohol/team/', title: '회식 다음 날, 술은 언제 깰까 — 우리 팀 혈중알코올농도 표 만들기', desc: '이름·몸무게·마신 술과 양을 넣으면 사람별 최고 혈중알코올농도와 0.03% 아래로 내려오는 시각, 완전 분해 시각이 표와 카드 이미지로 나옵니다. 단톡방에 올려 대리·택시를 정하세요.', nav: 'food', scripts: ['/js/engine.js', '/js/team-card.js'], body: `
 ${crumb([['/alcohol/', '혈중알코올농도'], [null, '회식 음주 표']])}
-<h1 class="title">회식 다음 날, 술은 언제 깰까</h1>
+<h1 class="title">회식 음주 계산기</h1>
 <p class="callout"><b>운전해도 되는 시각이 아니에요.</b> 0.03%보다 낮아도 술이 남아 있으면 운전하지 마세요.</p>
 <p class="meta">사람별 · 위드마크 공식 · 마지막 잔 시각 기준 · 표와 카드 이미지</p>
 <form class="quick live" data-live="team" style="margin-top:14px">
@@ -378,7 +378,7 @@ ${section('이어서', null, list([{ href: '/alcohol/', title: '혈중알코올�
   /* ---------- 다이어트 기간 ---------- */
   const dietUrl = (kg) => `/diet/${kg}/`;
   const DEF = [300, 500, 750, 1000];
-  const dietForm = (from, to) => `<form class="quick live" data-live="diet" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>체지방 1kg = 7,700kcal</span></div><div class="ye-grid"><label class="ye-f"><span>지금 몸무게 (kg)</span><input data-k="from" type="text" inputmode="decimal" value="${from}"></label><label class="ye-f"><span>목표 몸무게 (kg)</span><input data-k="to" type="text" inputmode="decimal" value="${to}"></label><label class="ye-f"><span>하루 줄일 칼로리</span><select data-k="def">${DEF.map((d) => `<option value="${d}"${d === 500 ? ' selected' : ''}>${d}kcal${d === 500 ? ' (권장)' : ''}</option>`).join('')}</select></label></div><div class="tiles"><div class="tile"><small>뺄 몸무게</small><span class="num" data-out="diff"></span></div><div class="tile"><small>걸리는 기간</small><span class="num" data-out="weeks"></span></div><div class="tile"><small>목표 날짜</small><span class="num" data-out="date"></span></div></div><div class="live-foot"><span>한 주에 <b class="num" data-out="perweek"></b>kg</span><a data-out="link" href="/diet/5/">감량 kg별 표 →</a></div></form>`;
+  const dietForm = (from, to) => `<form class="quick live" data-live="diet" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><label class="ye-f"><span>지금 몸무게 (kg)</span><input data-k="from" type="text" inputmode="decimal" value="${from}"></label><label class="ye-f"><span>목표 몸무게 (kg)</span><input data-k="to" type="text" inputmode="decimal" value="${to}"></label><label class="ye-f"><span>하루 줄일 칼로리</span><select data-k="def">${DEF.map((d) => `<option value="${d}"${d === 500 ? ' selected' : ''}>${d}kcal${d === 500 ? ' (권장)' : ''}</option>`).join('')}</select></label></div><div class="tiles"><div class="tile"><small>뺄 몸무게</small><span class="num" data-out="diff"></span></div><div class="tile"><small>걸리는 기간</small><span class="num" data-out="weeks"></span></div><div class="tile"><small>목표 날짜</small><span class="num" data-out="date"></span></div></div><div class="live-foot"><span>한 주에 <b class="num" data-out="perweek"></b>kg</span><a data-out="link" href="/diet/5/">감량 kg별 표 →</a></div></form>`;
   for (const kg of DIET_KG) {
     const url = dietUrl(kg), p = X.dietPlan(kg, 0, 500), end = D.addDays(TODAY, p.days);
     const walk = K.minutesFor(500, EX.walking.met, 60), run = K.minutesFor(500, EX['running-8'].met, 60);
@@ -425,7 +425,7 @@ ${ctx.KEEP}
 <div data-plan-table>${section('주별 몸무게', '4주마다 줄어든 몸무게로 칼로리를 다시 셈해요', table(['언제', '날짜', '몸무게', '하루 kcal'], X.dietRows(PL).map(planRow)))}</div>`;
   write('/diet/', shell({ og: 'diet', url: '/diet/', modified: '2026-12-26', title: '다이어트 기간 계산기 — 목표 몸무게까지 하루 몇 kcal, 며칠 걸릴까', desc: '지금 몸무게와 목표 몸무게, 키, 나이, 활동량을 넣으면 하루 먹을 칼로리와 목표 날짜, 주별 몸무게가 나와요. 1~30kg 감량 기간표도 있어요.', nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/diet-plan.js'], body: `
 ${crumb([['/', '홈'], [null, '다이어트 기간']])}
-<h1 class="title">목표 체중까지 몇 주</h1>
+<h1 class="title">다이어트 기간 계산기</h1>
 <p class="meta">하루 먹을 칼로리 · 목표 날짜 · 주별 몸무게</p>
 ${planForm}
 <p class="note">기초대사량(Mifflin-St Jeor) × 활동계수에서 줄일 칼로리를 뺀 값이에요. 기초대사량이나 여 1,200·남 1,500kcal 아래로는 내리지 않고, 목표는 정상 체중(BMI 18.5)까지만 받아요. 하루 700kcal를 줄여도 한 주 0.64kg이라 <a href="https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html" target="_blank" rel="noopener">미국 CDC</a>가 말하는 한 주 1~2파운드(약 0.45~0.9kg)를 넘지 않아요. 1kg ≈ 7,700kcal은 어림값이라 실제 날짜는 달라질 수 있어요. 약을 먹고 있거나 앓는 병이 있으면 먼저 의사와 상의하세요. <a href="/method/">계산 기준</a></p>
@@ -443,7 +443,7 @@ ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량·하
   const goalForm = `<form class="quick live calc" data-live="goal"><div class="live-head"><b>내 하루 칼로리</b><span>숫자를 바꾸면 바로 계산</span></div><select data-k="sex" data-seg aria-label="성별"><option value="f">여자</option><option value="m">남자</option></select><div class="ye-grid g3"><label class="ye-f"><span>나이</span><input data-k="age" type="text" inputmode="numeric" value="30"></label><label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="162"></label><label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value="65"></label></div><div class="calc-lab">얼마나 움직이나요</div><select data-k="act" data-seg="tight" aria-label="활동량">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${ACT_SHORT[a.key] || a.label}</option>`).join('')}</select><div class="calc-lab">어떻게 하고 싶나요</div><select data-k="goal" data-seg aria-label="목표">${X.KCAL_GOALS.map((g) => `<option value="${g.key}">${g.label}</option>`).join('')}</select><div class="res" aria-live="polite"><small data-out="cap">지금 몸무게를 유지하려면 하루</small><div class="res-big"><span class="num" data-out="intake">${num(G5.tdee)}</span><span class="unit">kcal</span></div><p data-out="why">기초대사량 ${num(G5.bmr)}kcal에 활동량을 더한 값</p></div><p class="sub" data-out="hint" hidden></p><div class="calc-sub" data-goal-sub hidden><b>목표 몸무게까지 며칠 걸릴까</b><div class="ye-grid g2"><label class="ye-f"><span>목표 몸무게 (kg)</span><input data-k="to" type="text" inputmode="decimal" placeholder="60"></label></div><div class="tiles"><div class="tile"><small>뺄 몸무게</small><span class="num" data-out="diff">—</span></div><div class="tile"><small>걸리는 기간</small><span class="num" data-out="weeks">—</span></div><div class="tile"><small>오늘 시작하면</small><span class="num" data-out="date">—</span></div></div><p class="sub" data-out="tohint" hidden></p><div class="live-foot"><span>한 주에 <b class="num" data-out="perweek">—</b>kg · 1kg ≈ 7,700kcal(근사치)</span><a href="/diet/">주별 계획 보기 →</a></div></div>${ctx.KEEP}</form>`;
   write('/kcal-need/', shell({ url: '/kcal-need/', modified: '2026-12-26', title: '나이별 하루 권장 칼로리표 — 남녀 1세부터 75세 이상까지 (한국인 영양소 섭취기준 2025)', desc: `한국인 영양소 섭취기준(2025)의 에너지 필요추정량을 나이·성별로 정리했습니다. 성인 남성 19~29세 2,600kcal, 여성 2,000kcal 등. 목표 체중까지 걸리는 기간 계산기: 162cm 65kg 여성이 58kg까지 하루 500kcal 줄이면 ${G5.weeks}주.`, nav: 'bmr', scripts: ['/js/remember.js', '/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/bmr/', '대사량'], [null, '나이별 권장 칼로리']])}
-<h1 class="title">나이별 하루 권장 칼로리</h1>
+<h1 class="title">하루 권장 칼로리 계산기</h1>
 <p class="meta">내 몸에 맞춘 하루 칼로리 · 유지·감량·증량 · 나이·성별 평균표</p>
 ${goalForm}
 ${lead('보건복지부·한국영양학회가 정한 기준 체격과 보통 활동량을 가정한 평균값은 아래 표와 같습니다. 같은 나이라도 키·몸무게·활동량에 따라 ±300kcal 이상 차이 나므로 위 계산기처럼 내 몸으로 구하는 것이 정확합니다.')}

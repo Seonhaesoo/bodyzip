@@ -76,7 +76,7 @@ ${NOTE('미국수의사회(AVMA) 지침(중형견 기준 1살 15세·2살 24세�
 
   /* ---------- 사료량 ---------- */
   const foodUrl = (kind, kg) => `/pet/${kind}-food/${kg}/`;
-  const foodForm = (kind, kg) => { const F = kind === 'cat' ? P.CAT_FACTORS : P.DOG_FACTORS; return `<form class="quick live" data-live="petfood" data-kind="${kind}" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>RER × 상태 계수</span></div><div class="ye-grid"><label class="ye-f"><span>몸무게 (kg)</span><input data-k="kg" type="text" inputmode="decimal" value="${kg}"></label><label class="ye-f"><span>상태</span><select data-k="factor">${F.map((f) => `<option value="${f.key}">${f.label} (×${f.f})</option>`).join('')}</select></label><label class="ye-f"><span>사료 열량 (kcal/100g)</span><input data-k="kcal" type="text" inputmode="numeric" value="${P.KCAL_PER_100G}"></label></div><div class="tiles"><div class="tile"><small>하루 사료</small><span class="num" data-out="grams"></span></div><div class="tile"><small>하루 열량 (DER)</small><span class="num" data-out="der"></span></div><div class="tile"><small>한 끼 (하루 2번 / 3번)</small><span class="num" data-out="meal"></span></div></div></form>`; };
+  const foodForm = (kind, kg) => { const F = kind === 'cat' ? P.CAT_FACTORS : P.DOG_FACTORS; return `<form class="quick live" data-live="petfood" data-kind="${kind}" style="margin-top:14px"><div class="live-head"><b>직접 계산</b><span>바꾸면 바로</span></div><div class="ye-grid"><div class="ye-f"><span>몸무게 (kg)</span><div class="stepper"><button type="button" data-step="-0.5" aria-label="몸무게 줄이기">−</button><input data-k="kg" type="text" inputmode="decimal" value="${kg}" aria-label="몸무게"><button type="button" data-step="0.5" aria-label="몸무게 늘리기">+</button></div></div><label class="ye-f" style="grid-column:1/-1;order:3"><span>어떤 상태인가요</span><select data-k="factor">${F.map((f) => `<option value="${f.key}">${f.label}</option>`).join('')}</select></label><label class="ye-f"><span>사료 열량 (kcal/100g)</span><input data-k="kcal" type="text" inputmode="numeric" value="${P.KCAL_PER_100G}"></label></div><div class="tiles"><div class="tile"><small>하루 사료</small><span class="num" data-out="grams"></span></div><div class="tile"><small>하루 열량 (DER)</small><span class="num" data-out="der"></span></div><div class="tile"><small>한 끼 (하루 2번 / 3번)</small><span class="num" data-out="meal"></span></div></div></form>`; };
   for (const kind of ['dog', 'cat']) {
     const KGS = kind === 'dog' ? DOG_KG : CAT_KG, F = kind === 'cat' ? P.CAT_FACTORS : P.DOG_FACTORS;
     for (const kg of KGS) {
@@ -86,7 +86,7 @@ ${NOTE('미국수의사회(AVMA) 지침(중형견 기준 1살 15세·2살 24세�
       const body = `
 ${crumb([['/pet/', '반려동물'], [`/pet/${kind}-food/`, `${kindName(kind)} 사료량`], [null, `${kg}kg`]])}
 <h1 class="title">${kindName(kind)} ${kg}kg 하루 사료량</h1>
-<p class="meta">RER = 70 × 몸무게^0.75 · 하루 열량 = RER × 상태 계수 · 사료 100g당 ${P.KCAL_PER_100G}kcal 기준</p>
+<p class="meta">사료 100g에 ${P.KCAL_PER_100G}kcal인 건사료로 셈했어요</p>
 ${tiles([{ label: '하루 사료 (중성화 성체)', value: `${r.grams}g` }, { label: '하루 열량', value: `${num(r.der)}kcal` }, { label: '기초 열량 RER', value: `${num(r.rer)}kcal` }])}
 ${lead(`몸무게 ${kg}kg ${kindName(kind)}가 가만히 있어도 쓰는 기초 열량(RER)은 ${num(r.rer)}kcal이고, 중성화한 성체는 여기에 계수 ${r.factor.f}를 곱한 <b>${num(r.der)}kcal</b>, 사료로는 하루 약 <b>${r.grams}g</b>(두 끼면 ${r.perMeal2}g씩)입니다. 사료 봉지의 100g당 열량이 다르면 아래 계산기에 넣으세요.`)}
 ${foodForm(kind, kg)}
@@ -105,7 +105,7 @@ ${NOTE('RER·DER 계산은 WSAVA 영양 가이드라인의 일반 공식이며 �
     write(`/pet/${kind}-food/`, shell({ url: `/pet/${kind}-food/`, modified: '2026-11-11', title: `${kindName(kind)} 사료량 계산기 — 몸무게·상태별 하루 급여량 (g·kcal)`, desc: `${kindName(kind)} 몸무게와 상태(중성화·${kind === 'cat' ? '아기 고양이' : '강아지'}·노령·감량)를 넣으면 하루 열량과 사료 그램이 나옵니다. RER 70×kg^0.75 공식, ${kind === 'dog' ? '1~50' : '1~12'}kg 표.`, nav: 'pet', scripts: ['/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/pet/', '반려동물'], [null, `${kindName(kind)} 사료량`]])}
 <h1 class="title">${kindName(kind)} 하루 사료량</h1>
-<p class="meta">RER = 70 × 몸무게^0.75 · 상태 계수 · 사료 열량</p>
+<p class="meta">몸무게와 상태만 고르면 하루 몇 g인지</p>
 ${foodForm(kind, kind === 'dog' ? 5 : 4)}
 ${lead(`몸무게를 누르면 상태별 하루 사료량 표가 나옵니다. 기본값은 사료 100g당 ${P.KCAL_PER_100G}kcal(건사료 평균)이며 봉지의 열량으로 바꿔 넣으면 정확해집니다.`)}
 ${(() => { const kg0 = kind === 'dog' ? 5 : 4, a = P.petFood(kind, kg0, 'neutered'), b = P.petFood(kind, kg0, 'inactive'), adult = kind === 'cat' ? '성묘' : '성견'; return section('계산 예시', `${kg0}kg 중성화한 ${adult}`, `<div class="doc"><ol><li>기초 열량(RER) = 70 × ${kg0}<sup>0.75</sup> = <b>${num(a.rer)}kcal</b></li><li>하루 열량 = ${num(a.rer)} × ${a.factor.f} = <b>${num(a.der)}kcal</b></li><li>사료 = ${num(a.der)} ÷ ${P.KCAL_PER_100G} × 100 = <b>${a.grams}g</b> (하루 두 번이면 한 끼 ${a.perMeal2}g)</li></ol><p>실내에서만 지내 살이 찌는 편이면 더 낮은 계수 ×${b.factor.f}을 씁니다. 하루 ${num(b.der)}kcal, 사료 ${b.grams}g으로 ${a.grams - b.grams}g 줄어듭니다.</p></div>`) + section('사료 열량이 다르면', `${kg0}kg 중성화한 ${adult} · 하루 ${num(a.der)}kcal`, table(['봉지의 100g당 열량', '하루 사료', '한 끼 (2번)'], [330, 350, 370, 390, 410].map((k) => { const x = P.petFood(kind, kg0, 'neutered', k); return { cells: [`${k}kcal`, `${x.grams}g`, `${x.perMeal2}g`], cls: k === P.KCAL_PER_100G ? 'on' : '' }; })) + `<p class="sub" style="margin-top:8px">같은 열량을 채우는 데 드는 양이라, 열량이 높은 사료일수록 적게 줍니다. 봉지에 "대사에너지(ME) 3,700kcal/kg"처럼 적혀 있으면 10으로 나눈 370이 100g당 값입니다.</p>`); })()}

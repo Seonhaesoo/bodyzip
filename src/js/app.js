@@ -251,6 +251,16 @@
     sel.addEventListener('change', function () { Array.prototype.forEach.call(g.children, function (x, i) { var on = i === sel.selectedIndex; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); });
     sel.hidden = true; sel.parentNode.insertBefore(g, sel.nextSibling);
   });
+  /* 긴 표는 앞부분만 보이고 단추로 편다 (2026-12-27) — 글은 문서에 그대로 있다. 눈에 띄게 칠한 줄은 늘 보이게 */
+  [].forEach.call(document.querySelectorAll('main .tbl, .wrap .tbl, body .tbl'), function (t) {
+    if (t._cut || t.closest('form, details, [data-fc], [data-fr], [data-long], .gr-tbl')) return; t._cut = 1;
+    var rs = [].slice.call(t.querySelectorAll('tbody tr')), last = 0; rs.forEach(function (r, i) { if (r.classList.contains('on')) last = i + 1; });
+    var keep = Math.max(12, last + 2); if (rs.length < keep + 6) return;
+    rs.slice(keep).forEach(function (r) { r.classList.add('cut'); });
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tbl-more'; b.textContent = '더 보기 (' + (rs.length - keep) + '줄) ▾';
+    b.addEventListener('click', function () { rs.forEach(function (r) { r.classList.remove('cut'); }); b.remove(); });
+    t.parentNode.insertBefore(b, t.nextSibling);
+  });
   /* −/+ 버튼 — .stepper 안의 입력칸을 data-step 만큼 */
   Array.prototype.forEach.call(document.querySelectorAll('.stepper [data-step]'), function (b) {
     b.addEventListener('click', function () {
