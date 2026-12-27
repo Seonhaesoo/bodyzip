@@ -542,13 +542,15 @@ ${crumb([['/food/', '음식 칼로리'], [null, st.h]])}
 <h1 class="title">${st.h}</h1>
 <p class="meta">${L.length}가지 · ${st.more} · ${st.eat ? '식약처 외식 자료' : '제품에 적힌 영양 표시 기준'}</p>
 <div class="bk-t"><div><small>가장 높아요</small><b>${num(hi.kcal)}<i>kcal</i></b><span>${hi.name}</span></div><div><small>가장 낮아요</small><b>${num(lo.kcal)}<i>kcal</i></b><span>${lo.name}</span></div></div>
+<div class="segs bk-s" data-bks hidden role="group" aria-label="줄 세우기"><button type="button" class="on" aria-pressed="true" data-k="1" data-d="-1">칼로리 높은</button><button type="button" aria-pressed="false" data-k="1" data-d="1">칼로리 낮은</button><button type="button" aria-pressed="false" data-k="2" data-d="1">${st.kn} 적은</button></div>
 <div class="bk" data-long>${table(['이름', 'kcal', st.kn], brandRows(st))}</div>
 ${ad()}
-${section(`${st.kn}이 많은 다섯`, `하루 기준 ${num(DAY_VAL[st.key])}${st.ku}와 견주면`, `<div class="bk-b">${bars.map((x) => `<p><a href="${foodUrl(x.slug)}">${x.name}</a><i><u style="width:${Math.min(100, x.label[st.key] / DAY_VAL[st.key] * 100).toFixed(0)}%"></u></i><b>${Math.round(x.label[st.key] / DAY_VAL[st.key] * 100)}%</b></p>`).join('')}</div>`)}
+${section(`${st.kn}${st.key === 'sugar' ? '가' : '이'} 많은 다섯`, `하루 기준 ${num(DAY_VAL[st.key])}${st.ku}와 견주면`, `<div class="bk-b">${bars.map((x) => `<p><a href="${foodUrl(x.slug)}">${x.name}</a><i><u style="width:${Math.min(100, x.label[st.key] / DAY_VAL[st.key] * 100).toFixed(0)}%"></u></i><b>${Math.round(x.label[st.key] / DAY_VAL[st.key] * 100)}%</b></p>`).join('')}</div>`)}
+${L.length < 10 ? '' : section(`${st.kn}${st.key === 'sugar' ? '가' : '이'} 적은 다섯`, '낮은 것부터', `<div class="bk-b">${top.slice(-5).reverse().map((x) => `<p><a href="${foodUrl(x.slug)}">${x.name}</a><i><u style="width:${Math.min(100, x.label[st.key] / DAY_VAL[st.key] * 100).toFixed(0)}%"></u></i><b>${num(x.label[st.key])}${st.ku}</b></p>`).join('')}</div>`)}
 ${section('알아두면 좋은 것', null, `<ul class="c2-l">${st.tips.map((t) => `<li>${t}</li>`).join('')}</ul>`)}
 ${section('다른 순위', null, `<div class="tls">${BRAND_SETS.filter((x) => x !== st).map((x) => `<a class="tl" href="${x.url}"><span><b>${x.h}</b><small>${x.words}</small></span></a>`).join('')}<a class="tl" href="/today/"><span><b>오늘 먹은 것</b><small>담으면 더해 줘요</small></span></a></div>`)}
 <p class="note">${BRAND_SRC}에 ${st.eat ? '실린' : '제조사가 신고한'} 값을 한 ${st.g === 'cafe' ? '잔' : '개'} 양으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 값도 달라지니 ${st.eat ? '매장' : '봉지'}에 적힌 표시가 먼저입니다. 순위는 여기 모은 ${L.length}가지 안에서 매긴 것입니다.</p>`;
-    write(st.url, shell({ url: st.url, nav: 'food', og: 'food', modified: '2026-12-27', title: `${st.h} — ${st.words} ${L.length}가지 비교 (${st.kn} 포함)`, desc: `${L.slice(0, 3).map((x) => `${x.name} ${num(x.kcal)}kcal`).join(', ')} 순으로 높고 ${lo.name}이(가) ${num(lo.kcal)}kcal로 가장 낮습니다. ${L.length}가지의 칼로리와 ${st.kn}을 한눈에 견주어 보세요.`.replace(/(.)이\(가\)/g, (m, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 > 0 ? '이' : '가')), body, scripts: ['/js/today.js'] }));
+    write(st.url, shell({ url: st.url, nav: 'food', og: 'food', modified: '2026-12-27', title: `${st.h} — ${st.words} ${L.length}가지 비교 (${st.kn} 포함)`, desc: `${L.slice(0, 3).map((x) => `${x.name} ${num(x.kcal)}kcal`).join(', ')} 순으로 높고 ${lo.name}이(가) ${num(lo.kcal)}kcal로 가장 낮습니다. ${L.length}가지의 칼로리와 ${st.kn}${st.key === 'sugar' ? '를' : '을'} 한눈에 견주어 보세요.`.replace(/(.)이\(가\)/g, (m, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 > 0 ? '이' : '가')), body, scripts: ['/js/today.js'] }));
   }
 }
 /* 상표가 없는 예전 음식 쪽(라면 한 봉지, 햄버거…)에도 상표별 표를 붙인다 */

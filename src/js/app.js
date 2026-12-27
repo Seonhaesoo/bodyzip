@@ -315,3 +315,14 @@
     first = boxes.map(now); wideTiles();
   });
 })();
+/* 순위 화면: 칼로리·나트륨·당류로 줄 세우기 */
+(function () {
+  var bar = document.querySelector('[data-bks]'), tb = document.querySelector('.bk tbody'); if (!bar || !tb) return;
+  var bs = [].slice.call(bar.querySelectorAll('button')), val = function (r, k) { return parseFloat(r.cells[k].textContent.replace(/,/g, '')) || 0; };
+  bar.hidden = false;
+  bs.forEach(function (b) { b.addEventListener('click', function () {
+    var k = +b.getAttribute('data-k'), d = +b.getAttribute('data-d');
+    bs.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    [].slice.call(tb.rows).sort(function (p, q) { return (val(p, k) - val(q, k)) * d; }).forEach(function (r) { tb.appendChild(r); });
+  }); });
+})();
