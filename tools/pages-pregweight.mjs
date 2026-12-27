@@ -57,7 +57,7 @@ ${NOTE}`;
     const url = pcUrl(c.key), bmiTxt = c.range.replace('BMI ', '');
     const ex = [155, 160, 165, 170].map((h) => { const pre = Math.round(EX_BMI[c.key] * Math.pow(h / 100, 2)); return { h, pre, t: [r1(pre + c.total[0]), r1(pre + c.total[1])] }; });
     const e160 = ex[1];
-    const title = `임신 전 ${c.label}(${c.range}) 임신 체중 증가 — 출산까지 ${rg(c.total)}, 중기·후기 한 주 ${c.weekly[0]}~${c.weekly[1]}kg`;
+    const title = `임신 전 ${c.label}(${c.range})이면 — 출산까지 몸무게 ${rg(c.total)} 늘기`;
     const desc = `임신 전 BMI ${bmiTxt}(${c.label})이면 출산까지 ${rg(c.total)} 늘리기를 권합니다(미국 IOM 2009). 주차별 권장 범위 표, 키별 출산 무렵 몸무게 예시, 쌍둥이 기준 ${c.twins ? rg(c.twins) : '없음'}.`;
     const body = `
 ${crumb([['/due-date/', '임신'], ['/pregnancy/weight/', '체중 증가'], [null, `임신 전 ${c.label}`]])}

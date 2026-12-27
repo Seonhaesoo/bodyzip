@@ -213,6 +213,10 @@ function shell(o) {
   }
   const GA = GA_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>if(location.hostname.indexOf('localhost')<0&&location.hostname.indexOf('127.0.0.1')<0&&location.protocol!=='file:'&&!navigator.webdriver&&!/bot|crawl|spider|slurp|yeti|daumoa|bingpreview|headless|lighthouse|scrap|facebookexternalhit|compatible;|mediapartners|adsbot/i.test(navigator.userAgent)){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');}</script>\n` : '';
   const ADS = ADSENSE && !o.bare ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>\n` : '';
+  /* 검색 결과의 경로 표시 — 쪽 맨 위 「홈 › 운동 › 악력」 줄을 그대로 읽어 만든다 (2026-12-27) */
+  const cm = /<div class="crumb">([\s\S]*?)<\/div>/.exec(o.body || ''), cr = cm ? [...cm[1].matchAll(/<a href="([^"]+)">([^<]+)<\/a>|<span>([^<›]+)<\/span>/g)].map((m) => [m[1] ? m[1].replace(/#.*$/, '') : o.url, (m[2] || m[3]).trim()]) : [];
+  if (cr.length && cr[0][0] !== '/') cr.unshift(['/', '홈']);
+  const crumbLd = cr.length > 1 && o.url && !o.noindex ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: cr.map(([h, t], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: SITE + h })) } : null;
   const ld = o.ld || { '@context': 'https://schema.org', '@type': 'WebPage', name: o.title, description: o.desc, url: SITE + o.url, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: '바디집', url: SITE } };
   if (o.modified) { ld.dateModified = o.modified; MODIFIED.set(o.url, o.modified); }
   const on = (k) => o.nav === k ? ' class="on"' : '';
@@ -234,7 +238,7 @@ ${o.noindex === 'google' ? '<meta name="robots" content="max-image-preview:large
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="(min-width: 768px)">
 <link rel="stylesheet" href="/css/style.css">
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script type="application/ld+json">${JSON.stringify(ld)}</script>${crumbLd ? `\n<script type="application/ld+json">${JSON.stringify(crumbLd)}</script>` : ''}
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.desc)}">
 <meta property="og:type" content="website">
