@@ -36,28 +36,19 @@ export function buildCheckup(ctx) {
   const LIPID_LINK = section('지질 검사 네 가지', null, '<p class="sub">총콜레스테롤·LDL·HDL·중성지방은 함께 봐야 합니다. 네 가지 기준을 한 표로 보려면 <a href="/cholesterol/">총콜레스테롤 페이지</a>를 보세요.</p>');
 
   /* ---------- 종합 해석기 ---------- */
-  const form = `<form class="quick live" data-live="checkup" style="margin-top:14px">
-<div class="live-head"><b>검진 결과지 그대로 넣기</b><span>아는 것만 넣어도 됩니다</span></div>
-<div class="ye-grid">
-<label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label>
-<label class="ye-f"><span>수축기 혈압</span><input data-k="sys" type="text" inputmode="numeric" placeholder="120"></label>
-<label class="ye-f"><span>이완기 혈압</span><input data-k="dia" type="text" inputmode="numeric" placeholder="80"></label>
-<label class="ye-f"><span>공복혈당</span><input data-k="glucose" type="text" inputmode="numeric" placeholder="95"></label>
-<label class="ye-f"><span>당화혈색소 (%)</span><input data-k="hba1c" type="text" inputmode="decimal" placeholder="5.5"></label>
-<label class="ye-f"><span>총콜레스테롤</span><input data-k="total" type="text" inputmode="numeric" placeholder="190"></label>
-<label class="ye-f"><span>HDL</span><input data-k="hdl" type="text" inputmode="numeric" placeholder="55"></label>
-<label class="ye-f"><span>LDL</span><input data-k="ldl" type="text" inputmode="numeric" placeholder="110"></label>
-<label class="ye-f"><span>중성지방</span><input data-k="tg" type="text" inputmode="numeric" placeholder="130"></label>
-<label class="ye-f"><span>AST</span><input data-k="ast" type="text" inputmode="numeric" placeholder="25"></label>
-<label class="ye-f"><span>ALT</span><input data-k="alt" type="text" inputmode="numeric" placeholder="22"></label>
-<label class="ye-f"><span>감마지티피</span><input data-k="ggt" type="text" inputmode="numeric" placeholder="30"></label>
-<label class="ye-f"><span>요산</span><input data-k="uric" type="text" inputmode="decimal" placeholder="5.5"></label>
-</div>
-<p class="sub" style="margin-top:10px" data-out="summary"></p>
-<div class="tbl"><table><thead><tr><th>항목</th><th>내 수치</th><th>판정</th></tr></thead><tbody data-out="rows"></tbody></table></div>
-<p class="cal-how">입력값은 이 기기 안에서만 계산되며 어디에도 저장·전송되지 않습니다.</p>
+  const ckIn = (k, name, ph, mode = 'numeric') => `<label class="ye-f"><span>${name}</span><input data-k="${k}" type="text" inputmode="${mode}" placeholder="${ph}" autocomplete="off"></label>`;
+  const ckGrp = (name, inputs) => `<fieldset class="ckg"><legend>${name}</legend><div class="ye-grid g2">${inputs.join('')}</div></fieldset>`;
+  const form = `<form class="quick live calc c2" data-live="checkup" style="margin-top:14px">
+<select data-k="sex" data-seg aria-label="성별"><option value="m">남자</option><option value="f">여자</option></select>
+${ckGrp('혈압', [ckIn('sys', '위 (수축기)', '120'), ckIn('dia', '아래 (이완기)', '80')])}
+${ckGrp('혈당', [ckIn('glucose', '공복혈당', '95'), ckIn('hba1c', '당화혈색소 (%)', '5.5', 'decimal')])}
+${ckGrp('콜레스테롤', [ckIn('total', '총콜레스테롤', '190'), ckIn('ldl', 'LDL', '110'), ckIn('hdl', 'HDL', '55'), ckIn('tg', '중성지방', '130')])}
+${ckGrp('간', [ckIn('ast', 'AST', '25'), ckIn('alt', 'ALT', '22'), ckIn('ggt', '감마지티피', '30')])}
+${ckGrp('빈혈·신장·요산', [ckIn('hb', '혈색소', '14', 'decimal'), ckIn('gfr', '신사구체여과율', '90'), ckIn('uric', '요산', '5.5', 'decimal')])}
+<div data-out="rows" aria-live="polite">${C.summaryHtml({}, 'm')}</div>
+<p class="cal-how">넣은 값은 이 기기 안에서만 계산하고, 저장하거나 보내지 않아요.</p>
 </form>`;
-  write('/checkup/', shell({ url: '/checkup/', og: 'checkup', modified: '2026-12-26', title: '2027년 건강검진 대상자 확인 · 결과 해석 — 태어난 해로 보는 암검진까지', desc: '태어난 해를 넣으면 2027년 국가건강검진 대상인지, 위·대장·간·유방·자궁경부·폐암 검진 가운데 무엇을 받는지 바로 나옵니다. 결과지의 혈압·혈당·콜레스테롤·간수치도 넣으면 정상·경계·이상을 알려 드립니다.', nav: 'checkup', scripts: ['/js/engine.js', '/js/live.js', '/js/season.js'], body: `
+  write('/checkup/', shell({ url: '/checkup/', og: 'checkup', modified: '2026-12-27', title: '2027년 건강검진 대상자 확인 · 결과 해석 — 태어난 해로 보는 암검진까지', desc: '태어난 해를 넣으면 2027년 국가건강검진 대상인지, 위·대장·간·유방·자궁경부·폐암 검진 가운데 무엇을 받는지 바로 나옵니다. 결과지의 혈압·혈당·콜레스테롤·간수치도 넣으면 정상·경계·이상을 알려 드립니다.', nav: 'checkup', scripts: ['/js/engine.js', '/js/live.js', '/js/season.js'], body: `
 ${crumb([['/', '홈'], [null, '건강검진']])}
 <h1 class="title">2027년 건강검진 대상자 확인 · 결과 해석</h1>
 <div class="ck-go"><a href="#target">나도 대상일까</a><a href="#result">결과지 숫자 읽기</a></div>
@@ -72,7 +63,7 @@ ${lead('검진 결과지에는 숫자와 참고치만 적혀 있어 "그래서 �
 ${section('항목별로 자세히', null, list([
   { href: '/bp/120-80/', title: '혈압', sub: '정상 120/80 미만 · 고혈압 140/90 이상' },
   { href: '/glucose/100/', title: '공복혈당', sub: '정상 100 미만 · 당뇨 126 이상' },
-  { href: '/checkup/', title: '당화혈색소 (HbA1c)', sub: '정상 5.7% 미만 · 당뇨 6.5% 이상 · 위 해석기에서' },
+  { href: '/a1c/', title: '당화혈색소 (HbA1c)', sub: '정상 5.7% 미만 · 당뇨 6.5% 이상' },
   { href: '/cholesterol/200/', title: '총콜레스테롤', sub: '적정 200 미만' },
   { href: '/ldl/130/', title: 'LDL 콜레스테롤', sub: '적정 100 미만' },
   { href: '/hdl/50/', title: 'HDL 콜레스테롤', sub: '40 미만이면 위험' },

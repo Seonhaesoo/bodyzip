@@ -113,7 +113,10 @@ export const CHECK_ITEMS = [
   { key: 'ggt', label: '감마지티피', unit: 'IU/L' },
   { key: 'uric', label: '요산', unit: 'mg/dL' },
 ];
-const BAD = { crisis: 3, stage2: 3, severe: 3, veryhigh: 3, dm: 3, stage1: 2, moderate: 2, high: 2, pre: 1, border: 1, mild: 1, low: 1 };
+const BAD = { attention: 1, crisis: 3, stage2: 3, severe: 3, veryhigh: 3, dm: 3, stage1: 2, moderate: 2, high: 2, pre: 1, border: 1, mild: 1, low: 1 };
+/* 결과지에 늘 있는 두 칸 (2026-12-27) — 혈색소는 남 13·여 12 미만이면 빈혈 의심, 신사구체여과율은 60 이상이 정상(건강검진 판정 기준) */
+export const hemoglobin = (v, sex = 'm') => v < (sex === 'f' ? 12 : 13) ? { key: 'high', label: '빈혈 의심', note: `${sex === 'f' ? '여자는 12' : '남자는 13'}g/dL보다 낮아요. 까닭을 찾는 검사를 받아 보세요.` } : { key: 'ok', label: '빈혈 아님', note: '' };
+export const kidney = (v) => v < 60 ? { key: 'high', label: '신장 기능 낮음', note: '60보다 낮아요. 석 달 넘게 이어지면 만성콩팥병일 수 있으니 병원에서 다시 재세요.' } : { key: 'ok', label: '정상', note: '' };
 export function summary(v, sex = 'm') {
   const rows = [];
   if (v.sys && v.dia) { const r = bloodPressure(v.sys, v.dia); rows.push({ name: '혈압', value: `${v.sys}/${v.dia}`, unit: 'mmHg', ...r }); }
@@ -126,6 +129,19 @@ export function summary(v, sex = 'm') {
   if (v.ast || v.alt) { const r = liver(v.ast || 0, v.alt || 0); rows.push({ name: '간수치 (AST/ALT)', value: `${v.ast || '—'}/${v.alt || '—'}`, unit: 'IU/L', ...r }); }
   if (v.ggt) rows.push({ name: '감마지티피', value: v.ggt, unit: 'IU/L', ...ggt(v.ggt, sex) });
   if (v.uric) rows.push({ name: '요산', value: v.uric, unit: 'mg/dL', ...uric(v.uric, sex) });
+  if (v.hb) rows.push({ name: '혈색소', value: v.hb, unit: 'g/dL', ...hemoglobin(v.hb, sex) });
+  if (v.gfr) rows.push({ name: '신사구체여과율', value: v.gfr, unit: '', ...kidney(v.gfr) });
+  /* 감마지티피·요산이 기준보다 낮은 것은 걱정할 일이 아니라 세지 않는다 */
+  rows.forEach((r) => { if (r.key === 'low' && (r.name === '요산' || r.name === '감마지티피')) r.key = 'ok'; r.bad = BAD[r.key] || 0; });
   const worst = rows.reduce((a, r) => Math.max(a, BAD[r.key] || 0), 0);
   return { rows, worst, text: worst === 0 && rows.some((r) => r.key === 'ask') ? '혈압 두 칸을 다시 확인해 주세요' : worst >= 3 ? '진료가 필요한 수치가 있습니다' : worst === 2 ? '한 번 더 확인이 필요한 수치가 있습니다' : worst === 1 ? '관리가 필요한 구간이 있습니다' : rows.length ? '모두 정상 범위입니다' : '수치를 넣어 주세요' };
+}
+/* 결과지 해석 답 (2026-12-27) — 챙길 것부터 카드로, 괜찮은 것은 한 줄로. 빌드와 화면이 같은 것을 그린다 */
+const CK_URL = { 혈압: '/bp/', 공복혈당: '/glucose/', 당화혈색소: '/a1c/', 총콜레스테롤: '/cholesterol/', HDL: '/hdl/', LDL: '/ldl/', 중성지방: '/triglyceride/', '간수치 (AST/ALT)': '/liver/', 감마지티피: '/liver/', 요산: '/uric/', 혈색소: '/anemia/', 신사구체여과율: '/egfr/' };
+export function summaryHtml(v, sex = 'm') {
+  const r = summary(v, sex); if (!r.rows.length) return '<p class="c2-bad">결과지에서 아는 숫자만 넣어 보세요. 바로 풀어 드려요.</p>';
+  const ask = r.rows.filter((x) => x.key === 'ask'), care = r.rows.filter((x) => x.bad).sort((a, b) => b.bad - a.bad), fine = r.rows.filter((x) => !x.bad && x.key !== 'ask');
+  const card = (x) => `<a class="ckr b${x.bad}" href="${CK_URL[x.name]}"><span><b>${x.name}</b><em>${x.value}<small>${x.unit}</small></em></span><strong>${x.label}</strong><p>${x.note}</p></a>`;
+  const big = care.length ? `${care.length}가지를 챙기세요` : ask.length ? '혈압 칸을 다시 봐 주세요' : '모두 괜찮아요', sub = r.worst >= 3 ? '병원에 가야 하는 수치가 있어요.' : r.worst === 2 ? '병원에서 다시 확인해 볼 수치가 있어요.' : r.worst === 1 ? '생활 습관을 조금 바꾸면 좋아질 수 있어요.' : ask.length ? '위 혈압이 아래 혈압보다 커야 해요.' : `넣은 ${fine.length}가지가 모두 기준 안이에요.`;
+  return `<div class="res${r.worst > 1 ? ' warn' : ''}"><small>${r.rows.length}가지를 봤어요</small><div class="res-big"><b>${big}</b></div><p>${sub}</p></div>${care.length ? `<div class="ckrs">${care.map(card).join('')}</div>` : ''}${fine.length ? `<div class="ckf"><b>괜찮은 것</b>${fine.map((x) => `<a href="${CK_URL[x.name]}">${x.name.split(' (')[0]} <i>${x.value}</i></a>`).join('')}</div>` : ''}`;
 }

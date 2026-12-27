@@ -527,14 +527,9 @@
   /* 검진 종합 */
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="checkup"]'), function (box) {
     bind(box, function () {
-      var v = {}, keys = ['sys', 'dia', 'glucose', 'hba1c', 'total', 'hdl', 'ldl', 'tg', 'ast', 'alt', 'ggt', 'uric'];
+      var v = {}, keys = ['sys', 'dia', 'glucose', 'hba1c', 'total', 'hdl', 'ldl', 'tg', 'ast', 'alt', 'ggt', 'uric', 'hb', 'gfr'];
       keys.forEach(function (k) { var x = val(box, k); if (x) v[k] = x; });
-      var r = M.summary(v, sel(box, 'sex') || 'm');
-      out(box, 'summary', r.text);
-      var tb = box.querySelector('[data-out="rows"]');
-      if (tb) tb.innerHTML = r.rows.length ? r.rows.map(function (x) {
-        return '<tr><td>' + x.name + '</td><td>' + x.value + '<small>' + x.unit + '</small></td><td>' + x.label + '<small>' + x.note + '</small></td></tr>';
-      }).join('') : '<tr><td colspan="3">수치를 넣으면 여기에 판정이 나옵니다</td></tr>';
+      box.querySelector('[data-out="rows"]').innerHTML = M.summaryHtml(v, sel(box, 'sex') || 'm');
     });
   });
 

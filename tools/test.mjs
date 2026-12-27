@@ -426,6 +426,7 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   { const r = C.CALCS.avg.run({ sex: 'm', age: '30', h: 172, w: 70 }), t = JSON.stringify(r); ok(r.big.startsWith('174.6cm<br>79.8kg') && t.includes('2.6cm 작아요') && t.includes('9.8kg 가벼워요') && !C.CALCS.avg.run({ sex: 'f', age: '80', h: NaN, w: NaN }).bad, '평균 키 — 30대 남자 174.6cm·79.8kg', r.big); }
   { const B = (item, val, sex) => C.CALCS.cbc.run({ item, val, sex: sex || 'm' }); ok(B('wbc', 6.5).big === '범위 안이에요' && B('wbc', 12000).big === '높아요' && B('plt', 120).big === '낮아요' && B('plt', 250000).tone === 'ok' && B('hct', 40).big === '낮아요' && B('hct', 40, 'f').big === '범위 안이에요' && B('na', 145).tone === 'ok' && B('neu', 120).bad && B('k', NaN).big === '3.5~5.5' && B('eos', 0).tone === 'ok' && C.readVals('cbc', () => '250,000').val === 250000, '혈액검사 — 천 단위·남녀·경계·빈칸'); }
   { const F = (x) => C.CALCS.ftnd.run(Object.fromEntries(x.map((n, i) => ['q' + (i + 1), String(n)]))); ok(F([3, 1, 1, 3, 1, 1]).cap.startsWith('10점') && F([3, 1, 1, 2, 0, 0]).tone === 'warn' && F([3, 1, 1, 1, 0, 0]).sub.startsWith('6점') && F([2, 0, 0, 1, 0, 0]).big === '의존도가 낮아요' && F([1, 0]).wait, '니코틴 의존도 점수'); }
+  { const S = (v, x) => CK.summary(v, x), H = CK.summaryHtml({ sys: 135, dia: 86, glucose: 130, total: 180 }); ok(S({ sys: 125, dia: 75 }).worst === 1 && S({ uric: 2 }).worst === 0 && S({ ggt: 5 }).worst === 0 && S({ hdl: 35 }).worst === 1 && S({ hb: 12.5 }).worst === 2 && S({ hb: 12.5 }, 'f').worst === 0 && S({ gfr: 59 }).worst === 2 && S({ gfr: 60 }).worst === 0 && H.includes('2가지를 챙기세요') && H.indexOf('공복혈당') < H.indexOf('>혈압<') && H.includes('/cholesterol/') && CK.summaryHtml({}).includes('c2-bad'), '검진 결과지 — 챙길 것부터, 낮은 요산은 세지 않기'); }
   { const G = (v) => C.CALCS.grip.run(v), S = (v) => C.CALCS.shuttle.run(v), g = G({ sex: 'm', age: 35, w: 70, g: 38 });
     ok(g.big === '개선' && g.sub.includes('3.3kg') && G({ sex: 'm', age: 35, w: 70, g: 41.3 }).big === '건강' && G({ sex: 'm', age: 35, w: 70, g: 41.2 }).big !== '건강', '악력 — 35세 남 70kg 은 41.3kg 부터 건강');
     ok(G({ sex: 'f', age: 75, w: NaN, g: 14.9 }).big === '위험' && G({ sex: 'f', age: 75, w: NaN, g: 19 }).big === '건강' && G({ sex: 'm', age: 12, w: 40, g: 20 }).bad, '악력 — 75세 여, 12세는 기준 없음');
@@ -434,6 +435,12 @@ ok(FV.feverDose('dexi', 60, 144).mg[1] === 300 && FV.feverDose('dexi', 60, 144).
   const { TOOLS } = await import('./tools-list.mjs'), { PAGES } = await import('./pages-calc2.mjs');
   ok(PAGES.every((p) => TOOLS.some((t) => t.url === p.url)) && new Set(TOOLS.map((t) => t.url)).size === TOOLS.length, '새 계산기는 모두 목록에 있고 주소가 겹치지 않는다');
 }
+
+/* 화면 코드(live.js)가 부르는 엔진 함수가 묶음(engine.js)에 다 들어 있는지 — 빠지면 칸을 바꿔도 답이 안 나온다 (2026-12-27 검진 결과지에서 겪음) */
+{ const { makeBundle } = await import('./bundle.mjs'), { readFileSync } = await import('node:fs'), w = {};
+  new Function('window', makeBundle())(w);
+  const src = readFileSync(new URL('../src/js/live.js', import.meta.url), 'utf8'), used = [...new Set([...src.matchAll(/\bM\.([A-Za-z_]\w*)/g)].map((m) => m[1]))], miss = used.filter((k) => !(k in w.Bodyzip) && !new RegExp('!M\\.' + k + '\\b|M\\.' + k + ' &&').test(src));
+  ok(used.length > 30 && !miss.length, '화면 코드가 쓰는 함수가 묶음에 다 있다', miss.join(', ')); }
 
 console.log(`test: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);
