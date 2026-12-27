@@ -15,7 +15,7 @@
       var kc = +btn.getAttribute('data-kcal'); if (!isFinite(kc)) return;
       d.items.push({ n: btn.getAttribute('data-name'), k: kc, s: btn.getAttribute('data-add') });
       save(d);
-      var t = btn.textContent; btn.textContent = '담았어요 (' + d.items.length + '개)';
+      var t = btn.textContent; btn.textContent = btn.className === 'ff-a' ? '✓' : '담았어요 (' + d.items.length + '개)'; if (btn.className === 'ff-a') { var l = document.querySelector('.ff-s a'); if (l) l.textContent = '오늘 먹은 것 ' + d.items.length + '개 보기 →'; }
       setTimeout(function () { btn.textContent = t; }, 1600);
     });
   });

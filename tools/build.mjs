@@ -365,8 +365,8 @@ function bmiIndex() {
   const rows = HEIGHTS.filter((h) => h % 5 === 0).map((h) => { const r = B.normalRange(h); return { cells: [`<a href="${bmiUrl(h)}">${h}cm</a>`, `${r.min}~${r.max}`, String(B.standardWeight(h, 'm')), String(B.standardWeight(h, 'f'))] }; });
   const body = `
 ${crumb([['/', '홈'], [null, 'BMI']])}
-<h1 class="title">BMI 계산표 — 키별 정상 체중과 표준체중</h1>
-<p class="meta">대한비만학회 2022 기준 · 키 140~200cm · 몸무게 ${WMIN}~${WMAX}kg</p>
+<h1 class="title">BMI 계산기</h1>
+<p class="meta">키와 몸무게만 넣으면 정상 체중까지 · 대한비만학회 기준</p>
 <form class="quick" data-quick="hw" data-bmi data-hr="${HEIGHTS[0]}-${HEIGHTS[HEIGHTS.length - 1]}" data-wr="${WMIN}-${WMAX}"><label>키와 몸무게로 바로 찾기</label><div class="quick-row"><div class="quick-in"><input name="h" type="text" inputmode="numeric" placeholder="170"><span>cm</span></div><div class="quick-in"><input name="w" type="text" inputmode="decimal" placeholder="65"><span>kg</span></div><button class="btn" type="submit">자세히</button></div><p class="due-msg" data-out="msg" aria-live="polite" hidden></p>
 ${BMI_RES}${KEEP}</form>
 ${lead('BMI(체질량지수)는 몸무게(kg)를 키(m)의 제곱으로 나눈 값입니다. 한국 기준으로 18.5 미만은 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25 이상 비만입니다. 키를 누르면 몸무게별 BMI 표와 나이별 기초대사량이 나옵니다.')}
@@ -389,7 +389,7 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>어린이·청소년도 같은 기준인가요?</b> 아닙니다. 만 18세 이하는 성별·나이별 성장도표의 백분위수(95 이상 비만)를 씁니다. 이 표는 성인 기준입니다.</p>
 </div>`)}
 ${NOTE_BMI}`;
-  write('/bmi/', shell({ url: '/bmi/', title: `BMI 계산표 — 키별 정상 체중·표준체중과 몸무게별 판정 (${YEAR})`, desc: '키 140~200cm의 정상 체중 범위와 표준체중, 몸무게별 BMI 판정을 대한비만학회 기준으로 정리했습니다. 키와 몸무게만 넣으면 바로 나옵니다.', body, nav: 'bmi', modified: '2026-12-26', scripts: ['/js/remember.js', '/js/bmi.js'] }));
+  write('/bmi/', shell({ url: '/bmi/', title: `BMI 계산기 · 계산표 — 키별 정상 체중·표준체중 (${YEAR})`, desc: '키 140~200cm의 정상 체중 범위와 표준체중, 몸무게별 BMI 판정을 대한비만학회 기준으로 정리했습니다. 키와 몸무게만 넣으면 바로 나옵니다.', body, nav: 'bmi', modified: '2026-12-27', scripts: ['/js/remember.js', '/js/bmi.js'] }));
 }
 
 /* ---------- 기초대사량 · 체지방 (그 자리 계산) ---------- */
@@ -398,7 +398,7 @@ const KEEP = `<div class="ye-checks"><label><input type="checkbox" data-keep><b 
 /* 아기 쪽(/baby/formula/ · /baby/percentile/)은 어른 값과 섞이지 않게 따로 둔다 — src/js/baby-keep.js */
 const BABY_KEEP = (to) => `<div class="ye-checks"><label><input type="checkbox" data-baby-keep><b style="font-weight:inherit">넣은 값 기억하기 · <small>이 기기에만 두고 ${to}에도 채워 드려요. 체크를 풀면 지워요</small></b></label></div><p class="sub" data-kept hidden></p>`;
 function bmrPage() {
-  const rows = [['m', 170, 65], ['m', 175, 75], ['m', 180, 80], ['f', 155, 50], ['f', 160, 55], ['f', 165, 60]].map(([s, h, w]) => { const b = B.bmr(s, h, w, 30); return { cells: [`${s === 'm' ? '남' : '여'} ${h}cm ${w}kg`, num(b), num(B.tdee(b, 'sedentary')), num(B.tdee(b, 'light')), num(B.tdee(b, 'moderate'))] }; });
+  const rows = [['m', 170, 65], ['m', 175, 75], ['m', 180, 80], ['f', 155, 50], ['f', 160, 55], ['f', 165, 60]].map(([s, h, w]) => { const b = B.bmr(s, h, w, 30); return { cells: [`${s === 'm' ? '남' : '여'} ${h}·${w}kg`, num(b), num(B.tdee(b, 'sedentary')), num(B.tdee(b, 'light')), num(B.tdee(b, 'moderate'))] }; });
   const body = `
 ${crumb([['/', '홈'], [null, '기초대사량']])}
 <h1 class="title">기초대사량 계산기</h1>
@@ -417,7 +417,7 @@ ${crumb([['/', '홈'], [null, '기초대사량']])}
 ${KEEP}
 </form>
 ${lead('기초대사량(BMR)은 아무것도 하지 않고 누워만 있어도 몸이 쓰는 에너지입니다. 여기에 활동량 계수를 곱한 것이 하루 필요 칼로리(TDEE)이고, 이보다 적게 먹으면 빠지고 많이 먹으면 늘어납니다. 하루 500kcal을 줄이면 한 주에 약 0.5kg이 빠집니다.')}
-${section('예시', '30세 · kcal', table(['조건', '기초대사량', '거의 안 움직임', '가벼운 활동', '보통 활동'], rows))}
+${section('예시', '30세 · kcal', table(['조건', '기초대사량', '안 움직임', '가볍게', '보통'], rows))}
 ${ad()}
 ${section('활동량 계수', null, table(['활동량', '계수', '기준'], B.ACTIVITY.map((a) => ({ cells: [a.label.split(' (')[0], String(a.f), a.label.includes('(') ? a.label.split('(')[1].replace(')', '') : ''] }))))}
 ${section('알아두면 좋은 것', null, `<div class="doc">
@@ -463,40 +463,49 @@ ${section('이어서 계산하기', null, list([{ href: '/bmr/', title: '기초�
 
 /* ---------- 음식 칼로리 ---------- */
 const BURN_EX = ['walking', 'brisk-walking', 'running-8', 'cycling', 'swimming', 'stairs'];
+/* 먹은 양 바꾸기 (2026-12-27) — 1인분에 g·ml 가 적힌 음식은 무게로도 넣는다 */
+function eatForm(f) {
+  const m = /(\d+(?:\.\d+)?)\s*(g|ml)/i.exec(f.serving), g = m ? +m[1] : 0, u = m ? m[2] : '', st = g >= 200 ? 50 : 10;
+  const step = (k, v, by, name) => `<div class="ye-f"><span>${name}</span><div class="stepper"><button type="button" data-step="-${by}" aria-label="${name} 줄이기">−</button><input data-k="${k}" type="text" inputmode="decimal" value="${v}" aria-label="${name}" autocomplete="off"><button type="button" data-step="${by}" aria-label="${name} 늘리기">+</button></div></div>`;
+  return `<form class="quick live calc c2" data-eat data-kcal="${f.kcal}" data-g="${g}" data-u="${u}" data-name="${esc(f.name)}"><div class="ye-grid g2">${step('n', 1, 0.5, `몇 인분 (${f.serving.length > 7 ? '적힌 양 = 1' : f.serving + ' = 1'})`)}${g ? step('g', g, st, `무게로 (${u})`) : ''}</div><div class="res" aria-live="polite"><small>내가 먹은 칼로리</small><div class="res-big"><b data-out="k">${num(f.kcal)}</b><span class="unit">kcal</span></div><p data-out="s">밥 ${K.bowls(f.kcal)}공기 · 60kg이 걸으면 ${K.minutesFor(f.kcal, 3, 60)}분</p></div></form>`;
+}
 function foodPage(f) {
   const url = foodUrl(f.slug);
   const same = FOODS.filter((x) => x.cat === f.cat && x.slug !== f.slug).slice(0, 8);
   const tiny = f.kcal < 30;
   const title = tiny ? `${f.name} 칼로리 — ${num(f.kcal)}kcal (${f.serving}) · 칼로리가 거의 없는 음식` : `${f.name} 칼로리 — ${num(f.kcal)}kcal (${f.serving}) · 밥 ${K.bowls(f.kcal)}공기 · 태우려면 걷기 ${K.minutesFor(f.kcal, EX.walking.met, 60)}분`;
   const desc = tiny ? `${f.name}(${f.serving}): 약 ${num(f.kcal)}kcal로 칼로리가 거의 없습니다. 같은 종류 음식과 비교.` : `${f.name}(${f.serving}): 약 ${num(f.kcal)}kcal, 밥 ${K.bowls(f.kcal)}공기와 같습니다.${f.per100 ? ` 100g당 ${num(f.per100)}kcal.` : ''} 60kg 기준 걷기 ${K.minutesFor(f.kcal, EX.walking.met, 60)}분, 달리기 ${K.minutesFor(f.kcal, EX['running-8'].met, 60)}분이면 태웁니다. 같은 종류 음식과 비교.`;
-  const burnRows = BURN_EX.map((s) => ({ cells: [EX[s].name].concat([50, 60, 70, 80].map((kg) => `${K.minutesFor(f.kcal, EX[s].met, kg)}분`)) }));
+  const burnRows = BURN_EX.map((s) => ({ cells: [EX[s].short].concat([50, 60, 70, 80].map((kg) => `${K.minutesFor(f.kcal, EX[s].met, kg)}분`)) }));
   const body = `
 ${crumb([['/food/', '음식 칼로리'], [null, f.name]])}
 <h1 class="title">${f.name} 칼로리</h1>
 <p class="meta">${f.serving} 기준 · ${f.cat} · 식약처 식품영양성분 DB 대략값</p>
 ${lead(tiny ? `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>로 칼로리가 거의 없어 밥 공기·운동 환산이 의미 없습니다. 설탕·시럽·크림이 들어가면 얘기가 달라지니 같은 종류의 다른 음식과 비교해 보세요.` : `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>입니다. 밥 한 공기(300kcal)의 ${K.bowls(f.kcal)}배이고, 성인 하루 필요 칼로리(약 2,000kcal)의 ${pct(f.kcal / 2000, 0)}입니다. 60kg인 사람이 걷기로 태우려면 ${K.minutesFor(f.kcal, EX.walking.met, 60)}분, 달리기로는 ${K.minutesFor(f.kcal, EX['running-8'].met, 60)}분이 걸립니다.`)}
 ${hero({ label: `${f.name} (${f.serving})`, value: num(f.kcal), unit: 'kcal', sub: tiny ? '칼로리가 거의 없는 음식' : `밥 ${K.bowls(f.kcal)}공기 · 하루 2,000kcal의 ${pct(f.kcal / 2000, 0)}${f.per100 ? ` · 100g당 ${num(f.per100)}kcal` : ''}`, bars: [Math.min(1, f.kcal / 2000)], legendL: '0', legendR: '하루 2,000kcal' })}
+${tiny ? '' : eatForm(f)}
 <div class="btn-row"><button type="button" class="btn btn-share" data-add="${f.slug}" data-name="${f.name}" data-kcal="${f.kcal}">오늘 먹은 것에 담기</button><a class="btn" href="/today/">오늘 담은 것 보기 →</a></div>
 ${tiny ? '' : section('태우려면', '몸무게별 · 분', table(['운동', '50kg', '60kg', '70kg', '80kg'], burnRows))}
 ${ad()}
 ${same.length ? section(`다른 ${f.cat}`, 'kcal', chips(same.map((x) => ({ label: x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name, value: num(x.kcal), href: foodUrl(x.slug) })))) : ''}
 ${section('이어서 계산하기', null, list((SEOLLAL_SLUGS.has(f.slug) ? [{ href: '/food/seollal/', title: '설 음식 칼로리 한눈에', sub: '떡국·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat(CHUSEOK_SLUGS.has(f.slug) ? [{ href: '/food/chuseok/', title: '추석 음식 칼로리 한눈에', sub: '송편·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat([{ href: '/bmr/', title: '내 하루 필요 칼로리', sub: '이 음식이 하루의 몇 %인지' }, { href: '/exercise/', title: '운동 소모 칼로리표', sub: '몸무게·시간별' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별' }])))}
 <p class="note">${FOODS_ASOF} 기준 대략값입니다. 식당·브랜드·조리법·양에 따라 ±20% 이상 차이 날 수 있으니 정확한 값은 제품 영양성분표를 보세요. <a href="/method/">계산 기준 보기</a></p>`;
-  write(url, shell({ url, title, desc, body, nav: 'food', scripts: ['/js/today.js'] }));
+  write(url, shell({ url, title, desc, body, nav: 'food', scripts: ['/js/food.js', '/js/today.js'] }));
 }
 
 function foodIndex() {
   const body = `
 ${crumb([['/', '홈'], [null, '음식 칼로리']])}
 <h1 class="title">음식 칼로리 사전</h1>
-<p class="meta">${FOODS.length}가지 · 1인분 기준 · 밥 공기 환산과 태우는 데 걸리는 시간</p>
-<form class="quick" data-quick="smart"><label>음식 이름으로 찾기</label><div class="quick-row"><div class="quick-in"><input type="text" placeholder="치킨, 라면, 아메리카노…" autocomplete="off"></div><button class="btn" type="submit">찾기</button></div><div class="quick-hint" data-hint>예: 치킨 칼로리</div></form>
-${lead('자주 먹는 음식의 칼로리를 1인분 기준으로 모았습니다. 숫자보다 "밥 몇 공기"와 "걸어서 몇 분"으로 보면 감이 옵니다. 치킨 한 마리는 밥 6공기가 넘고, 아메리카노는 거의 0입니다.')}
+<p class="meta">${FOODS.length}가지 · 1인분 기준 · +를 누르면 오늘 먹은 것에 담겨요</p>
+<form class="quick ff" data-ff><label for="ff">음식 이름</label><div class="quick-in"><input id="ff" type="search" placeholder="치킨, 라면, 커피" autocomplete="off" enterkeyhint="search"></div>
+<div class="ff-c" role="group" aria-label="갈래">${FOOD_CATS.map((c) => `<button type="button" data-c="${c}" aria-pressed="false">${c}</button>`).join('')}</div>
+<div class="ff-c ff-s" role="group" aria-label="줄 세우기"><button type="button" data-s="lo" aria-pressed="false">칼로리 낮은 순</button><button type="button" data-s="hi" aria-pressed="false">칼로리 높은 순</button><a href="/today/">오늘 먹은 것 보기 →</a></div></form>
+<section class="section" data-fr hidden aria-live="polite"><h2></h2><div class="tbl ff-t"><table><thead><tr><th>음식</th><th>kcal</th><th>밥 공기</th><th>담기</th></tr></thead><tbody></tbody></table></div></section>
 ${list([{ href: '/food/seollal/', title: '설 음식 칼로리', sub: '떡국·전·갈비찜 한 상을 접시에 담아 합계와 걷기 시간까지' }, { href: '/food/chuseok/', title: '추석 음식 칼로리', sub: '송편·전·갈비찜 한 상을 접시에 담아 합계와 걷기 시간까지' }])}
-${FOOD_CATS.map((c) => { const items = FOODS.filter((f) => f.cat === c); return items.length ? section(c, null, table(['음식', '1인분', 'kcal', '밥 공기'], items.map((f) => ({ cells: [`<a href="${foodUrl(f.slug)}">${f.name}</a>`, f.serving, num(f.kcal), String(K.bowls(f.kcal))] })))) : ''; }).join('\n')}
+${FOOD_CATS.map((c) => { const items = FOODS.filter((f) => f.cat === c); return items.length ? `<section class="section" data-fc="${c}"><h2>${c}</h2><div class="tbl ff-t"><table><thead><tr><th>음식</th><th>kcal</th><th>밥 공기</th><th>담기</th></tr></thead><tbody>${items.map((f) => `<tr data-n="${esc([f.name, c, ...(FOOD_ALIAS[f.slug] || [])].join(' ').toLowerCase().replace(/\s+/g, ''))}" data-kc="${f.kcal}"><td><a href="${foodUrl(f.slug)}">${f.name}</a><small>${f.serving}</small></td><td>${num(f.kcal)}</td><td>${K.bowls(f.kcal)}</td><td><button type="button" class="ff-a" data-add="${f.slug}" data-name="${esc(f.name)}" data-kcal="${f.kcal}" aria-label="${esc(f.name)} 담기">+</button></td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('\n')}
 ${ad()}
 <p class="note">${FOODS_ASOF} 기준 대략값(식품의약품안전처 식품영양성분 DB·외식 영양성분 자료). 브랜드·조리법에 따라 다릅니다.</p>`;
-  write('/food/', shell({ url: '/food/', title: `음식 칼로리표 — ${FOODS.length}가지 1인분 칼로리와 밥 공기 환산 (${YEAR})`, desc: '치킨·라면·삼겹살·커피·술·과일까지 자주 먹는 음식의 1인분 칼로리를 밥 공기와 걷기 시간으로 환산해 정리했습니다.', body, nav: 'food' }));
+  write('/food/', shell({ url: '/food/', title: `음식 칼로리표 — ${FOODS.length}가지 1인분 칼로리와 밥 공기 환산 (${YEAR})`, desc: '치킨·라면·삼겹살·커피·술·과일까지 자주 먹는 음식의 1인분 칼로리를 밥 공기와 걷기 시간으로 환산해 정리했습니다.', body, nav: 'food', modified: '2026-12-27', scripts: ['/js/food.js', '/js/today.js'] }));
 }
 
 /* ---------- 운동 소모 칼로리 ---------- */
