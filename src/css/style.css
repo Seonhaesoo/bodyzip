@@ -833,3 +833,4 @@ html { scroll-padding-top: 72px; }
 .quick.calc:not(.c2) > .calc-lab { font-size: 13.5px; margin-bottom: -6px; } .quick.calc:not(.c2) > .live-foot { font-size: 13px; } .calc .ye-f > span { font-size: 13.5px; } .tm-s { margin-top: 14px !important; } .calc .segs button { font-size: 14px; }
 .calc .segs.tight button { font-size: 13px; letter-spacing: -0.05em; padding: 0 2px; }
 .live .ye-f select:not([hidden]) { min-height: 48px; padding: 0 28px 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background-color: var(--paper); font-weight: 700; }
+@media (max-width: 360px) { .tbl.wr { padding: 3px 6px 2px; } .tbl.wr td { font-size: 12px; padding: 9px 1.5px; letter-spacing: -0.06em; } .tbl.wr th { font-size: 11px; padding: 8px 1.5px 6px; letter-spacing: -0.06em; } }
