@@ -846,35 +846,33 @@ ${section('처음이라면 읽어 볼 글', '숫자가 나온 기준을 풀어 �
 }
 
 /* ---------- 오늘 담기 · 체중 기록 ---------- */
+const TODAY_QUICK = ['rice', 'kimchi-jjigae', 'ramen', 'kimbap', 'samgyeopsal', 'fried-chicken', 'boiled-egg', 'egg', 'chicken-breast', 'americano', 'cafe-latte', 'latte', 'banana', 'apple', 'soju', 'beer'];
 function toolPages() {
   const todayBody = `
 ${crumb([['/', '홈'], [null, '오늘 담기']])}
 <h1 class="title">오늘 먹은 것</h1>
-<p class="meta">음식을 담으면 하루 칼로리가 쌓입니다 · 이 기기에만 저장 · 자정에 새로 시작</p>
-<form class="quick live" data-live="today" style="margin-top:14px">
-<div class="live-head"><b>내 기준</b><span>한 번 넣으면 다음에도 기억합니다</span></div>
-<div class="ye-grid">
-<label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label>
+<p class="meta">먹은 음식을 누르면 더해 드려요 · 자정에 새로 시작</p>
+<form class="quick live calc c2" data-live="today">
+<div class="ye-f full"><span>무엇을 먹었나요?</span><input data-k="q" type="search" placeholder="치킨, 라면, 아메리카노" autocomplete="off" enterkeyhint="search" aria-label="음식 찾기"></div>
+<div class="td-c" data-out="sug" aria-live="polite">${TODAY_QUICK.map((x) => FOODS.find((f) => f.slug === x)).filter(Boolean).map((f) => `<button type="button" data-pick="${f.slug}" data-name="${esc(f.name)}">${f.name} <i>${num(f.kcal)}</i></button>`).join('')}</div>
+<details class="pw-l" data-own><summary>목록에 없으면 직접 넣기</summary><div class="td-o"><input data-own-n type="text" placeholder="음식 이름" maxlength="20" aria-label="음식 이름" autocomplete="off"><input data-own-k type="text" inputmode="numeric" placeholder="kcal" aria-label="칼로리"><button type="button" class="btn" data-act="own">담기</button></div></details>
+<div class="res" aria-live="polite"><small>오늘 먹은 것</small><div class="res-big"><b data-out="total">0</b><span class="unit">kcal</span></div><div class="today-bar"><i class="today-fill" data-out="bar"></i></div><p data-out="left"></p></div>
+<div class="td-l" data-out="rows"></div>
+<details class="pw-l"><summary>내 기준 바꾸기 <span data-out="me"></span></summary><div class="ye-grid g2">
+<div class="ye-f full"><span>성별</span><select data-k="sex" data-seg aria-label="성별"><option value="m">남자</option><option value="f">여자</option></select></div>
 <label class="ye-f"><span>나이</span><input data-k="age" type="text" inputmode="numeric" value="30"></label>
 <label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="170"></label>
-<label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="numeric" value="65"></label>
-<label class="ye-f" style="grid-column: span 2"><span>활동량</span><select data-k="act">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${a.label}</option>`).join('')}</select></label>
-</div>
-<div class="tiles"><div class="tile"><small>오늘 먹은 칼로리</small><span class="num" data-out="total"></span></div><div class="tile"><small>하루 필요 (TDEE)</small><span class="num" data-out="tdee"></span></div><div class="tile"><small>남은 양</small><span class="num" data-out="left"></span></div></div>
-<div class="today-bar"><i class="today-fill" data-out="bar"></i></div>
-<div class="live-foot"><span>밥 <b class="num" data-out="bowls"></b> · 다 태우려면 걷기 <b class="num" data-out="walk"></b></span><button type="button" class="lnk" data-act="clear">전부 비우기</button></div>
-<div class="ye-grid" style="margin-top:12px"><label class="ye-f" style="grid-column: 1 / -1"><span>음식 찾아 담기</span><input data-k="q" type="text" placeholder="치킨, 라면, 아메리카노…" autocomplete="off"></label></div>
-<div class="chips" style="flex-wrap:wrap;overflow:visible;margin-top:6px" data-out="sug"></div>
-<div class="tbl" style="margin-top:12px"><table><thead><tr><th>담은 것</th><th>칼로리</th><th></th></tr></thead><tbody data-out="rows"></tbody></table></div>
-<p class="cal-how">담은 목록과 내 기준은 이 브라우저 안에만 저장되고 서버로 보내지 않습니다. 다른 기기에서는 보이지 않습니다.</p>
+<label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" value="65"></label>
+<div class="ye-f full"><span>활동량</span><select data-k="act" aria-label="활동량">${B.ACTIVITY.map((a) => `<option value="${a.key}"${a.key === 'light' ? ' selected' : ''}>${a.label}</option>`).join('')}</select></div>
+</div></details>
+<div class="td-h" data-out="hist" hidden></div>
+<p class="cal-how">담은 것은 이 기기에만 남고 어디로도 보내지 않아요.</p>
 </form>
-${lead('음식 이름을 쳐서 담으면 오늘 먹은 칼로리가 쌓이고, 내 하루 필요 칼로리와 견주어 얼마나 남았는지 보여 줍니다. 음식 페이지마다 있는 "오늘 먹은 것에 담기" 버튼으로도 담을 수 있습니다.')}
-${section('많이 담는 음식', null, list(['rice', 'ramen', 'fried-chicken', 'americano', 'samgyeopsal', 'kimbap'].filter((x) => FOODS.some((f) => f.slug === x)).map((x) => { const f = FOODS.find((y) => y.slug === x); return { href: `/food/${f.slug}/`, title: f.name, sub: f.serving, value: `${num(f.kcal)}kcal` }; })))}
 ${ad()}
 ${section('이어서', null, list([{ href: '/weight/', title: '체중 기록', sub: '매일 재서 그래프로' }, { href: '/bmr/', title: '기초대사량 계산', sub: '내 하루 필요 칼로리' }, { href: '/food/', title: '음식 칼로리 사전', sub: `${FOODS.length}가지` }]))}
 <p class="note">칼로리는 1인분 대략값이며 조리법·양에 따라 다릅니다. 기록은 참고용입니다.</p>
 ${grid()}`;
-  write('/today/', shell({ url: '/today/', og: 'food', title: '오늘 먹은 칼로리 담기 — 하루 필요 칼로리와 비교 (기기에만 저장)', desc: '음식을 담으면 오늘 먹은 칼로리가 쌓이고 내 하루 필요 칼로리(TDEE)와 견줘 남은 양을 보여 줍니다. 회원 가입 없이 이 기기에만 저장됩니다.', body: todayBody, nav: 'today', scripts: ['/js/engine.js', '/js/today.js'] }));
+  write('/today/', shell({ url: '/today/', og: 'food', modified: '2026-12-27', title: '오늘 먹은 칼로리 담기 — 하루 필요 칼로리와 비교 (기기에만 저장)', desc: '음식을 담으면 오늘 먹은 칼로리가 쌓이고 내 하루 필요 칼로리(TDEE)와 견줘 남은 양을 보여 줍니다. 회원 가입 없이 이 기기에만 저장됩니다.', body: todayBody, nav: 'today', scripts: ['/js/engine.js', '/js/today.js'] }));
 
   const weightBody = `
 ${crumb([['/', '홈'], [null, '체중 기록']])}
@@ -993,7 +991,7 @@ function docs() {
 <h2>한계</h2>
 <p>바디집의 숫자는 참고용입니다. BMI는 근육량을 반영하지 못하고, 칼로리는 조리법과 양에 따라 달라지며, 검진 수치는 한 번의 결과로 진단하지 않습니다. 임신·아기·아이 성장은 산부인과와 소아청소년과의 판단이, 반려동물은 수의사의 판단이 우선입니다. 혈중알코올농도 계산은 운전해도 된다는 보증이 아닙니다.</p>
 <h2>개인정보와 광고</h2>
-<p>계산기에 넣은 숫자는 서버로 보내지 않고 브라우저 안에서만 계산합니다. 체중·혈압 기록과 오늘 먹은 음식, '넣은 값 기억하기'를 체크한 값은 이 기기의 브라우저 저장소에만 남습니다. 방문 통계를 위해 Google 애널리틱스를 쓰고, 운영비를 위해 광고가 게재되거나 쿠팡 파트너스 링크로 수수료를 받을 수 있습니다. 물건 링크는 판정과 풀이에 영향을 주지 않습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
+<p>계산기에 넣은 숫자는 서버로 보내지 않고 브라우저 안에서만 계산합니다. 체중·혈압 기록과 오늘 먹은 음식(지난 14일 합계 포함), '넣은 값 기억하기'를 체크한 값은 이 기기의 브라우저 저장소에만 남습니다. 방문 통계를 위해 Google 애널리틱스를 쓰고, 운영비를 위해 광고가 게재되거나 쿠팡 파트너스 링크로 수수료를 받을 수 있습니다. 물건 링크는 판정과 풀이에 영향을 주지 않습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
 <h2>누가 만드나요</h2>
 <p>바디집은 한 사람이 기획하고 만들고 고치는 1인 운영 사이트입니다. 같은 운영자가 돈 계산 사전 <a href="${SISTERS.donpyo}/">돈표</a>와 사주 풀이 사이트 <a href="${SISTERS.saju}/">사주첩</a>도 운영합니다. 글과 표를 어떤 원칙으로 만드는지는 <a href="/editorial/">편집 원칙</a>에 적어 두었습니다.</p>
 <h2>고친 기록</h2>
@@ -1036,7 +1034,7 @@ ${UPDATES.map((x) => `<li><b>${x.date}</b> ${x.text}</li>`).join('\n')}
 <p>사이트의 모든 계산 결과는 공개된 공식과 기준에 따른 참고용 정보이며 의학적 진단, 치료, 처방을 대신하지 않습니다. 건강·임신·육아에 관한 결정은 반드시 의료인과 상의하세요. 이용자는 계산 결과를 근거로 한 결정에 대해 스스로 책임지며, 사이트는 결과의 정확성·완전성을 보증하지 않고 이용으로 인한 손해에 책임지지 않습니다.</p>
 <p>사이트의 글과 표는 저작권법의 보호를 받습니다. 출처(바디집, bodyzip.com)를 밝힌 인용과 링크는 자유롭게 할 수 있으나 전체 복제·재배포는 금합니다.</p>`);
   doc('/privacy/', '개인정보처리방침 — 바디집', '바디집 개인정보처리방침.', `
-<h2>1. 수집하는 정보</h2><p>바디집은 회원 가입이나 개인정보 입력을 요구하지 않습니다. 계산기에 넣는 키·몸무게·날짜는 이용자의 브라우저 안에서만 처리되며 서버로 전송·저장되지 않습니다.</p>
+<h2>1. 수집하는 정보</h2><p>바디집은 회원 가입이나 개인정보 입력을 요구하지 않습니다. 계산기에 넣는 키·몸무게·날짜는 이용자의 브라우저 안에서만 처리되며 서버로 전송·저장되지 않습니다. 체중·혈압 기록, 오늘 먹은 것(지난 14일 합계 포함), '기억하기'를 누른 값은 이 기기의 브라우저에만 남고, 각 화면이나 브라우저 설정에서 지울 수 있습니다.</p>
 <h2>2. 쿠키와 분석</h2><p>Google Analytics로 방문 통계(페이지 조회, 기기 종류, 유입 경로)를 수집하고 Google AdSense 광고가 게재될 수 있습니다. 일부 페이지의 쿠팡 링크(쿠팡 파트너스)를 누르면 쿠팡으로 이동하며, 그 뒤 구매가 생기면 바디집이 일정액의 수수료를 받을 수 있습니다. 이 과정의 쿠키는 쿠팡이 관리합니다. 이들 서비스는 쿠키를 사용할 수 있으며, 브라우저 설정에서 쿠키를 거부할 수 있습니다. 광고 개인 최적화는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 관리할 수 있습니다.</p>
 <h2>3. 제3자 제공</h2><p>수집한 정보를 제3자에게 판매·제공하지 않습니다.</p>
 <h2>4. 문의</h2><p>개인정보 관련 문의는 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 메시지로 보내 주세요. 시행일 ${PRIVACY_DATE}.</p>`);
