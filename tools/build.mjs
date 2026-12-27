@@ -435,17 +435,17 @@ function bodyfatPage() {
 ${crumb([['/', '홈'], [null, '체지방률']])}
 <h1 class="title">체지방률 계산기</h1>
 <p class="meta">키·허리·목(여성은 엉덩이 추가) 둘레로 추정 · 인바디 없이 · 오차 ±3~4%p</p>
-<form class="quick live" data-live="bodyfat" style="margin-top:16px">
-<div class="live-head"><b>직접 계산</b><span>줄자만 있으면 돼요</span></div>
-<div class="ye-grid">
-<label class="ye-f"><span>성별</span><select data-k="sex"><option value="m">남</option><option value="f">여</option></select></label>
-<label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="175"></label>
-<label class="ye-f"><span>허리둘레 (남 배꼽 높이 · 여 가장 잘록한 곳)</span><input data-k="waist" type="text" inputmode="numeric" value="85"></label>
-<label class="ye-f"><span>목둘레</span><input data-k="neck" type="text" inputmode="numeric" value="38"></label>
-<label class="ye-f" data-row="hip"><span>엉덩이둘레 (가장 넓은 곳)</span><input data-k="hip" type="text" inputmode="numeric" value="95"></label>
-<label class="ye-f"><span>몸무게 (kg, 선택)</span><input data-k="w" type="text" inputmode="numeric" value=""></label>
+<form class="quick live calc c2" data-live="bodyfat">
+<select data-k="sex" data-seg aria-label="성별"><option value="m">남자</option><option value="f">여자</option></select>
+<div class="ye-grid g2">
+<div class="ye-f"><span>키 (cm)</span><div class="stepper"><button type="button" data-step="-1" aria-label="키 줄이기">−</button><input data-k="h" type="text" inputmode="decimal" value="175" aria-label="키"><button type="button" data-step="1" aria-label="키 늘리기">+</button></div></div>
+<div class="ye-f"><span>허리둘레 (cm)</span><div class="stepper"><button type="button" data-step="-1" aria-label="허리둘레 줄이기">−</button><input data-k="waist" type="text" inputmode="decimal" value="85" aria-label="허리둘레"><button type="button" data-step="1" aria-label="허리둘레 늘리기">+</button></div></div>
+<div class="ye-f"><span>목둘레 (cm)</span><div class="stepper"><button type="button" data-step="-1" aria-label="목둘레 줄이기">−</button><input data-k="neck" type="text" inputmode="decimal" value="38" aria-label="목둘레"><button type="button" data-step="1" aria-label="목둘레 늘리기">+</button></div></div>
+<div class="ye-f" data-row="hip" hidden><span>엉덩이둘레 (cm)</span><div class="stepper"><button type="button" data-step="-1" aria-label="엉덩이둘레 줄이기">−</button><input data-k="hip" type="text" inputmode="decimal" value="95" aria-label="엉덩이둘레"><button type="button" data-step="1" aria-label="엉덩이둘레 늘리기">+</button></div></div>
+<div class="ye-f"><span>몸무게 (없어도 돼요)</span><div class="stepper"><button type="button" data-step="-1" aria-label="몸무게 줄이기">−</button><input data-k="w" type="text" inputmode="decimal" value="" placeholder="kg" aria-label="몸무게"><button type="button" data-step="1" aria-label="몸무게 늘리기">+</button></div></div>
 </div>
-<div class="tiles"><div class="tile"><small>체지방률</small><span class="num" data-out="pct"></span></div><div class="tile"><small>판정</small><span class="num" data-out="cat"></span></div><div class="tile"><small>체지방량 / 제지방량</small><span class="num"><span data-out="fat">—</span> / <span data-out="lean">—</span></span></div></div>
+<div class="res" aria-live="polite"><small>체지방률</small><div class="res-big"><b data-out="pct">—</b><span class="unit" data-out="cat"></span></div><p data-out="mass" hidden>지방 <b data-out="fat"></b>, 나머지 <b data-out="lean"></b></p></div>
+<p class="sub">허리는 남자는 배꼽 높이, 여자는 가장 잘록한 곳을 재요.</p>
 ${KEEP}
 </form>
 ${lead('줄자 하나로 체지방률을 어림하는 방법입니다. 미 해군이 신체검사에 쓰는 공식으로, 허리·목·키(여성은 엉덩이) 둘레로 계산하며 인바디와 대체로 ±3~4%p 안에서 맞습니다. 아침 공복에, 줄자를 피부에 붙이되 조이지 않게 재세요.')}
@@ -830,19 +830,19 @@ ${grid()}`;
 ${crumb([['/', '홈'], [null, '체중 기록']])}
 <h1 class="title">체중 기록</h1>
 <p class="meta">매일 같은 시간에 재서 넣으면 그래프와 추세, 목표 도달일이 나옵니다 · 이 기기에만 저장</p>
-<form class="quick live" data-live="weight" style="margin-top:14px">
-<div class="live-head"><b>오늘 몸무게</b><span>같은 날짜를 다시 넣으면 덮어씁니다</span></div>
-<div class="ye-grid">
+<form class="quick live calc c2" data-live="weight">
+<div class="ye-grid g2">
 <label class="ye-f"><span>날짜</span><input data-k="date" type="date"></label>
-<label class="ye-f"><span>몸무게 (kg)</span><input data-k="w" type="text" inputmode="decimal" placeholder="65.4"></label>
+<div class="ye-f"><span>몸무게 (kg)</span><div class="stepper"><button type="button" data-step="-0.1" aria-label="몸무게 줄이기">−</button><input data-k="w" type="text" inputmode="decimal" value="" placeholder="65.4" aria-label="몸무게"><button type="button" data-step="0.1" aria-label="몸무게 늘리기">+</button></div></div>
 <label class="ye-f"><span>키 (cm)</span><input data-k="h" type="text" inputmode="numeric" value="170"></label>
 <label class="ye-f"><span>목표 (kg)</span><input data-k="goal" type="text" inputmode="decimal" placeholder="60"></label>
 </div>
-<div class="btn-row"><button type="button" class="btn" data-act="add">기록 추가</button><button type="button" class="btn btn-share" data-act="clear">전부 지우기</button></div>
+<button type="button" class="btn log-add" data-act="add">오늘 몸무게 적기</button>
 <div class="tiles"><div class="tile"><small>지금</small><span class="num" data-out="now"></span></div><div class="tile"><small>BMI</small><span class="num" data-out="bmi"></span></div><div class="tile"><small>처음과 비교</small><span class="num" data-out="diff"></span></div></div>
 <div class="chart" data-out="chart"></div>
 <div class="live-foot"><span>목표 도달 예상 <b class="num" data-out="eta"></b></span><a href="/diet/">감량 기간 계산 →</a></div>
-<div class="tbl" style="margin-top:12px"><table><thead><tr><th>날짜</th><th>몸무게</th><th>변화</th><th></th></tr></thead><tbody data-out="rows"></tbody></table></div>
+<div class="tbl wr" style="margin-top:12px"><table><thead><tr><th>날짜</th><th>몸무게</th><th>변화</th><th></th></tr></thead><tbody data-out="rows"></tbody></table></div>
+<button type="button" class="log-clr" data-act="clear">기록 모두 지우기</button>
 <p class="cal-how">기록은 이 브라우저 안에만 저장되고 서버로 보내지 않습니다. 브라우저 데이터를 지우면 함께 사라집니다.</p>
 </form>
 ${lead('몸무게는 하루에도 1kg 넘게 오르내립니다. 아침 화장실을 다녀온 뒤 같은 옷차림으로 재고, 하루하루가 아니라 주 단위 흐름을 보세요. 기록이 쌓이면 목표까지 얼마나 걸릴지 추세로 계산해 드립니다.')}

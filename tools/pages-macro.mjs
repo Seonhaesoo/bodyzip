@@ -13,29 +13,28 @@ export function buildMacro(ctx) {
   const lvRows = LEVELS.map((k) => { const p = M.macroPlan(k); return { cells: [`${num(k)}kcal`, `${p.pick.carb}g`, `${p.pick.protein}g`, `${p.pick.fat}g`] }; });
   const amdrRows = [['탄수화물', 'carb'], ['단백질', 'protein'], ['지방', 'fat']].map(([l, k]) => ({ cells: [l, `${M.AMDR_2025[k][0]}~${M.AMDR_2025[k][1]}%`, `${M.AMDR_2020[k][0]}~${M.AMDR_2020[k][1]}%`, `${ex.range[k][0]}~${ex.range[k][1]}g`] }));
   const sel = (id, opts, def) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${v === def ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-  const form = `<form class="quick ye-form" id="mc-form" style="margin-top:14px">
-<div class="live-head"><b>내 하루 탄단지</b><span>입력값은 이 기기 밖으로 나가지 않습니다</span></div>
-<div class="ye-grid">
-<label class="ye-f"><span>성별</span>${sel('mc-sex', [['f', '여'], ['m', '남']], 'f')}</label>
+  const form = `<form class="quick ye-form calc c2" id="mc-form">
+<select id="mc-sex" data-seg aria-label="성별"><option value="f">여자</option><option value="m">남자</option></select>
+<div class="ye-grid g3">
 <label class="ye-f"><span>나이</span><input id="mc-age" type="text" inputmode="numeric" value="30"></label>
 <label class="ye-f"><span>키 (cm)</span><input id="mc-h" type="text" inputmode="decimal" value="162"></label>
 <label class="ye-f"><span>몸무게 (kg)</span><input id="mc-w" type="text" inputmode="decimal" value="58"></label>
-<label class="ye-f"><span>활동량</span>${sel('mc-act', B.ACTIVITY.map((a) => [a.key, a.label]), 'light')}</label>
-<label class="ye-f"><span>목표</span>${sel('mc-goal', [['keep', '유지'], ['lose', '감량 (하루 −500kcal)'], ['gain', '증량 (하루 +300kcal)']], 'keep')}</label>
-<label class="ye-f"><span>배분</span>${sel('mc-split', M.SPLITS.map((s) => [s.key, s.label]), 'balanced')}</label>
 </div>
+<div class="calc-lab">목표</div><select id="mc-goal" data-seg aria-label="목표"><option value="lose">살 빼기</option><option value="keep" selected>유지</option><option value="gain">찌우기</option></select>
+<div class="ye-grid mc-o">
+<label class="ye-f"><span>활동량</span>${sel('mc-act', B.ACTIVITY.map((a) => [a.key, a.label]), 'light')}</label>
+<label class="ye-f"><span>나누는 비율</span>${sel('mc-split', M.SPLITS.map((s) => [s.key, s.label]), 'balanced')}</label>
+</div>
+<div class="res" aria-live="polite"><small id="mc-label">하루에</small><div class="mc-g"><span>탄수화물<b id="mc-c">—</b></span><span>단백질<b id="mc-p">—</b></span><span>지방<b id="mc-f">—</b></span></div><p>모두 <b id="mc-kcal">0</b>kcal<br><small id="mc-sub"></small></p></div>
+<div id="mc-tips"></div>
 ${ctx.KEEP}
-</form>
-<div class="hero"><div class="hero-label" id="mc-label">하루 섭취 칼로리</div><div class="hero-num"><span class="num" id="mc-kcal">0</span><span class="unit">kcal</span></div><div class="hero-sub" id="mc-sub">계산 중</div></div>
-<div class="tiles"><div class="tile"><small>탄수화물</small><span class="num" id="mc-c">—</span></div><div class="tile"><small>단백질</small><span class="num" id="mc-p">—</span></div><div class="tile"><small>지방</small><span class="num" id="mc-f">—</span></div></div>
-<div id="mc-tips"></div>`;
+</form>`;
   const body = `
 ${crumb([['/bmr/', '대사량'], [null, '탄단지 계산기']])}
-<h1 class="title">탄단지 계산기 — 하루 탄수화물·단백질·지방 몇 g</h1>
+<h1 class="title">탄단지 계산기</h1>
 <p class="meta">2025 한국인 영양소 섭취기준 에너지적정비율 · 탄수화물 50~65% · 단백질 10~20% · 지방 15~30%</p>
-${tiles([{ label: '탄수화물', value: '50~65%' }, { label: '단백질', value: '10~20%' }, { label: '지방', value: '15~30%' }])}
-${lead(`보건복지부가 2025년 말 5년 만에 개정한 「2025 한국인 영양소 섭취기준」에서 탄수화물 비율은 55~65%에서 <b>50~65%</b>로 낮아지고, 단백질은 7~20%에서 <b>10~20%</b>로 올라갔습니다. 하루 2,000kcal를 먹는다면 탄수화물 ${ex.range.carb[0]}~${ex.range.carb[1]}g, 단백질 ${ex.range.protein[0]}~${ex.range.protein[1]}g, 지방 ${ex.range.fat[0]}~${ex.range.fat[1]}g입니다. 아래에 키·몸무게를 넣으면 내 하루 칼로리와 g이 바로 나옵니다.`)}
 ${form}
+${lead(`보건복지부가 2025년 말 5년 만에 개정한 「2025 한국인 영양소 섭취기준」에서 탄수화물 비율은 55~65%에서 <b>50~65%</b>로 낮아지고, 단백질은 7~20%에서 <b>10~20%</b>로 올라갔습니다. 하루 2,000kcal를 먹는다면 탄수화물 ${ex.range.carb[0]}~${ex.range.carb[1]}g, 단백질 ${ex.range.protein[0]}~${ex.range.protein[1]}g, 지방 ${ex.range.fat[0]}~${ex.range.fat[1]}g입니다. 위에 키·몸무게를 넣으면 내 하루 칼로리와 g이 바로 나옵니다.`)}
 ${section('2025년 기준과 2020년 기준', `에너지적정비율 · 하루 2,000kcal로 환산하면`, table(['영양소', '2025년', '2020년', '2,000kcal면'], amdrRows) + '<p class="sub">1g당 탄수화물·단백질 4kcal, 지방 9kcal로 환산했습니다. 비율은 성인 기준입니다.</p>')}
 ${ad()}
 ${section('하루 칼로리별 g', '고르게 배분(탄 55 · 단 20 · 지 25) 기준', table(['하루 칼로리', '탄수화물', '단백질', '지방'], lvRows))}
@@ -49,5 +48,5 @@ ${section('이어서', null, list([{ href: '/bmr/', title: '기초대사량 계�
 <p class="note">비율은 ${'<a href="' + MOHW_2025 + '" target="_blank" rel="noopener">보건복지부 「영양소 적정 섭취기준 개정」 보도자료</a>'}(2025.12.31, 2025 한국인 영양소 섭취기준)의 에너지적정비율입니다. 하루 칼로리는 Mifflin-St Jeor 기초대사량 × 활동계수(/bmr/ 과 같은 식)로 구했고, 감량은 하루 500kcal를 빼되 기초대사량·여 1,200·남 1,500kcal 아래로는 내리지 않습니다. 참고용 정보이며 질환이 있거나 임신·수유 중이면 의사·영양사와 상의하세요. <a href="/method/">계산 기준 보기</a></p>`;
   const title = '탄단지 계산기 — 하루 탄수화물·단백질·지방 몇 g? (2025 영양소 섭취기준 비율)';
   const desc = `키·몸무게·나이·활동량을 넣으면 하루 칼로리와 탄수화물·단백질·지방 g이 나옵니다. 2025 한국인 영양소 섭취기준에서 탄수화물 50~65%, 단백질 10~20%, 지방 15~30%로 바뀐 비율 기준. 하루 2,000kcal면 단백질 ${ex.range.protein[0]}~${ex.range.protein[1]}g.`;
-  write('/macro/', shell({ url: '/macro/', og: 'bmr', nav: 'bmr', modified: '2026-11-28', title, desc, body, scripts: ['/js/remember.js', '/js/engine.js', '/js/macro.js'] }));
+  write('/macro/', shell({ url: '/macro/', og: 'bmr', nav: 'bmr', modified: '2026-12-27', title, desc, body, scripts: ['/js/remember.js', '/js/engine.js', '/js/macro.js'] }));
 }

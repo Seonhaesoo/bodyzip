@@ -20,13 +20,14 @@ ${crumb([['/checkup/', '건강검진 해석'], ['/bp/', '혈압'], [null, '혈�
 <label class="ye-f"><span>맥박 (선택)</span><input data-k="p" type="text" inputmode="numeric" placeholder="70"></label>
 <label class="ye-f"><span>시간대</span><select data-k="slot"><option value="">시각으로 자동</option><option value="am">아침</option><option value="pm">저녁</option><option value="etc">낮·기타</option></select></label>
 </div>
-<div class="btn-row"><button type="button" class="btn" data-act="add">기록 추가</button><button type="button" class="btn btn-share" data-act="clear">전부 지우기</button></div>
+<button type="button" class="btn log-add" data-act="add">혈압 적기</button>
 <p class="sub" style="margin-top:8px" data-out="msg"></p>
 <div class="tiles"><div class="tile"><small>최근 7일 평균</small><span class="num" data-out="avg">—</span></div><div class="tile"><small>아침 평균</small><span class="num" data-out="am">—</span></div><div class="tile"><small>저녁 평균</small><span class="num" data-out="pm">—</span></div></div>
 <p class="sub" style="margin-top:8px" data-out="verdict"></p>
 <div class="chart" data-out="chart"></div>
-<div class="tbl" style="margin-top:12px"><table><thead><tr><th>날짜·시각</th><th>때</th><th>혈압</th><th>맥박</th><th>표시</th><th></th></tr></thead><tbody data-out="rows"></tbody></table></div>
+<div class="tbl wr" style="margin-top:12px"><table><thead><tr><th>날짜·시각</th><th>때</th><th>혈압</th><th>맥박</th><th>표시</th><th></th></tr></thead><tbody data-out="rows"></tbody></table></div>
 <div class="btn-row"><button type="button" class="btn" data-act="copy">진료용 요약 복사</button><button type="button" class="btn btn-share" data-act="csv">CSV로 저장</button></div>
+<button type="button" class="log-clr" data-act="clear">기록 모두 지우기</button>
 <p class="cal-how">기록은 이 브라우저 안에만 저장되고 서버로 보내지 않습니다. 브라우저 데이터를 지우면 함께 사라지니 가끔 CSV로 저장해 두세요.</p>
 </form>
 ${lead(`집에서 잰 혈압은 진료실보다 긴장이 덜해 평소 혈압에 가깝습니다. 아침과 저녁에 2번씩 재서 넣으면 최근 7일 평균과 아침·저녁 평균이 나옵니다. 가정혈압은 평균 <b>${HS}/${HD}mmHg</b> 이상이면 고혈압으로 봅니다(대한고혈압학회). 진료실 기준 140/90보다 5씩 낮습니다.`)}

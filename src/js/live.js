@@ -36,7 +36,7 @@
       if (sex === 'm' && waist <= neck) { out(box, 'pct', '—'); out(box, 'cat', '허리가 목보다 커야 합니다'); return; }
       if (sex === 'f' && waist + hip <= neck) { out(box, 'pct', '—'); out(box, 'cat', '값을 확인하세요'); return; }
       var p = M.bodyFatNavy(sex, cm, waist, neck, hip);
-      out(box, 'pct', p + '%'); out(box, 'cat', M.bodyFatCat(sex, p));
+      out(box, 'pct', p + '%'); out(box, 'cat', M.bodyFatCat(sex, p)); var ma = box.querySelector('[data-out="mass"]'), kw = val(box, 'w'); if (ma) ma.hidden = !kw;
       var kg = val(box, 'w'); if (kg) { out(box, 'fat', Math.round(kg * p / 100 * 10) / 10 + 'kg'); out(box, 'lean', Math.round(kg * (1 - p / 100) * 10) / 10 + 'kg'); }
     });
   });
@@ -165,7 +165,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-live="child"]'), function (box) {
     bind(box, function () {
       var f = val(box, 'f') || 175, m = val(box, 'm') || 162, c = M.childHeight(f, m);
-      out(box, 'boy', c.boy + 'cm'); out(box, 'girl', c.girl + 'cm'); out(box, 'range', '아들 ' + Math.round((c.boy - 8.5) * 10) / 10 + '~' + Math.round((c.boy + 8.5) * 10) / 10);
+      out(box, 'boy', c.boy + 'cm'); out(box, 'girl', c.girl + 'cm'); var rg = function (x) { return Math.round((x - 8.5) * 10) / 10 + '~' + Math.round((x + 8.5) * 10) / 10 + 'cm'; }; out(box, 'rb', rg(c.boy)); out(box, 'rg', rg(c.girl));
     });
   });
 

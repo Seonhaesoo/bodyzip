@@ -177,12 +177,14 @@ ${ad()}` }));
   write('/pet/', shell({ url: '/pet/', title: '반려동물 계산 사전 — 강아지·고양이 나이 환산, 사료량, 예방접종 일정과 캘린더', desc: '강아지·고양이 나이를 사람 나이로, 몸무게별 하루 사료량, 생일로 예방접종·심장사상충 날짜를 계산하고 캘린더 파일로 저장합니다.', nav: 'pet', body: `
 ${crumb([['/', '홈'], [null, '반려동물']])}
 <h1 class="title">반려동물</h1>
-<p class="meta">나이 환산 · 사료량 · 예방접종 캘린더</p>
+<p class="meta">나이 · 사료량 · 예방접종 · 출산일 · 초콜릿</p>
 ${lead(`강아지 5살은 사람 ${P.dogAge(5, 'small')}세, 5kg 강아지(중성화)의 하루 사료는 약 ${P.petFood('dog', 5, 'neutered').grams}g. 생일을 넣으면 예방접종 날짜가 나오고 캘린더에 한 번에 넣을 수 있습니다.`)}
 ${section('강아지', null, `<div class="dict">
 <a href="/pet/dog-age/"><b>강아지 나이</b><span>5살 → 소형견 <span class="num">${P.dogAge(5, 'small')}</span>세 · 대형견 ${P.dogAge(5, 'large')}세</span></a>
 <a href="/pet/dog-food/"><b>강아지 사료량</b><span>5kg 중성화 → 하루 <span class="num">${P.petFood('dog', 5, 'neutered').grams}</span>g</span></a>
 <a href="/pet/dog-vaccine/"><b>강아지 예방접종</b><span>6·8·10·12·14주 종합백신 · 16주 광견병 · 캘린더 파일</span></a>
+<a href="/pet/dog-pregnancy/"><b>강아지 출산일</b><span>교배한 날 → 63일 뒤 · 고양이도 돼요</span></a>
+<a href="/pet/chocolate/"><b>초콜릿을 먹었을 때</b><span>몸무게와 먹은 양 → 얼마나 위험한지</span></a>
 </div>`)}
 ${section('고양이', null, `<div class="dict">
 <a href="/pet/cat-age/"><b>고양이 나이</b><span>5살 → 사람 <span class="num">${P.catAge(5)}</span>세</span></a>

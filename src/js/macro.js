@@ -20,7 +20,7 @@
     var tips = [];
     tips.push('<b>기준 범위</b>: 탄수화물 ' + p.range.carb[0] + '~' + p.range.carb[1] + 'g · 단백질 ' + p.range.protein[0] + '~' + p.range.protein[1] + 'g · 지방 ' + p.range.fat[0] + '~' + p.range.fat[1] + 'g (2025 섭취기준 비율). 세 끼로 나누면 한 끼에 탄 ' + p.meal.carb + 'g · 단 ' + p.meal.protein + 'g · 지 ' + p.meal.fat + 'g쯤입니다.');
     tips.push('단백질 ' + p.pick.protein + 'g은 몸무게 1kg당 약 ' + (Math.round(p.pick.protein / w * 10) / 10) + 'g입니다.');
-    $('mc-tips').innerHTML = tips.map(function (x) { return '<div class="callout">' + x + '</div>'; }).join('');
+    $('mc-tips').innerHTML = tips.map(function (x) { return '<p class="sub">' + x + '</p>'; }).join('');
   }
   Array.prototype.forEach.call(document.querySelectorAll('#mc-form input, #mc-form select'), function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
   $('mc-form').addEventListener('submit', function (e) { e.preventDefault(); calc(); });

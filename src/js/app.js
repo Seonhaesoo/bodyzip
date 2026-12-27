@@ -253,13 +253,13 @@
   });
   /* 결과 보내기 (2026-12-27) — 누를 때만. 넣은 값은 주소에 싣지 않고, 화면에 보이는 답 두 줄만 글로 보낸다. 마음 검사·임신 피검사에는 달지 않는다 */
   (function () {
-    var f = document.querySelector('form.c2'); if (!f || f.classList.contains('c2-q') || f.getAttribute('data-c2') === 'hcg' || !f.querySelector('.res')) return;
+    var f = document.querySelector('form.c2'); if (!f || f.classList.contains('c2-q') || f.getAttribute('data-c2') === 'hcg' || f.getAttribute('data-live') === 'child' || !f.querySelector('.res')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'c2-send'; b.textContent = '결과 보내기';
     var cp = document.createElement('p'); cp.className = 'c2-said'; cp.setAttribute('role', 'status'); cp.hidden = true;
     f.appendChild(b); f.appendChild(cp);
     b.addEventListener('click', function () {
       var r = f.querySelector('.res'); if (!r) { cp.textContent = '값을 먼저 넣어 주세요'; cp.hidden = false; return; }
-      var g = function (q) { var e = r.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, h = document.querySelector('h1').textContent.trim(), url = location.origin + location.pathname, t = h + '\n' + [g('small'), g('.res-big')].filter(Boolean).join(' ') + (g('p') ? '\n' + g('p') : '');
+      var g = function (q) { var e = r.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, h = document.querySelector('h1').textContent.trim(), url = location.origin + location.pathname, t = h + '\n' + [g('small'), g('.res-big'), [].map.call(r.querySelectorAll('.mc-g span'), function (e) { return e.firstChild.textContent + ' ' + e.lastChild.textContent; }).join(', ')].filter(Boolean).join(' ') + (g('p') ? '\n' + g('p') : '');
       var done = function (m) { cp.textContent = m; cp.hidden = false; setTimeout(function () { cp.hidden = true; }, 2500); };
       if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: h, text: t, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(t + '\n' + url).then(function () { done('복사했어요. 붙여 넣어 보내세요'); }, function () { done('복사하지 못했어요'); });
