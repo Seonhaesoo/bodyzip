@@ -190,11 +190,56 @@ const NEXT = [
   [/^\/quit-smoking\//, ['/nicotine-test/', '/depression-test/', '/sleep/', '/alcohol/']],
   [/^\/(sleep|caffeine)\//, ['/depression-test/', '/anxiety-test/', '/sleep/', '/caffeine/']], [/^\/pet\//, ['/pet/dog-pregnancy/', '/pet/chocolate/', '/pet/', '/pet/dog-food/']],
 ];
+/* 읽을거리 → 글 내용에 맞는 계산기 */
+const GUIDE_NEXT = {
+  'alcohol-bac': 'alcohol liver',
+  'alcohol-weight': 'alcohol food',
+  'baby-food': 'baby/formula baby/percentile',
+  'baby-sleep': 'kids/sleep baby/corrected',
+  'baby-vaccines': 'baby flu',
+  'blood-pressure-home': 'bp bp/log',
+  'bmi-korea': 'bmi average-height waist obesity-drug',
+  'bmr-diet': 'bmr kcal-need diet protein',
+  'bodyfat-tape': 'bodyfat waist',
+  'bp-lifestyle': 'bp bp/log metabolic waist',
+  'caffeine-limit': 'caffeine sleep',
+  'calorie-burn': 'exercise food',
+  'checkup-read': 'blood-test metabolic liver egfr',
+  'child-height': 'child-height kids kids/grade kids/sleep',
+  'cholesterol-four': 'cholesterol metabolic',
+  'diet-plateau': 'kcal-need diet protein exercise',
+  'dog-weight': 'pet/dog-food pet/dog-age',
+  'due-date-change': 'due-date due-date/ivf',
+  'exercise-intensity': 'heart-rate exercise',
+  'formula-enough': 'baby/formula baby/breast-milk',
+  'growth-percentile': 'baby/percentile kids kids/obesity baby/corrected',
+  'growth-spurt': 'child-height kids/grade',
+  'hba1c': 'a1c glucose homa-ir metabolic',
+  'liver-numbers': 'liver fib-4 alcohol blood-test',
+  'muscle-bmr': 'protein 1rm bmr grip',
+  'ovulation-irregular': 'ovulation period',
+  'prediabetes': 'glucose a1c homa-ir waist',
+  'pregnancy-food': 'pregnancy/weight caffeine',
+  'pregnancy-weeks': 'due-date pregnancy/week',
+  'protein-muscle': 'protein 1rm',
+  'quit-weight': 'nicotine-test quit-smoking',
+  'senior-pet': 'pet/dog-age pet/cat-age',
+  'sleep-cycle': 'sleep caffeine',
+  'sodium': 'bp food egfr metabolic',
+  'steps-goal': 'steps exercise',
+  'triglyceride-high': 'cholesterol metabolic',
+  'uric-gout': 'uric egfr',
+  'waist-belly': 'waist metabolic',
+  'walk-vs-run': 'pace steps heart-rate exercise',
+  'water-intake': 'water kcal-need',
+  'weight-fluctuation': 'weight diet',
+};
 function nextBox(o) {
   if (o.bare || typeof o.body !== 'string' || o.body.includes('<h2>비슷한 계산기')) return;
-  const n = NEXT.find(([re]) => re.test(o.url || '')); if (!n) return;
-  const l = n[1].filter((u) => u !== o.url).map((u) => TOOLS.find((t) => t.url === u)).filter(Boolean).slice(0, o.url.split('/').length > 3 ? 2 : 4); if (l.length < 2) return;
-  const box = `<section class="section"><h2>이것도 재 보세요</h2><div class="tls">${l.slice(0, l.length & ~1).map(tbtn).join('')}</div></section>\n`, at = o.body.lastIndexOf('<p class="note">');
+  const gs = /^\/guide\/([^/]+)\/$/.exec(o.url || ''), n = gs ? GUIDE_NEXT[gs[1]] && [0, GUIDE_NEXT[gs[1]].split(' ').map((u) => `/${u}/`)] : NEXT.find(([re]) => re.test(o.url || '')); if (!n) return;
+  const l = n[1].filter((u) => u !== o.url).map((u) => TOOLS.find((t) => t.url === u)).filter(Boolean).slice(0, !gs && o.url.split('/').length > 3 ? 2 : 4); if (l.length < 2) return;
+  const box = `<section class="section"><h2>${gs ? '바로 재 보기' : '이것도 재 보세요'}</h2><div class="tls">${l.slice(0, l.length & ~1).map(tbtn).join('')}</div></section>\n`, at = o.body.lastIndexOf('<p class="note">');
+  if (gs) { const k = o.body.search(/<section class="section">\s*(<div[^>]*>)?\s*<h2>다른 글/); if (k > 0) { o.body = o.body.slice(0, k) + box + o.body.slice(k); return; } }
   o.body = at > 0 && !/<section(?![\s\S]*<\/section>)/.test(o.body.slice(at)) && o.body.lastIndexOf('<section', at) <= o.body.lastIndexOf('</section>', at) ? o.body.slice(0, at) + box + o.body.slice(at) : o.body + box;
 }
 function shell(o) {

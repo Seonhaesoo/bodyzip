@@ -28,6 +28,14 @@ const EX = Object.fromEntries(EXERCISES.map((e) => [e.slug, e]));
 const wk = (w) => w <= 13 ? 1 : w <= 27 ? 2 : 3;
 const GUIDE_EDITED = '2026-10-03';   /* 서재 문장 다듬기(약 200곳) — 업데이트 기록 2026-10-03 */
 
+const GUIDE_NEAR = {
+  'alcohol-bac': 'alcohol-weight liver-numbers sleep-cycle', 'alcohol-weight': 'alcohol-bac liver-numbers waist-belly', 'sleep-cycle': 'caffeine-limit baby-sleep', 'caffeine-limit': 'sleep-cycle pregnancy-food', 'sodium': 'bp-lifestyle blood-pressure-home',
+  'child-height': 'growth-spurt growth-percentile', 'growth-spurt': 'child-height growth-percentile', 'growth-percentile': 'formula-enough child-height growth-spurt', 'baby-food': 'formula-enough growth-percentile', 'formula-enough': 'baby-food growth-percentile baby-sleep', 'baby-sleep': 'formula-enough baby-food', 'baby-vaccines': 'baby-food baby-sleep',
+  'pregnancy-weeks': 'due-date-change pregnancy-food ovulation-irregular', 'due-date-change': 'pregnancy-weeks pregnancy-food', 'pregnancy-food': 'pregnancy-weeks caffeine-limit due-date-change', 'ovulation-irregular': 'pregnancy-weeks due-date-change',
+  'walk-vs-run': 'steps-goal exercise-intensity calorie-burn', 'steps-goal': 'walk-vs-run exercise-intensity', 'exercise-intensity': 'walk-vs-run steps-goal', 'calorie-burn': 'walk-vs-run steps-goal', 'protein-muscle': 'muscle-bmr bmr-diet', 'muscle-bmr': 'protein-muscle bmr-diet', 'waist-belly': 'bmi-korea bodyfat-tape', 'weight-fluctuation': 'diet-plateau sodium',
+  'prediabetes': 'hba1c checkup-read', 'hba1c': 'prediabetes checkup-read', 'cholesterol-four': 'triglyceride-high checkup-read', 'triglyceride-high': 'cholesterol-four alcohol-weight', 'bp-lifestyle': 'blood-pressure-home sodium', 'blood-pressure-home': 'bp-lifestyle sodium', 'liver-numbers': 'alcohol-bac checkup-read', 'uric-gout': 'alcohol-weight checkup-read',
+};
+
 export function buildExtra(ctx) {
   const { write, shell, crumb, tiles, list, section, table, lead, ad, TODAY, SISTERS, babyMin, babyChain } = ctx;
   const pager = (prev, next) => `<div class="pager">${prev ? `<a href="${prev[0]}">← ${prev[1]}</a>` : '<span></span>'}${next ? `<a href="${next[0]}">${next[1]} →</a>` : '<span></span>'}</div>`;
@@ -37,8 +45,8 @@ export function buildExtra(ctx) {
   /* ---------- 서재 ---------- */
   for (const g of GUIDES) {
     const url = `/guide/${g.slug}/`;
-    /* 같은 갈래 글을 먼저, 모자라면 다른 갈래로 */
-    const others = GUIDES.filter((x) => x.slug !== g.slug && x.cat === g.cat).concat(GUIDES.filter((x) => x.cat !== g.cat)).slice(0, 4);
+    /* 내용이 이어지는 글을 먼저, 그다음 같은 갈래. 모자라도 동떨어진 글은 넣지 않는다 */
+    const near = (GUIDE_NEAR[g.slug] || '').split(' ').map((k) => GUIDES.find((x) => x.slug === k)).filter(Boolean), others = [...near, ...GUIDES.filter((x) => x.slug !== g.slug && x.cat === g.cat && !near.includes(x))].slice(0, 4);
     const chars = g.body.replace(/<[^>]+>/g, '').length;
     /* 고친 날 — 글마다 g.updated 가 있으면 그 날, 없으면 처음 쓴 날과 서재 문장을 다듬은 날(2026-10-03) 가운데 늦은 날. 빌드하는 날짜를 찍지 않는다 */
     const mod = g.updated || (g.published > GUIDE_EDITED ? g.published : GUIDE_EDITED);
