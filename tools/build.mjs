@@ -38,6 +38,7 @@ import { buildTemp } from './pages-temp.mjs';
 import * as TP from '../engine/temp.mjs';
 import * as KD from '../engine/kids.mjs';
 import { GUIDES } from '../data/guides.mjs';
+import { ownNotes, OWN_URLS } from '../data/own-notes.mjs';
 import { buildPlay } from './pages-play.mjs';
 import { buildCalc2, form as c2form, PAGES as C2PAGES } from './pages-calc2.mjs';
 import { GROUPS, TOOLS, TOP, seasonNow } from './tools-list.mjs';
@@ -48,6 +49,7 @@ const OUT = path.join(ROOT, 'dist');
 const SITE = 'https://bodyzip.com';
 const DOMAIN_READY = true;                          /* 도메인 연결 뒤 true → CNAME 생성 */
 const GA_ID = 'G-QFFQZVRKQJ';                   /* GA4 측정 ID */
+const ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-9924140539322407">';   /* 2027-01-02 애드센스 사이트 확인용 — 광고 코드가 아니다 */
 const ADSENSE = '';   /* 애드센스 코드는 2026-11-25 뺐다(승인 전이라 수익 0) — 다시 신청할 때 넣는다 (게시자 ID ca-pub-9924140539322407) */
 /* 검색엔진 소유권 확인 태그 — 사용자가 서치콘솔·서치어드바이저에서 받은 값 */
 const VERIFY = [
@@ -69,9 +71,10 @@ const CONTENT_DATE = '2026-10-15';
 /* 페이지별 갱신일 — shell({ modified }) 로 적은 주소만. 사이트맵 lastmod 와 JSON-LD dateModified 에 그 날짜를 쓰고, 나머지는 CONTENT_DATE 그대로
  * (본문이 바뀐 페이지만 '새로 고쳤다'고 알린다) */
 const MODIFIED = new Map();
-const PRIVACY_DATE = '2026-09-10';
+const PRIVACY_DATE = '2027-01-02';
 /* 업데이트 기록 — 이용자에게 보이는 변경만, 최근 것부터. 글·기준을 고칠 때 맨 위에 한 줄 더한다 */
 const UPDATES = [
+  { date: '2027-01-02', text: '<a href="/contact/">문의</a> 페이지를 열고 <a href="/privacy/">개인정보처리방침</a>에 쿠키와 광고 설정을 자세히 적었습니다. <a href="/kids/13-boy/">만 13세 남자</a>, <a href="/kids/grade/e5-girl/">초5 여자</a>처럼 많이 찾는 나이에는 앞으로 남은 키와 그 나이에 챙길 것을, <a href="/pet/dog-age/12/">강아지 12살</a>에는 평균 남은 시간과 치매 신호를 더했습니다. <a href="/food/sujebi/">수제비</a>와 <a href="/food/kimchi-mandu/">김치만두</a>에는 식약처 분석값으로 나트륨까지 견주는 표를 넣었습니다.' },
   { date: '2026-12-27', text: '화면 전체를 밝은 바탕과 큰 글씨로 바꾸고, 첫 화면에서 갈래를 눌러 고르게 했습니다. 첫 화면을 그림 단추로 새로 짜고 계산기 서른 가지쯤을 더했습니다. 러닝 페이스, 생리 예정일, 혈액형, 단백질, 당화혈색소, 혈액검사 결과, 정상 맥박, 골격근지수, 체력 등급, 반응속도, 평균 키 등이며 <a href="/all/">계산기 전체</a>에서 찾을 수 있습니다. 음식은 라면과 과자 같은 상표 제품까지 백 가지쯤 더했고(<a href="/food/ramen-rank/">라면 칼로리 순위</a>), 고구마와 깐풍기 값을 식약처 자료에 맞춰 바로잡았습니다. 하루 소금 권고(5g 미만)와 LDL 목표치도 새 지침에 맞게 고쳤습니다. 검진 결과지 해석에서 주의혈압을 정상으로 세던 것을 바로잡았습니다.' },
   { date: '2026-12-26', text: '학년별 평균 키·몸무게 표(초1~고3), 간헐적 단식 시간표, 존2 심박수 계산기를 열었습니다. 분유 수유량은 결과와 다음 수유 시각을 위로 올리고, 휴대폰이 어두운 화면일 때 눈부시지 않게 했습니다. 키만 알아도 보는 키별 평균 몸무게 표를 열고, 키 백분위·아기 개월수·강아지·고양이 나이 계산기는 답이 첫 화면에 크게 보이게 바꿨습니다. 배란일은 달력으로, 술 깨는 시각은 곡선으로, 카페인은 막대로 보여 주고, 수면과 물 계산기도 답부터 나옵니다. 물 섭취량 표가 음식에 든 물까지 합친 값이라는 설명을 바로잡았습니다. 개월수 계산기에는 다음 예방접종과 영유아검진 날짜가 함께 나옵니다. 뒤로 가기로 돌아왔을 때 결과가 처음 값으로 바뀌던 것과 혈압 두 칸을 바꿔 넣었을 때 잘못 판정하던 것을 고쳤습니다.' },
   { date: '2026-11-16', text: '아기·어린이 정상 체온과 열 기준 페이지를 열었습니다. 잰 곳(겨드랑이·귀·이마·입·항문)과 나이, 체온을 넣으면 대한소아청소년과학회·서울대학교병원 기준으로 정상·미열·열·바로 진료가 나오고, 생후 3개월 미만의 열과 응급실에 가야 할 신호를 함께 적었습니다. 독감 예방접종 페이지를 질병관리청이 앞당긴 일정에 맞춰 바로잡았습니다(어린이 1회 대상 9월 21일, 75세 이상 10월 6일·70~74세 10월 12일·65~69세 10월 15일). 계산기에 지금까지 맞은 횟수를 넣으면 1회·2회가 나오고, 생후 6개월이 안 된 아기는 6개월이 되는 날부터로 보여 줍니다. 독감과 감기의 차이, 항바이러스제 48시간, 지금 유행 상황을 더했습니다.' },
@@ -98,7 +101,8 @@ const NUM_LEAF = /^([\d.]+|\d+-(boy|girl)|[ehm]\d-(boy|girl)|\d{4}-\d{2}-\d{2}|\
  * (data/index-keep-items.json)만 구글 색인에 남긴다. 네이버(주 유입)·링크·계산은 그대로 */
 const ITEM_KEEP = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'index-keep-items.json'), 'utf8')).keep);
 const ITEM_LEAF = /^\/(food|exercise)\/[^/]+\/$/;
-const thinPage = (u) => { if (/^\/food\/[a-z]+-rank\/$/.test(u)) return false; if (ITEM_LEAF.test(u)) return !ITEM_KEEP.has(u); const p = u.split('/').filter(Boolean); return p.length >= 2 && NUM_LEAF.test(p[p.length - 1]) && !INDEX_KEEP.has(u) && !/^\/checkup\/\d{4}\/$/.test(u); };
+/* 2027-01-02 애드센스 신청 전: 숫자만 다른 쪽은 그 쪽에만 있는 내용(data/own-notes.mjs)이 있는 열두 장만 남기고 구글에서 뺀다. 임신 전 체형별 넉 장도 /pregnancy/weight/ 표와 겹쳐 뺀다 */
+const thinPage = (u) => { if (/^\/food\/[a-z]+-rank\/$/.test(u)) return false; if (/^\/pregnancy\/weight\/(under|normal|over|obese)\/$/.test(u)) return true; if (ITEM_LEAF.test(u)) return !ITEM_KEEP.has(u); const p = u.split('/').filter(Boolean); return p.length >= 2 && NUM_LEAF.test(p[p.length - 1]) && !INDEX_KEEP.has(u) && !/^\/checkup\/\d{4}\/$/.test(u); };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const n = (v, unit = '') => `<span class="num">${typeof v === 'number' ? num(v) : v}${unit}</span>`;
@@ -127,7 +131,7 @@ function foldLong(html) {
   })).join('');
 }
 function write(url, html) {
-  if (!/^\/(guide|about|privacy|terms|method|editorial|updates|embed)/.test(url)) html = foldLong(heroFirst(html));
+  if (!/^\/(guide|about|contact|privacy|terms|method|editorial|updates|embed)/.test(url)) html = foldLong(heroFirst(html));
   const dir = path.join(OUT, url);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html);
@@ -244,8 +248,18 @@ function nextBox(o) {
   if (gs) { const k = o.body.search(/<section class="section">\s*(<div[^>]*>)?\s*<h2>다른 글/); if (k > 0) { o.body = o.body.slice(0, k) + box + o.body.slice(k); return; } }
   o.body = at > 0 && !/<section(?![\s\S]*<\/section>)/.test(o.body.slice(at)) && o.body.lastIndexOf('<section', at) <= o.body.lastIndexOf('</section>', at) ? o.body.slice(0, at) + box + o.body.slice(at) : o.body + box;
 }
+/* 근거와 '참고용' 안내 (2027-01-02) — 몸에 관한 쪽인데 본문에 없으면 맨 끝에 붙인다 */
+const REF_RE = /^\/(bmi|bmr|bodyfat|weight|diet|water|sleep|steps|heart-rate|quit-smoking|exercise|caffeine|alcohol|kcal-need|child-height|pregnancy|due-date|ovulation|baby|kids|checkup|fever-medicine|flu|fasting|macro|pet)\//;
+const REF_SRC = [[/^\/quit-smoking\//, '되찾은 시간은 UCL(2024) 연구의 개비당 20분, 몸의 회복 단계는 미국 CDC와 보건복지부 금연길라잡이를 따랐습니다.'], [/^\/exercise\//, '소모 칼로리는 Compendium of Physical Activities(2011)의 MET 값으로 계산했습니다.'], [/^\/pregnancy\/week\/$/, '아기 크기는 주차별 평균이고, 검사 시기는 국내 산부인과의 일반적인 일정입니다.'], [/^\/pet\/(dog|cat)-vaccine\/$/, '접종 날짜는 국내 동물병원의 일반적인 일정을 생일에 더한 것입니다.']];
+function refNote(o) {
+  if (o.bare || typeof o.body !== 'string' || !REF_RE.test(o.url || '')) return;
+  const t = o.body.replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, ' ');
+  if (/참고용|진단(이|을|하지)|진료를 대신/.test(t)) return;
+  const s = o.body.includes('<p class="note">') ? null : REF_SRC.find(([re]) => re.test(o.url));
+  o.body += `\n<p class="note">${s ? s[1] + ' <a href="/method/">계산 기준 보기</a> · ' : ''}${/^\/pet\//.test(o.url) ? '참고용이며 수의사의 진료를 대신하지 않습니다.' : '참고용이며 진단이나 치료를 대신하지 않습니다.'}</p>`;
+}
 function shell(o) {
-  nextBox(o);
+  nextBox(o); refNote(o);
   /* 숫자 조합 페이지는 구글에만 뺀다('google' → googlebot noindex). robots noindex(모든 검색엔진)로 두면 주 유입인 네이버에서도 빠진다
    * (2026-10-24 감사). noindex: true 는 날짜별 부가 페이지·위젯·약관처럼 어디서도 뺄 것 */
   if (!o.noindex && o.url && thinPage(o.url)) o.noindex = 'google';
@@ -268,7 +282,7 @@ function shell(o) {
   const ld = o.ld || { '@context': 'https://schema.org', '@type': 'WebPage', name: o.title, description: o.desc, url: SITE + o.url, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: '바디집', url: SITE } };
   if (o.modified) { ld.dateModified = o.modified; MODIFIED.set(o.url, o.modified); }
   const on = (k) => o.nav === k ? ' class="on"' : '';
-  const _dyn = o.noDyn || /^\/(about|terms|privacy|method)\//.test(o.url || '') ? '' : DYN_BANNER;
+  const _dyn = o.noDyn || /^\/(about|terms|privacy|method|contact)\//.test(o.url || '') ? '' : DYN_BANNER;
   const _mid = _dyn && !o.cpTop ? midInsert(o.body, _dyn, o.dynMid || 2) : null;   /* dynMid: 1 — 본문에 상품 상자가 따로 있는 페이지는 중간 배너 하나만(2026-11-28 기저귀) */
   return `<!doctype html>
 <html lang="ko">
@@ -278,6 +292,7 @@ ${GA}${ADS}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
 ${VERIFY.join('\n')}
+${ADSENSE_META}
 <link rel="canonical" href="${SITE}${o.url}">
 ${o.noindex === 'google' ? '<meta name="robots" content="max-image-preview:large">\n<meta name="googlebot" content="noindex">\n' : o.noindex ? '<meta name="robots" content="noindex">\n' : '<meta name="robots" content="max-image-preview:large">\n'}<link rel="alternate" type="application/rss+xml" title="새 글" href="/rss.xml">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -308,7 +323,7 @@ ${_mid ?? o.body}
 ${_dyn}<footer class="foot foot2">
   <p class="flabel">계산 찾아보기</p>
   <nav class="fgrid" aria-label="계산 찾아보기">${FOOT_TOOLS}<a href="/guide/">📚 읽을거리</a><a href="/all/">전체 보기 →</a></nav>
-  <div class="frow2"><nav><a href="/method/">계산 기준</a><a href="/editorial/">편집 원칙</a><a href="/updates/">업데이트 기록</a><a href="/about/">소개</a><a href="/embed/">위젯</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 바디집 · 갱신 ${o.modified || CONTENT_DATE}</span></div>
+  <div class="frow2"><nav><a href="/method/">계산 기준</a><a href="/editorial/">편집 원칙</a><a href="/updates/">업데이트 기록</a><a href="/about/">소개</a><a href="/embed/">위젯</a><a href="/contact/">문의</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 바디집 · 갱신 ${o.modified || CONTENT_DATE}</span></div>
   <p class="fnote">계산 결과는 참고용입니다. 건강 상태와 체성분에 따라 실제와 다를 수 있으며, 진단이나 치료를 대신하지 않습니다.</p>
 </footer>
 </div>`}
@@ -338,6 +353,9 @@ const nearest = (arr, v) => arr.reduce((a, b) => Math.abs(b - v) < Math.abs(a - 
 const neighbors = (arr, v, k = 2) => { const i = arr.indexOf(v); return arr.slice(Math.max(0, i - k), i + k + 1); };
 const k1 = (x) => Math.round(x * 10) / 10;
 const NOTE_BMI = `<p class="note">BMI 판정은 대한비만학회 「비만 진료지침 2022」의 아시아·한국인 기준(저체중 18.5 미만, 정상 18.5~22.9, 비만 전단계 23~24.9, 1단계 비만 25~29.9, 2단계 30~34.9, 3단계 35 이상)입니다. 근육량이 많으면 BMI가 높아도 비만이 아닐 수 있고, 허리둘레(남 90cm·여 85cm 이상 복부비만)를 함께 봅니다. 기초대사량은 Mifflin-St Jeor 식입니다. <a href="/method/">계산 기준 보기</a></p>`;
+
+const own = ownNotes({ section, table });
+for (const u of OWN_URLS) if (thinPage(u)) throw new Error('own-notes 에 있는데 구글에서 빠진 주소: ' + u);
 
 /* ---------- 격자 ---------- */
 const HEIGHTS = []; for (let h = 140; h <= 200; h++) HEIGHTS.push(h);
@@ -571,6 +589,7 @@ ${lead(tiny ? `${f.name} ${f.serving} 기준 약 <b>${num(f.kcal)}kcal</b>로 �
 ${hero({ label: `${f.name} (${f.serving})`, value: num(f.kcal), unit: 'kcal', sub: tiny ? '칼로리가 거의 없는 음식' : `밥 ${K.bowls(f.kcal)}공기 · 하루 2,000kcal의 ${pct(f.kcal / 2000, 0)}${f.per100 ? ` · 100g당 ${num(f.per100)}kcal` : ''}`, bars: [Math.min(1, f.kcal / 2000)], legendL: '0', legendR: '하루 2,000kcal' })}
 ${tiny ? '' : eatForm(f)}
 <div class="btn-row"><button type="button" class="btn btn-share" data-add="${f.slug}" data-name="${f.name}" data-kcal="${f.kcal}">오늘 먹은 것에 담기</button><a class="btn" href="/today/">오늘 담은 것 보기 →</a></div>
+${own(url)}
 ${lb ? section('영양 표시', `${f.serving} · 하루 기준과 견주면`, `<div class="bk-b">${[['na', '나트륨', 'mg'], ['sugar', '당류', 'g'], ['carb', '탄수화물', 'g'], ['fat', '지방', 'g'], ['protein', '단백질', 'g']].filter(([k]) => lb[k] != null).map(([k, n, u]) => `<p><span>${n} <small>${num(lb[k])}${u}</small></span><i><u style="width:${Math.min(100, lb[k] / DAY_VAL[k] * 100).toFixed(0)}%"></u></i><b>${Math.round(lb[k] / DAY_VAL[k] * 100)}%</b></p>`).join('')}</div>`) + section(st.h, `${st.kn}까지 견주기`, table(['이름', 'kcal', st.kn], brandRows(st, f.slug)) + `<p class="sub" style="margin-top:8px"><a href="${st.url}">${st.h} 자세히 →</a></p>`) : ''}
 ${near ? section(near.h.replace(' 순위', ''), `상표별 · ${near.kn}까지`, table(['이름', 'kcal', near.kn], brandRows(near)) + `<p class="sub" style="margin-top:8px"><a href="${near.url}">${near.h} 자세히 →</a></p>`) : ''}
 ${tiny ? '' : section('태우려면', '몸무게별 · 분', table(['운동', '50kg', '60kg', '70kg', '80kg'], burnRows))}
@@ -578,7 +597,7 @@ ${ad()}
 ${same.length ? section(`다른 ${f.cat}`, 'kcal', chips(same.map((x) => ({ label: x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name, value: num(x.kcal), href: foodUrl(x.slug) })))) : ''}
 ${section('이어서 계산하기', null, list((SEOLLAL_SLUGS.has(f.slug) ? [{ href: '/food/seollal/', title: '설 음식 칼로리 한눈에', sub: '떡국·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat(CHUSEOK_SLUGS.has(f.slug) ? [{ href: '/food/chuseok/', title: '추석 음식 칼로리 한눈에', sub: '송편·전·갈비찜을 접시에 담아 한 상 합계' }] : []).concat([{ href: '/bmr/', title: '내 하루 필요 칼로리', sub: '이 음식이 하루의 몇 %인지' }, { href: '/exercise/', title: '운동 소모 칼로리표', sub: '몸무게·시간별' }, { href: '/bmi/', title: 'BMI · 정상 체중', sub: '키·몸무게별' }])))}
 <p class="note">${lb ? `${BRAND_SRC}에 ${st.eat ? '실린' : '제조사가 신고한'} 값(자료 ${lb.day.replace('-', '년 ').replace(/ 0/, ' ')}월)을 ${f.serving}으로 셈하고 5kcal 단위로 맞췄습니다. 제품이 바뀌면 달라지니 ${st.eat ? '매장' : '봉지'}에 적힌 표시가 먼저입니다.` : `${FOODS_ASOF} 기준 대략값입니다. 식당·브랜드·조리법·양에 따라 ±20% 이상 차이 날 수 있으니 정확한 값은 제품 영양성분표를 보세요.`} <a href="/method/">계산 기준 보기</a></p>`;
-  write(url, shell({ url, title, desc, body, nav: 'food', scripts: ['/js/food.js', '/js/today.js'] }));
+  write(url, shell({ url, title, desc, body, nav: 'food', modified: own(url) ? '2027-01-02' : undefined, scripts: ['/js/food.js', '/js/today.js'] }));
 }
 
 function foodIndex() {
@@ -893,6 +912,14 @@ ${section('처음이라면 읽어 볼 글', '숫자가 나온 기준을 풀어 �
 
 /* ---------- 오늘 담기 · 체중 기록 ---------- */
 const TODAY_QUICK = ['rice', 'kimchi-jjigae', 'ramen', 'kimbap', 'samgyeopsal', 'fried-chicken', 'boiled-egg', 'egg', 'chicken-breast', 'americano', 'cafe-latte', 'latte', 'banana', 'apple', 'soju', 'beer'];
+/* 하루 식단 예 (2027-01-02) — 음식표 값을 그대로 더한다. 목록을 바꾸면 합계와 글이 따라 바뀐다 */
+const DAY_MENU = [['아침', ['rice', 'doenjang-jjigae', 'boiled-egg']], ['점심', ['jeyuk-bowl']], ['간식', ['latte', 'banana']], ['저녁', ['kimbap', 'ramen']]];
+function dayMenu() {
+  const F = (s) => { const f = FOODS.find((x) => x.slug === s); if (!f) throw new Error('DAY_MENU 에 없는 음식: ' + s); return f; }, sum = (L) => L.reduce((a, s) => a + F(s).kcal, 0), all = DAY_MENU.reduce((a, [, L]) => a + sum(L), 0), need = X.KCAL_NEED.slice(6, 10);
+  return section('하루를 담아 보면', '보통 양으로 먹은 날', table(['끼니', '먹은 것', 'kcal'], [...DAY_MENU.map(([k, L]) => ({ cells: [k, L.map((s) => F(s).name).join(', '), num(sum(L))] })), { cells: ['합계', '', `<b>${num(all)}</b>`], cls: 'on' }]))
+    + section('내 하루 기준은 몇 kcal일까', '보통으로 움직이는 어른', table(['나이', '남자', '여자'], need.map(([a, m, f]) => ({ cells: [a, `${num(m)}kcal`, `${num(f)}kcal`] }))) + `<div class="doc"><p>위 식단 ${num(all)}kcal은 30대 남자에게는 ${num(X.KCAL_NEED[7][1] - all)}kcal 모자라고, 30대 여자에게는 ${num(all - X.KCAL_NEED[7][2])}kcal 넘칩니다. 똑같이 먹어도 사람마다 달라요.</p></div>`)
+    + section('정확하게 담으려면', null, `<div class="doc"><p><b>먹은 만큼만 담으세요.</b> 표의 숫자는 1인분입니다. 둘이 나눠 먹었으면 '직접 넣기'에 절반만 적으세요.</p><p><b>마신 것도 음식입니다.</b> 라떼 한 잔은 ${num(F('latte').kcal)}kcal, 맥주는 ${num(F('beer').kcal)}kcal이에요. 빠뜨리기 쉬운 것부터 담으면 합계가 실제에 가까워집니다.</p><p><b>하루 넘쳤다고 굶지 마세요.</b> 지난 14일 합계가 함께 나오니 며칠을 묶어서 보면 됩니다.</p></div><p class="note">나이별 기준은 「2025 한국인 영양소 섭취기준」입니다. <a href="/kcal-need/">나이별 권장 칼로리</a></p>`);
+}
 function toolPages() {
   const todayBody = `
 ${crumb([['/', '홈'], [null, '오늘 담기']])}
@@ -914,11 +941,12 @@ ${crumb([['/', '홈'], [null, '오늘 담기']])}
 <div class="td-h" data-out="hist" hidden></div>
 <p class="cal-how">담은 것은 이 기기에만 남고 어디로도 보내지 않아요.</p>
 </form>
+${dayMenu()}
 ${ad()}
 ${section('이어서', null, list([{ href: '/weight/', title: '체중 기록', sub: '매일 재서 그래프로' }, { href: '/bmr/', title: '기초대사량 계산', sub: '내 하루 필요 칼로리' }, { href: '/food/', title: '음식 칼로리 사전', sub: `${FOODS.length}가지` }]))}
 <p class="note">칼로리는 1인분 대략값이며 조리법·양에 따라 다릅니다. 기록은 참고용입니다.</p>
 ${grid()}`;
-  write('/today/', shell({ url: '/today/', og: 'food', modified: '2026-12-27', title: '오늘 먹은 칼로리 담기 — 하루 필요 칼로리와 비교 (기기에만 저장)', desc: '음식을 담으면 오늘 먹은 칼로리가 쌓이고 내 하루 필요 칼로리(TDEE)와 견줘 남은 양을 보여 줍니다. 회원 가입 없이 이 기기에만 저장됩니다.', body: todayBody, nav: 'today', scripts: ['/js/engine.js', '/js/today.js'] }));
+  write('/today/', shell({ url: '/today/', og: 'food', modified: '2027-01-02', title: '오늘 먹은 칼로리 담기 — 하루 필요 칼로리와 비교 (기기에만 저장)', desc: '음식을 담으면 오늘 먹은 칼로리가 쌓이고 내 하루 필요 칼로리(TDEE)와 견줘 남은 양을 보여 줍니다. 회원 가입 없이 이 기기에만 저장됩니다.', body: todayBody, nav: 'today', scripts: ['/js/engine.js', '/js/today.js'] }));
 
   const weightBody = `
 ${crumb([['/', '홈'], [null, '체중 기록']])}
@@ -990,7 +1018,7 @@ ${section('이어서', null, list([{ href: '/bmi/', title: 'BMI 계산표', sub:
 
 /* ---------- 문서 ---------- */
 function docs() {
-  const doc = (url, title, desc, inner, modified) => write(url, shell({ url, title, desc, modified, body: `${crumb([['/', '홈'], [null, title.split(' — ')[0]]])}<h1 class="title">${title.split(' — ')[0]}</h1><div class="doc">${inner}</div>`, noindex: url === '/terms/' || url === '/privacy/' }));
+  const doc = (url, title, desc, inner, modified) => write(url, shell({ url, title, desc, modified, body: `${crumb([['/', '홈'], [null, title.split(' — ')[0]]])}<h1 class="title">${title.split(' — ')[0]}</h1><div class="doc">${inner}</div>`, }));
   doc('/method/', '계산 기준과 출처 — 바디집', '바디집의 BMI·기초대사량·체지방률·칼로리·출산예정일·예방접종 계산 방식과 출처.', `
 <h2>BMI와 정상 체중</h2><p>BMI = 몸무게(kg) ÷ 키(m)². 판정은 대한비만학회 「비만 진료지침 2022」의 한국인 기준(18.5 미만 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계, 25~29.9 1단계, 30~34.9 2단계, 35 이상 3단계 비만)을 씁니다. 정상 체중 범위는 BMI 18.5~22.9, 표준체중은 키(m)² × 22(남)·21(여), 브로카 변법은 (키 − 100) × 0.9입니다. 감량 기간은 체지방 1kg ≈ 7,700kcal로 계산합니다.</p>
 <h2>기초대사량과 하루 필요 칼로리</h2><p>Mifflin-St Jeor(1990): 남 10 × 몸무게 + 6.25 × 키 − 5 × 나이 + 5, 여 −161. 비교용 Harris-Benedict는 1984년 개정식. 하루 필요 칼로리는 기초대사량 × 활동 계수(1.2 · 1.375 · 1.55 · 1.725 · 1.9). 단백질 권장량은 WHO·미국 기준 0.8g/kg(한국인 영양소 섭취기준 2025은 0.91g/kg)과 운동 시 1.4g/kg 안팎.</p>
@@ -1037,7 +1065,7 @@ function docs() {
 <h2>한계</h2>
 <p>바디집의 숫자는 참고용입니다. BMI는 근육량을 반영하지 못하고, 칼로리는 조리법과 양에 따라 달라지며, 검진 수치는 한 번의 결과로 진단하지 않습니다. 임신·아기·아이 성장은 산부인과와 소아청소년과의 판단이, 반려동물은 수의사의 판단이 우선입니다. 혈중알코올농도 계산은 운전해도 된다는 보증이 아닙니다.</p>
 <h2>개인정보와 광고</h2>
-<p>계산기에 넣은 숫자는 서버로 보내지 않고 브라우저 안에서만 계산합니다. 체중·혈압 기록과 오늘 먹은 음식(지난 14일 합계 포함), '넣은 값 기억하기'를 체크한 값은 이 기기의 브라우저 저장소에만 남습니다. 방문 통계를 위해 Google 애널리틱스를 쓰고, 운영비를 위해 광고가 게재되거나 쿠팡 파트너스 링크로 수수료를 받을 수 있습니다. 물건 링크는 판정과 풀이에 영향을 주지 않습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
+<p>계산기에 넣은 숫자는 서버로 보내지 않고 브라우저 안에서만 계산합니다. 체중·혈압 기록과 오늘 먹은 음식(지난 14일 합계 포함), '넣은 값 기억하기'를 체크한 값은 이 기기의 브라우저 저장소에만 남습니다. 방문 통계를 위해 Google 애널리틱스를 쓰고, 운영비를 위해 쿠팡 파트너스와 네이버 쇼핑 커넥트 상품을 보여 주고 수수료를 받을 수 있습니다. 물건 링크는 판정과 풀이에 영향을 주지 않습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
 <h2>누가 만드나요</h2>
 <p>바디집은 한 사람이 기획하고 만들고 고치는 1인 운영 사이트입니다. 같은 운영자가 돈 계산 사전 <a href="${SISTERS.donpyo}/">돈표</a>와 사주 풀이 사이트 <a href="${SISTERS.saju}/">사주첩</a>도 운영합니다. 글과 표를 어떤 원칙으로 만드는지는 <a href="/editorial/">편집 원칙</a>에 적어 두었습니다.</p>
 <h2>고친 기록</h2>
@@ -1046,7 +1074,7 @@ ${UPDATES.slice(0, 4).map((x) => `<li>${x.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/
 </ul>
 <p><a href="/updates/">전체 업데이트 기록 보기</a></p>
 <h2>문의</h2>
-<p>오류 제보와 기준 갱신 요청은 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 다이렉트 메시지로 보내 주세요. 계산 오류는 페이지 주소와 함께 알려 주시면 확인한 뒤 바로 고치고 이 기록에 남깁니다.</p>`, UPDATES[0].date);
+<p>오류 제보와 기준 갱신 요청은 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 다이렉트 메시지로 보내 주세요. 무엇을 적으면 되는지, 어떻게 고치는지는 <a href="/contact/">문의</a>에 있습니다.</p>`, UPDATES[0].date);
   doc('/editorial/', '편집 원칙 — 바디집이 글과 표를 만드는 방법', '바디집이 어떤 근거로 숫자를 쓰고, 어떻게 검증하고 고치는지, 광고와 본문을 어떻게 나누는지 정리한 편집 원칙입니다.', `
 <p>바디집은 한 사람이 운영하는 몸 계산 사전입니다. 숫자 하나가 누군가의 건강 판단에 쓰일 수 있어서, 아래 원칙을 지켜 글과 표를 만들고 고칩니다.</p>
 <h2>1. 근거가 있는 숫자만 씁니다</h2>
@@ -1071,19 +1099,58 @@ ${UPDATES.map((x) => `<li><b>${x.date}</b> ${x.text}</li>`).join('\n')}
 </ul>
 <h2>다음 갱신 예정</h2>
 <ul>
-<li>2027년 국가건강검진 대상(짝수·홀수 해 출생) — 2027년 1월</li>
 <li>2027-2028 독감 예방접종 무료 대상과 일정 — 질병관리청 발표 뒤(보통 9월)</li>
 </ul>
-<p>틀린 값을 발견하면 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 다이렉트 메시지로 알려 주세요.</p>`, '2026-11-16');
+<p>틀린 값을 발견하면 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 다이렉트 메시지로 알려 주세요. <a href="/contact/">문의 안내</a></p>`, UPDATES[0].date);
+  doc('/contact/', '문의 — 바디집', '계산이 이상하거나 틀린 숫자를 찾았을 때, 새 계산기를 부탁하고 싶을 때 바디집에 알리는 방법입니다.', `
+<p>틀린 숫자, 눌러도 움직이지 않는 화면, 있었으면 하는 계산기를 알려 주세요. 인스타그램 다이렉트 메시지(DM)로 받습니다.</p>
+<p><a class="btn" href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">인스타그램 @sajucheop 열기</a></p>
+<p>같은 운영자가 만드는 사주첩과 함께 쓰는 계정입니다. 메시지 첫머리에 <b>바디집</b>이라고 적어 주세요.</p>
+<h2>적어 주시면 좋은 것</h2>
+<table><tr><th>이런 일</th><th>함께 적을 것</th></tr>
+<tr><td>숫자가 틀린 것 같아요</td><td>페이지 주소, 넣은 값, 나온 값. 맞는 값의 출처를 아시면 그것도요</td></tr>
+<tr><td>화면이 깨지거나 눌리지 않아요</td><td>페이지 주소, 휴대폰이나 컴퓨터 종류, 화면 사진</td></tr>
+<tr><td>기준이 바뀌었어요</td><td>새 지침이나 공고의 이름과 주소</td></tr>
+<tr><td>이런 계산기가 필요해요</td><td>무엇을 넣고 무엇을 알고 싶은지</td></tr>
+<tr><td>글이나 표를 쓰고 싶어요</td><td>쓰려는 곳과 범위. 출처를 밝힌 인용은 묻지 않고 쓰셔도 됩니다</td></tr></table>
+<h2>고치는 순서</h2>
+<ol><li>보내 주신 값을 그대로 넣어 같은 결과가 나오는지 봅니다.</li><li>학회 지침이나 공공기관 원문과 견줍니다.</li><li>틀렸으면 같은 계산을 쓰는 표와 글까지 함께 고칩니다.</li><li>결과가 달라지는 수정은 <a href="/updates/">업데이트 기록</a>에 날짜와 함께 남깁니다.</li></ol>
+<p>원문과 견주어 지금 값이 맞으면 고치지 않습니다. 무엇을 기준으로 삼는지는 <a href="/method/">계산 기준과 출처</a>, 어떤 원칙으로 쓰는지는 <a href="/editorial/">편집 원칙</a>에 있습니다.</p>
+<h2>답해 드릴 수 없는 것</h2>
+<p>바디집은 병원이 아닙니다. 검사 결과 풀이, 약이나 치료에 관한 질문에는 답하지 않으니 진료를 받은 병원에 물어보세요. 급할 때는 119에 전화하세요.</p>
+<h2>보내지 말아 주세요</h2>
+<p>이름, 주민등록번호, 연락처, 검사 결과지 사진은 필요하지 않습니다. 숫자가 맞는지 확인하는 데는 계산기에 넣은 값이면 충분합니다.</p>`, '2027-01-02');
   doc('/terms/', '이용약관 — 바디집', '바디집 이용약관.', `
-<p>바디집(이하 "사이트")는 몸에 관한 계산 결과를 제공하는 무료 정보 서비스입니다. 사이트를 이용하면 아래 내용에 동의한 것으로 봅니다.</p>
-<p>사이트의 모든 계산 결과는 공개된 공식과 기준에 따른 참고용 정보이며 의학적 진단, 치료, 처방을 대신하지 않습니다. 건강·임신·육아에 관한 결정은 반드시 의료인과 상의하세요. 이용자는 계산 결과를 근거로 한 결정에 대해 스스로 책임지며, 사이트는 결과의 정확성·완전성을 보증하지 않고 이용으로 인한 손해에 책임지지 않습니다.</p>
-<p>사이트의 글과 표는 저작권법의 보호를 받습니다. 출처(바디집, bodyzip.com)를 밝힌 인용과 링크는 자유롭게 할 수 있으나 전체 복제·재배포는 금합니다.</p>`);
+<p>바디집(이하 "사이트")은 몸에 관한 계산 결과를 보여 주는 무료 정보 서비스입니다. 사이트를 이용하면 아래 내용에 동의한 것으로 봅니다.</p>
+<h2>1. 계산 결과</h2><p>모든 결과는 공개된 공식과 기준에 따른 참고용 정보이며 의학적 진단, 치료, 처방을 대신하지 않습니다. 건강·임신·육아에 관한 결정은 의료인과, 반려동물에 관한 결정은 수의사와 상의하세요.</p>
+<h2>2. 책임의 범위</h2><p>사이트는 기준이 바뀌거나 오류가 확인되면 고치지만, 결과가 언제나 정확하고 완전하다고 보증하지 않습니다. 계산 결과를 근거로 한 결정과 그에 따른 손해는 이용자가 책임집니다. 혈중알코올농도 계산은 운전해도 된다는 뜻이 아닙니다.</p>
+<h2>3. 저장과 기록</h2><p>회원 가입이 없습니다. 체중·혈압 기록처럼 저장되는 값은 쓰는 기기의 브라우저에만 남으므로, 브라우저 데이터를 지우면 함께 사라지고 되살려 드릴 수 없습니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>에 있습니다.</p>
+<h2>4. 광고와 상품 링크</h2><p>사이트에는 쿠팡 파트너스와 네이버 쇼핑 커넥트 상품이 나오고, 이를 통해 구매가 이루어지면 사이트가 수수료를 받을 수 있습니다. 상품의 판매, 배송, 환불은 판매처가 맡습니다.</p>
+<h2>5. 글과 표의 이용</h2><p>사이트의 글과 표는 저작권법의 보호를 받습니다. 출처(바디집, bodyzip.com)를 밝힌 인용과 링크, <a href="/embed/">위젯</a> 사용은 자유롭게 할 수 있으나 전체 복제·재배포는 금합니다.</p>
+<h2>6. 문의</h2><p>오류 제보와 이용 문의는 <a href="/contact/">문의</a> 페이지의 안내대로 보내 주세요. 약관을 고치면 이 페이지에 바로 반영합니다. 고친 날 2027-01-02.</p>`, '2027-01-02');
   doc('/privacy/', '개인정보처리방침 — 바디집', '바디집 개인정보처리방침.', `
-<h2>1. 수집하는 정보</h2><p>바디집은 회원 가입이나 개인정보 입력을 요구하지 않습니다. 계산기에 넣는 키·몸무게·날짜는 이용자의 브라우저 안에서만 처리되며 서버로 전송·저장되지 않습니다. 체중·혈압 기록, 오늘 먹은 것(지난 14일 합계 포함), '기억하기'를 누른 값은 이 기기의 브라우저에만 남고, 각 화면이나 브라우저 설정에서 지울 수 있습니다.</p>
-<h2>2. 쿠키와 분석</h2><p>Google Analytics로 방문 통계(페이지 조회, 기기 종류, 유입 경로)를 수집하고 Google AdSense 광고가 게재될 수 있습니다. 일부 페이지의 쿠팡 링크(쿠팡 파트너스)를 누르면 쿠팡으로 이동하며, 그 뒤 구매가 생기면 바디집이 일정액의 수수료를 받을 수 있습니다. 이 과정의 쿠키는 쿠팡이 관리합니다. 이들 서비스는 쿠키를 사용할 수 있으며, 브라우저 설정에서 쿠키를 거부할 수 있습니다. 광고 개인 최적화는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 관리할 수 있습니다.</p>
-<h2>3. 제3자 제공</h2><p>수집한 정보를 제3자에게 판매·제공하지 않습니다.</p>
-<h2>4. 문의</h2><p>개인정보 관련 문의는 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 메시지로 보내 주세요. 시행일 ${PRIVACY_DATE}.</p>`);
+<p class="meta">시행일 ${PRIVACY_DATE}</p>
+<h2>1. 수집하는 정보</h2><p>바디집은 회원 가입이나 개인정보 입력을 요구하지 않습니다. 계산기에 넣는 키·몸무게·날짜는 이용자의 브라우저 안에서만 처리되며 바디집 서버로 전송·저장되지 않습니다.</p>
+<p>체중·혈압 기록, 오늘 먹은 것(지난 14일 합계 포함), '기억하기'를 누른 값은 이 기기의 브라우저에만 남고, 각 화면이나 브라우저 설정에서 지울 수 있습니다.</p>
+<h2>2. 방문 통계</h2><p>Google 애널리틱스로 어떤 페이지를 보았는지, 기기 종류, 들어온 경로, 상품 배너를 눌렀는지를 모읍니다. 이때 Google이 쿠키를 씁니다. 원하지 않으면 <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" target="_blank" rel="noopener">Google 애널리틱스 차단 기능</a>을 설치하거나 브라우저에서 쿠키를 막으면 됩니다.</p>
+<h2>3. Google 광고와 쿠키</h2><p>지금은 Google 광고가 나오지 않습니다. Google 애드센스 광고를 실으면 아래 내용이 적용됩니다.</p>
+<ul>
+<li>Google을 포함한 제3자 광고 사업자는 쿠키를 사용해, 이용자가 바디집이나 다른 웹사이트를 방문한 기록을 바탕으로 광고를 보여 줍니다.</li>
+<li>Google은 광고 쿠키를 사용해, 바디집과 인터넷의 다른 사이트를 방문한 기록에 맞는 광고를 Google과 파트너가 보여 주게 합니다.</li>
+<li>맞춤 광고를 원하지 않으면 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 끌 수 있습니다.</li>
+<li>다른 광고 사업자의 맞춤 광고 쿠키는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 거부할 수 있습니다.</li>
+<li>Google이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 안내</a>에 있습니다.</li>
+</ul>
+<h2>4. 쿠팡과 네이버 쇼핑</h2><p>대부분의 페이지에 쿠팡 파트너스 배너나 네이버 쇼핑 커넥트 상품이 나옵니다. 상품을 누르면 쿠팡이나 네이버로 옮겨 가고, 그 뒤 구매가 생기면 바디집이 수수료를 받을 수 있습니다.</p>
+<ul>
+<li>쿠팡 배너는 쿠팡이 직접 보내는 화면입니다. 쿠팡은 쿠키로 이용자가 본 상품을 알아보고 비슷한 상품을 보여 주며, 구매가 어느 사이트에서 왔는지 확인합니다.</li>
+<li>네이버 상품은 사진을 네이버 서버에서 불러옵니다. 상품을 누르면 네이버가 쿠키로 어느 사이트에서 왔는지 확인할 수 있습니다.</li>
+<li>바디집은 누가 무엇을 샀는지 알 수 없습니다. 이 쿠키는 쿠팡과 네이버가 각자의 방침에 따라 관리합니다.</li>
+</ul>
+<h2>5. 쿠키 끄기</h2><p>브라우저 설정에서 쿠키를 지우거나 막을 수 있습니다. 쿠키를 막아도 계산기는 그대로 쓸 수 있습니다. 다만 사이트 데이터까지 지우면 이 기기에 남겨 둔 체중·혈압 기록도 함께 사라집니다.</p>
+<h2>6. 제3자 제공</h2><p>바디집은 이용자의 정보를 팔지 않습니다. 위에 적은 Google·쿠팡·네이버는 이용자의 브라우저에서 바로 접속 정보(IP 주소, 브라우저 종류 등)를 받을 수 있습니다.</p>
+<h2>7. 문의</h2><p>개인정보에 관한 문의는 인스타그램 <a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">@sajucheop</a> 다이렉트 메시지로 보내 주세요. 보내는 방법은 <a href="/contact/">문의</a>에 있습니다.</p>
+<p>방침을 고치면 이 페이지에 적고 시행일을 바꿉니다. 이전 시행일 2026-09-10.</p>`, PRIVACY_DATE);
   fs.writeFileSync(path.join(OUT, '404.html'), shell({ url: '/404.html', title: '페이지를 찾을 수 없어요 — 바디집', desc: '없는 페이지', noindex: true, body: `<h1 class="title" style="margin-top:40px">페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 없는 페이지입니다. <a href="/">홈에서 키·몸무게를 넣어 보세요</a>.</p>` }));
 }
 
@@ -1101,7 +1168,7 @@ dueIndex(); MONTHS.forEach(([m, d]) => duePage(m, d));
 ovIndex(); MONTHS.forEach(([m, d]) => ovPage(m, d));
 const babyDates = []; for (let k = 3 * 365; k >= 0; k--) babyDates.push(D.addDays(TODAY, -k));
 babyIndex(babyDates); babyDates.forEach(babyPage);
-const CTX = { KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
+const CTX = { own, KEEP, BABY_KEEP, write, shell, crumb, tiles, list, section, table, lead, ad, hero, babyChain, coupangBox, TODAY, SISTERS, OUT, babyMin: D.addDays(TODAY, -3 * 365) };
 buildExtra(CTX); buildPet(CTX); buildMore(CTX); buildCheckup(CTX); buildKids(CTX); buildFormula(CTX); buildPregWeight(CTX); buildBpLog(CTX); buildChuseok(CTX); buildSeollal(CTX); buildSeason(CTX); buildFever(CTX); buildTemp(CTX); buildDiaper(CTX); buildMacro(CTX); buildFasting(CTX); buildCalc2(CTX); buildPlay(CTX);
 fs.writeFileSync(path.join(OUT, 'js', 'engine.js'), makeBundle());
 fs.writeFileSync(path.join(OUT, 'js', 'bmi.js'), makeBmi());
@@ -1112,7 +1179,7 @@ embedPages();
 toolPages();
 docs();
 /* noindex 페이지(위젯·약관·조합·날짜별 부가 페이지)는 사이트맵에서 뺀다 */
-const indexable = urls.filter((u) => !NOINDEX.has(u) && !['/terms/', '/privacy/'].includes(u));
+const indexable = urls.filter((u) => !NOINDEX.has(u));
 /* 사이트맵 분할 — 구역별 파일 + 인덱스 (색인 속도·구역별 색인 현황 확인용) */
 const SM_GROUPS = [['bmi', /^\/bmi\//], ['food', /^\/(food|caffeine)\//], ['exercise', /^\/(exercise|steps|heart-rate)\//], ['pregnancy', /^\/(due-date|ovulation|pregnancy)\//], ['baby', /^\/(baby|fever-medicine)\//], ['pet', /^\/pet\//], ['life', /^\/(bmr|macro|bodyfat|water|sleep|diet|alcohol|quit-smoking|kcal-need|child-height|today|weight|flu|fasting)\//], ['checkup', /^\/(checkup|bp|glucose|cholesterol|ldl|hdl|triglyceride|liver|uric)\//], ['kids', /^\/kids\//], ['more', /^\/(all|waist|obesity-drug|military-bmi|protein|pace|1rm|period|blood-type|a1c|egfr|anemia|depression-test|anxiety-test|hcg|bone-density|homa-ir|fib-4|grip|shuttle-run|metabolic|average-height|blood-test|nicotine-test|pulse|muscle|reaction|hearing|fitness-test|timer)\//], ['guide', /.*/]];
 const smFiles = [];
@@ -1127,7 +1194,7 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="U
 console.log('사이트맵:', smFiles.map((f) => `${f.file} ${f.n}`).join(' · '));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 /* 네이버용 전체 목록 — 구글에만 뺀 숫자 조합 페이지까지. robots.txt 에는 적지 않고(구글이 보지 않게) 네이버 서치어드바이저에 직접 제출한다 */
-const naverList = urls.filter((u) => (!NOINDEX.has(u) || GOOGLE_ONLY.has(u)) && !['/terms/', '/privacy/'].includes(u))
+const naverList = urls.filter((u) => (!NOINDEX.has(u) || GOOGLE_ONLY.has(u)))
   /* 2026-11-25 얕은 주소(허브·대표 숫자)부터 — 수천 개 숫자 조합이 앞을 막지 않게. 같은 깊이는 원래 순서 */
   .map((u, i) => [u, i]).sort((x, y) => x[0].split('/').length - y[0].split('/').length || x[1] - y[1]).map((x) => x[0]);
 fs.writeFileSync(path.join(OUT, 'sitemap-naver.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${naverList.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);

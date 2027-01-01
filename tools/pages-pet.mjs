@@ -5,6 +5,7 @@ import * as I from '../engine/ics.mjs';
 import { num } from '../engine/fmt.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { DOG_LIFE } from '../data/own-notes.mjs';
 
 export const DOG_YEARS = []; for (let y = 1; y <= 20; y++) DOG_YEARS.push(y);
 export const CAT_YEARS = []; for (let y = 1; y <= 25; y++) CAT_YEARS.push(y);
@@ -44,6 +45,7 @@ ${kind === 'dog' ? `<div class="res avg2 avg3"><div><small>소형견</small><b>$
 <div class="ck-go">${y > 1 ? `<a href="${ageUrl(kind, y - 1)}">← ${y - 1}살</a>` : ''}${y < YEARS.length ? `<a href="${ageUrl(kind, y + 1)}">${y + 1}살 →</a>` : ''}</div>
 ${kind === 'dog' ? lead(y >= 3 ? `큰 개일수록 빨리 나이 들어요. 같은 ${y}살이라도 대형견은 소형견보다 사람 나이로 ${hl - h}세 많습니다.` : `두 살까지는 크기와 상관없이 사람 나이가 같아요. 세 살부터 큰 개가 더 빨리 나이 듭니다.`) : ''}
 ${section(`${y}살에 챙길 것`, kind === 'dog' ? '크기와 개월수를 고르면 바뀌어요' : '개월수까지 넣으면 더 정확해요', ageForm(kind, y))}
+${ctx.own(url)}
 ${y >= P.seniorAt(kind, 'large') ? seniorSec(kind, false) : ''}
 ${section('나이별 표', kind === 'dog' ? '사람 나이 · 굵은 글씨는 노령기' : '사람 나이와 시기', ageTable(kind, y))}
 ${ad()}
@@ -53,7 +55,7 @@ ${kind === 'dog' ? '<p><b>큰 개가 더 빨리 늙습니다.</b> 대형견은 7
 </div>`)}
 ${section('이어서', null, list([{ href: `/pet/${kind}-food/`, title: `${kindName(kind)} 사료량 계산`, sub: '몸무게·상태별 하루 그램' }, { href: `/pet/${kind}-vaccine/`, title: `${kindName(kind)} 예방접종 일정`, sub: '생일로 날짜 · 캘린더 파일' }, { href: `/pet/${kind === 'dog' ? 'cat' : 'dog'}-age/`, title: `${kindName(kind === 'dog' ? 'cat' : 'dog')} 나이 환산`, sub: '' }]))}
 ${NOTE('미국수의사회(AVMA) 지침(중형견 기준 1살 15세·2살 24세·이후 해마다 5세)을 크기별 4·5·6세로 나눈 통용 공식입니다. 품종·건강 상태에 따라 다릅니다.')}`;
-      write(url, shell({ url, title, desc, body, nav: 'pet', modified: '2026-12-26', scripts: ['/js/engine.js', '/js/live.js'] }));
+      write(url, shell({ url, title, desc, body, nav: 'pet', modified: ctx.own(url) ? '2027-01-02' : '2026-12-26', scripts: ['/js/engine.js', '/js/live.js'] }));
     }
     write(`/pet/${kind}-age/`, shell({ url: `/pet/${kind}-age/`, modified: '2026-12-26', title: kind === 'dog' ? '강아지 나이 계산기 — 소형견·중형견·대형견 사람 나이 표 (1~20살)' : '고양이 나이 계산기 — 사람 나이로 환산 (1~25살 표)', desc: kind === 'dog' ? `소형견 10살은 사람 나이로 ${P.dogAge(10, 'small')}세, 중형견은 ${P.dogAge(10, 'medium')}세, 대형견은 ${P.dogAge(10, 'large')}세입니다. 나이와 크기를 고르면 사람 나이와 그 나이에 챙길 검진·사료·생활이 나옵니다. 1~20살 표도 한눈에.` : `고양이 5살은 사람 나이로 ${P.catAge(5)}세, 10살은 ${P.catAge(10)}세, 15살은 ${P.catAge(15)}세입니다. 나이를 넣으면 그 나이에 챙길 검진·사료·생활까지 나옵니다. 1~25살 표와 노령묘 시기.`, nav: 'pet', scripts: ['/js/engine.js', '/js/live.js'], body: `
 ${crumb([['/pet/', '반려동물'], [null, `${kindName(kind)} 나이`]])}
@@ -173,7 +175,7 @@ ${ad()}` }));
   }
 
   /* ---------- 반려 인덱스 ---------- */
-  write('/pet/', shell({ url: '/pet/', title: '반려동물 계산 사전 — 강아지·고양이 나이 환산, 사료량, 예방접종 일정과 캘린더', desc: '강아지·고양이 나이를 사람 나이로, 몸무게별 하루 사료량, 생일로 예방접종·심장사상충 날짜를 계산하고 캘린더 파일로 저장합니다.', nav: 'pet', body: `
+  write('/pet/', shell({ url: '/pet/', modified: '2027-01-02', title: '반려동물 계산 사전 — 강아지·고양이 나이 환산, 사료량, 예방접종 일정과 캘린더', desc: '강아지·고양이 나이를 사람 나이로, 몸무게별 하루 사료량, 생일로 예방접종·심장사상충 날짜를 계산하고 캘린더 파일로 저장합니다.', nav: 'pet', body: `
 ${crumb([['/', '홈'], [null, '반려동물']])}
 <h1 class="title">반려동물</h1>
 <p class="meta">나이 · 사료량 · 예방접종 · 출산일 · 초콜릿</p>
@@ -190,6 +192,8 @@ ${section('고양이', null, `<div class="dict">
 <a href="/pet/cat-food/"><b>고양이 사료량</b><span>4kg 중성화 → 하루 <span class="num">${P.petFood('cat', 4, 'neutered').grams}</span>g</span></a>
 <a href="/pet/cat-vaccine/"><b>고양이 예방접종</b><span>8·11·14주 종합백신 · 16주 광견병 · 캘린더 파일</span></a>
 </div>`)}
+${section('강아지와 고양이, 다른 점', null, table(['', '강아지', '고양이'], [['첫돌은 사람 나이로', '15세', '15세'], ['10살은 사람 나이로', `소형 ${P.dogAge(10, 'small')}세 · 대형 ${P.dogAge(10, 'large')}세`, `${P.catAge(10)}세`], ['노령기 시작', '소형 10살 · 중형 8살 · 대형 7살', '11살'], ['3kg일 때 하루 사료 (중성화)', `${P.petFood('dog', 3, 'neutered').grams}g`, `${P.petFood('cat', 3, 'neutered').grams}g`], ['종합백신 1차', '6주', '8주']].map((c) => ({ cells: c }))))}
+${section('몇 살까지 살까', '그 나이를 맞은 개가 평균 더 산 시간', table(['나이', '평균 남은 시간'], DOG_LIFE.rows.filter((x) => [8, 10, 12, 14, 16].includes(x[0])).map((x) => ({ cells: [`${x[0]}살`, `${x[2].toFixed(1)}년`] }))) + `<div class="doc"><p>개의 평균 수명은 11.2년이지만, 나이를 먹을수록 남은 시간은 생각만큼 빨리 줄지 않습니다. <a href="/pet/dog-age/9/">9살</a>, <a href="/pet/dog-age/12/">12살</a>, <a href="/pet/dog-age/20/">20살</a>은 따로 자세히 적었어요.</p></div><p class="note"><a href="https://doi.org/10.1038/s41598-022-10341-6" target="_blank" rel="noopener">영국 동물병원 기록으로 만든 개 생명표(Scientific Reports, 2022)</a>입니다. 크기와 품종을 나누지 않은 평균이에요.</p>`)}
 ${ad()}
 <p class="note">환산표·급여 공식·접종 일정은 일반적인 기준이며 품종·건강 상태에 따라 수의사가 조정합니다.</p>` }));
 }

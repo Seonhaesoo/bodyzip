@@ -5,7 +5,7 @@ export function buildPlay({ write, shell, crumb, section }) {
   const ul = (xs) => `<ul class="c2-l">${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`, base = { og: 'home', nav: 'all', modified: '2026-12-27', scripts: ['/js/play.js'] };
   const T = (h, rs) => `<div class="tbl"><table><thead><tr>${h.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const go = (sec, v) => (sec * v / 3.6).toFixed(1) + 'm';
-  write('/reaction/', shell({ ...base, url: '/reaction/', title: '반응속도 테스트 — 초록불에 누르기, 다섯 번 평균 (ms)', desc: '화면이 초록으로 바뀌면 바로 누르세요. 다섯 번 재서 평균 반응속도와 가장 빠른 기록을 보여 드립니다. 그 사이 달리는 차가 몇 m를 가는지도 알려 드려요.', body: `
+  write('/reaction/', shell({ ...base, url: '/reaction/', modified: '2027-01-02', title: '반응속도 테스트 — 초록불에 누르기, 다섯 번 평균 (ms)', desc: '화면이 초록으로 바뀌면 바로 누르세요. 다섯 번 재서 평균 반응속도와 가장 빠른 기록을 보여 드립니다. 그 사이 달리는 차가 몇 m를 가는지도 알려 드려요.', body: `
 ${crumb([['/', '홈'], ['/all/#life', '마음·생활'], [null, '반응속도']])}
 <h1 class="title">반응속도 테스트</h1>
 <p class="meta">초록이 되면 바로 누르기 · 다섯 번 재서 평균</p>
@@ -13,7 +13,8 @@ ${crumb([['/', '홈'], ['/all/#life', '마음·생활'], [null, '반응속도']]
 <button type="button" class="rx idle" data-pad><b>눌러서 시작</b><small>초록이 되면 바로 누르세요</small></button>
 <div class="rx-d" aria-hidden="true">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join('')}</div>
 <div class="res" aria-live="polite" hidden><small>다섯 번 평균</small><div class="res-big"><b data-out="avg">—</b><span class="unit">초</span></div><p data-out="say"></p></div></form>
-${section('반응이 늦으면 이만큼 더 가요', '브레이크를 밟기도 전에 차가 가는 거리', T(['반응', '시속 50km', '시속 100km'], [0.2, 0.3, 0.5, 1].map((s) => [`${s}초`, go(s, 50), go(s, 100)])))}
+${section('반응이 늦으면 이만큼 더 가요', '브레이크를 밟기도 전에 차가 가는 거리', T(['반응', '시속 30km', '시속 50km', '시속 100km'], [0.2, 0.3, 0.5, 1].map((s) => [`${s}초`, go(s, 30), go(s, 50), go(s, 100)])) + `<p class="sub">어린이 보호구역에서 시속 30km를 지켜도 1초 늦으면 ${go(1, 30)}를 더 갑니다. 휴대폰을 1초 보는 것도 같아요.</p>`)}
+${section('왜 다섯 번 재나요', null, ul(['한 번은 우연히 빠를 수 있어요. 초록이 될 때를 짐작해 누르면 실제보다 좋게 나옵니다.', '기다리는 시간을 매번 다르게 해서 짐작으로 맞히기 어렵게 했어요. 초록이 되기 전에 누르면 그 번은 다시 잽니다.', '평균과 함께 가장 빠른 기록도 보여 드려요. 둘의 차이가 크면 집중이 흐트러진 거예요. 쉬었다 다시 해 보세요.']))}
 ${section('잘 재려면', null, ul(['휴대폰과 컴퓨터는 결과가 달라요. 견줄 때는 같은 기기로 하세요.', '화면과 손가락 신호가 늦게 닿는 시간도 조금 들어가요. 실제 반응은 이보다 빨라요.', '졸릴 때와 개운할 때를 견주어 보세요. <a href="/sleep/">잠자는 시간 맞추기</a>', '술을 마셨다면 숫자가 좋아도 운전하지 마세요. <a href="/alcohol/">술 깨는 시간</a>']))}
 ${near(['/hearing/', '/sleep/', '/caffeine/', '/pulse/', '/grip/', '/alcohol/'])}
 <p class="note">거리는 속도에 시간을 곱한 값입니다. 재미로 재는 것이며 기록은 저장하지 않습니다.</p>` }));

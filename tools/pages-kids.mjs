@@ -100,9 +100,10 @@ ${crumb([['/kids/', '아이 키 백분위'], [null, `만 ${y}세 ${kidShort(s, y
 ${answer(H, W, `<a href="${ageUrl(y, other(s))}">만 ${y}세 ${kid(other(s), y)}</a>`, y < 18 ? `<a href="${ageUrl(y + 1, s)}">만 ${y + 1}세 ${kidShort(s, y + 1)}</a>` : `<a href="/kids/#adult">어른 키 백분위</a>`)}
 ${lead(`만 ${y}세 6개월이 되면 평균 키는 ${med('height', s, mid)}cm, 평균 몸무게는 ${med('weight', s, mid)}kg이 됩니다. 여기서 평균은 또래 100명을 세웠을 때 한가운데(50백분위) 값이에요.`)}
 ${form(s, mid, '', '', true)}
+${ctx.own(url)}
 ${section('백분위표', `만 ${y}세 0개월 ${kidShort(s, y)}`, pctTable(s, m0))}
 ${section('개월별 한가운데', '50백분위', table(['나이', '키', '몸무게'], [0, 3, 6, 9].map((k) => Math.min(K.KIDS_END, m0 + k)).map((mo) => ({ cells: [K.ageLabel(mo), `${med('height', s, mo)}cm`, `${med('weight', s, mo)}kg`] }))))}
-${section('비만도 기준', `만 ${y}세 0개월 ${kidShort(s, y)} BMI`, `<div class="doc"><p>어린이·청소년은 어른 기준을 그대로 쓰지 않고 같은 성별·나이의 BMI 백분위로 봅니다. 만 ${y}세 ${kidShort(s, y)}는 BMI <b>${at(BM, 85)}</b> 이상이면 과체중(85백분위), <b>${obese}</b> 이상이면 비만(95백분위 또는 25 이상), ${at(BM, 5)} 미만이면 저체중(5백분위)입니다.</p><p>예를 들어 키가 ${hRef}cm라면 몸무게 ${K.kidsRound(at(BM, 85) * Math.pow(hRef / 100, 2))}kg부터 과체중, ${K.kidsRound(obese * Math.pow(hRef / 100, 2))}kg부터 비만입니다.</p></div>`)}
+${section('비만도 기준', `만 ${y}세 0개월 ${kidShort(s, y)} BMI`, `<div class="doc"><p>어린이·청소년은 어른 기준을 그대로 쓰지 않고 같은 성별·나이의 BMI 백분위로 봅니다. 만 ${y}세 ${kidShort(s, y)}는 ${at(BM, 85) < obese ? `BMI <b>${at(BM, 85)}</b> 이상이면 과체중(85백분위), <b>${obese}</b> 이상이면 비만(95백분위 또는 25 이상),` : `BMI <b>25</b> 이상이면 비만(95백분위보다 먼저 25에 닿습니다),`} ${at(BM, 5)} 미만이면 저체중(5백분위)입니다.</p><p>예를 들어 키가 ${hRef}cm라면 몸무게 ${at(BM, 85) < obese ? `${K.kidsRound(at(BM, 85) * Math.pow(hRef / 100, 2))}kg부터 과체중, ` : ''}${K.kidsRound(obese * Math.pow(hRef / 100, 2))}kg부터 비만입니다.</p></div>`)}
 ${ad()}
 ${section('키별로 보기', `만 ${y}세 ${kidShort(s, y)} · 누르면 백분위`, chipsWrap(range(lo, hi).map((k) => ({ label: `${k}`, href: heightUrl(y, s, k) }))))}
 <div class="pager">${y > 3 ? `<a href="${ageUrl(y - 1, s)}">← 만 ${y - 1}세</a>` : '<span></span>'}${y < 18 ? `<a href="${ageUrl(y + 1, s)}">만 ${y + 1}세 →</a>` : '<span></span>'}</div>
@@ -112,7 +113,7 @@ ${section('이어서', null, list([
   { href: '/child-height/', title: '부모 키로 예상 키', sub: '아빠·엄마 키 조합표 · 위 계산기에 넣어도 나옵니다' },
 ]))}
 ${NOTE}`;
-    write(url, shell({ og: 'kids', url, modified: '2026-12-26', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'kids', url, modified: ctx.own(url) ? '2027-01-02' : '2026-12-26', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 학년별 ---------- */
@@ -131,6 +132,7 @@ ${answer(H, W, `<a href="${gradeUrl(g, other(s))}">${gs} ${s === 'f' ? '남자' 
 ${lead(`같은 반이라도 1월생과 12월생은 평균 키가 ${K.kidsRound(med('height', s, old) - med('height', s, young))}cm 차이 납니다. 생일을 함께 보세요.`)}
 ${section('생일에 따라', '같은 학년 · 50백분위', table(['생일', '9월 1일 나이', '키', '몸무게'], [['1월생', old], ['7월생', mid], ['12월생', young]].map(([lb, mo]) => ({ cells: [lb, K.ageLabel(mo), `${med('height', s, mo)}cm`, `${med('weight', s, mo)}kg`], cls: mo === mid ? 'on' : '' }))))}
 ${form(s, mid, '', '', true)}
+${ctx.own(url)}
 ${section('백분위표', `${gs} ${kidShort(s, y)} · ${K.ageLabel(mid)}`, pctTable(s, mid))}
 ${ad()}
 ${section('다른 학년', kidShort(s, y), chipsWrap(K.GRADES.map((x, i) => ({ label: x, href: gradeUrl(i + 1, s), on: i + 1 === g }))))}
@@ -141,7 +143,7 @@ ${section('이어서', null, list([
   { href: '/kids/weight/', title: '키별 평균 몸무게', sub: '이 키면 보통 몇 kg' },
 ]))}
 <p class="note">학년 평균은 성장도표를 학년 한가운데 나이에 맞춰 읽은 값이라, 교육부 학생건강검사의 실측 평균과는 조금 다를 수 있습니다. ${SRC} <a href="/method/">계산 기준 보기</a></p>`;
-    write(url, shell({ og: 'kids', url, modified: '2026-12-26', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
+    write(url, shell({ og: 'kids', url, modified: ctx.own(url) ? '2027-01-02' : '2026-12-26', title, desc, body, nav: 'baby', scripts: ['/js/engine.js', '/js/live.js'] }));
   }
 
   /* ---------- 학년별 한눈에 (2026-12-26) — /kids/grade/ ---------- */

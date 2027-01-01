@@ -33,7 +33,9 @@ export const PAGES = [
   { key: 'corrected', url: '/baby/corrected/', nav: 'baby', og: 'baby', h1: '교정 나이 계산기', title: '교정연령 계산기 — 이른둥이 교정 개월수 (태어난 날·주수로)', desc: '태어난 날과 태어난 주수를 넣으면 이른둥이(미숙아)의 교정 나이가 개월과 일로 나옵니다. 성장·발달은 교정 나이로, 예방접종은 태어난 날로 보는 까닭도 적었습니다.',
     meta: '37주 전에 태어난 아기', more: [
       { h: '무엇을 어떤 나이로 볼까', t: T(['', '보는 나이'], [['키·몸무게 백분위', '교정 나이'], ['뒤집기·앉기·걷기', '교정 나이'], ['이유식 시작', '교정 나이를 보며 병원과'], ['예방접종', '태어난 날'], ['100일·돌잔치', '태어난 날']]) },
-      { h: '언제까지 쓰나요', p: ['보통 <b>두 돌까지</b> 써요. 그 뒤에는 대부분 또래를 따라잡아 실제 나이로 봐요.'] }],
+      { h: '언제까지 쓰나요', p: ['보통 <b>두 돌까지</b> 써요. 그 뒤에는 대부분 또래를 따라잡아 실제 나이로 봐요.'] },
+      { h: '몇 주를 빼나요', t: T(['태어난 주수', '빼는 기간', '태어난 지 6개월이면'], [28, 30, 32, 34, 36].map((w) => [`${w}주`, `${40 - w}주`, `교정 약 ${Math.round((26 - (40 - w)) / 52 * 12)}개월`])), note: '40주에서 태어난 주수를 뺀 만큼을 실제 나이에서 덜어 냅니다.' },
+      { h: '이렇게 써요', p: ['32주에 태어난 아기가 6개월에 아직 못 뒤집어도 너무 걱정하지 마세요. 교정 나이로는 4개월이라 4개월 아기와 견주어야 해요.', '영유아 검진에서는 태어난 주수를 꼭 알려 주세요. 키와 몸무게를 어느 나이로 볼지 달라져요.', '분유와 이유식 양은 나이보다 몸무게와 아기가 먹는 모습을 따라가세요.'] }],
     src: `교정 나이 = 태어난 지 지난 날 − (40주 − 태어난 주수). ${A('https://www.healthychildren.org/English/ages-stages/baby/preemie/Pages/Corrected-Age-For-Preemies.aspx', '미국소아과학회 안내')}를 따랐습니다.` },
   { key: 'blood', url: '/blood-type/', nav: 'baby', og: 'baby', h1: '혈액형 계산기', title: '혈액형 계산기 — 부모 혈액형으로 아이 혈액형, 나올 수 없는 혈액형 표', desc: '아빠와 엄마 혈액형을 고르면 아이에게 나올 수 있는 혈액형과 나올 수 없는 혈액형이 바로 나옵니다. Rh 혈액형과 부모 조합 전체 표도 있습니다.',
     meta: '엄마 아빠 혈액형만 고르세요', more: [
@@ -217,6 +219,6 @@ ${form(p, TODAY)}
 ${p.more.map((m) => section(m.h, null, `${m.t ? tbl(m.t) : ''}${m.p ? `<ul class="c2-l">${m.p.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}${m.note ? `<p class="sub">${m.note}</p>` : ''}`)).join('\n')}
 ${section('비슷한 계산기', null, `<div class="tls">${near.slice(0, near.length & ~1).map((t) => `<a class="tl" href="${t.url}"><i aria-hidden="true">${t.icon}</i><span><b>${t.name}</b><small>${t.sub}</small></span></a>`).join('')}</div>`)}
 <p class="note">${p.src} 참고용이며 진단이나 치료를 대신하지 않습니다.</p>`;
-    write(p.url, shell({ url: p.url, nav: p.nav, og: p.og, modified: '2026-12-27', title: p.title, desc: p.desc, body, noDyn: p.noDyn, dynMid: 1, scripts: [...(C.CALCS[p.key].kids ? ['/js/engine.js'] : []), '/js/calc2.js'] }));
+    write(p.url, shell({ url: p.url, nav: p.nav, og: p.og, modified: p.url === '/baby/corrected/' ? '2027-01-02' : '2026-12-27', title: p.title, desc: p.desc, body, noDyn: p.noDyn, dynMid: 1, scripts: [...(C.CALCS[p.key].kids ? ['/js/engine.js'] : []), '/js/calc2.js'] }));
   }
 }
