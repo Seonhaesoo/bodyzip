@@ -839,3 +839,5 @@ html { scroll-padding-top: 72px; }
 .em .tiles, .em .tiles-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .em .tile, .em .tiles-wide .tile:last-child:nth-child(odd) { grid-column: auto; padding: 7px 8px; } .em .tile small { font-size: 11.5px; } .em .tile .num { font-size: 14px; letter-spacing: -0.03em; } .em-foot { margin-top: 6px; }
 .live .ye-f input::placeholder { font-size: 14px; letter-spacing: -0.04em; }
 .bk-s { margin: 0 0 10px; } .bk-s[hidden] { display: none; } .bk-s button { min-height: 44px; font-size: 14px; }
+/* 서재 글 안 표 — 칸이 많으면 좁은 화면에서 옆으로 넘치던 것 (2027-01-02) */
+@media (max-width: 480px) { .tbl-inline th, .tbl-inline td { padding-left: 4px; padding-right: 4px; } .tbl-inline th { white-space: normal; } }
