@@ -29,10 +29,10 @@ export function bloodPressure(sys, dia) {
 
 /* ---------- 공복혈당 · 당화혈색소 ---------- */
 export function glucose(v) {
-  if (v < 70) return { key: 'low', label: '저혈당 의심', note: '70mg/dL 미만입니다. 어지럼·식은땀이 함께 있으면 진료가 필요합니다.' };
+  if (v < 70) return { key: 'low', label: '저혈당 의심', note: '70mg/dL 미만입니다. 바로 사탕 3~4개나 주스 한 컵(175mL)을 먹고 15분 뒤 다시 재세요. 정신이 흐리면 아무것도 먹이지 말고 119에 전화하세요. 당뇨약을 안 쓰는데 이렇게 나왔다면 진료를 받으세요.' };
   if (v < 100) return { key: 'normal', label: '정상', note: '정상 범위입니다(100 미만).' };
   if (v < 126) return { key: 'pre', label: '공복혈당장애 (당뇨 전단계)', note: '100~125mg/dL입니다. 체중을 5~7% 줄이고 주 150분 운동하면 당뇨로 가는 것을 크게 늦춥니다.' };
-  return { key: 'dm', label: '당뇨병 의심', note: '126mg/dL 이상이 두 번 나오면 당뇨병으로 진단합니다. 내분비내과 진료를 받으세요.' };
+  return { key: 'dm', label: '당뇨병 의심', note: '126mg/dL 이상이 두 번 나오면 당뇨병으로 진단합니다. 내분비내과 진료를 받으세요. 목이 자주 마르고 소변이 잦거나 살이 빠지면 미루지 마세요.' };
 }
 export function hba1c(v) {
   if (v < 5.7) return { key: 'normal', label: '정상', note: '5.7% 미만입니다.' };

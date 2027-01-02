@@ -118,6 +118,8 @@ ${section('자주 묻는 것', null, `<div class="doc">
 <p><b>간식은 얼마나 줘도 되나요?</b> 하루 열량의 10% 안쪽이 흔히 쓰는 기준입니다. 간식을 준 날은 그만큼 사료를 덜어 주세요.</p>
 <p><b>하루 몇 번에 나눠 주나요?</b> ${kind === 'dog' ? '성견은 하루 2번이 보통이고, 어린 강아지는 3~4번으로 나눠 줍니다.' : '고양이는 조금씩 여러 번 먹는 습성이 있어 하루 양을 정해 두고 2~4번에 나눠 주면 좋습니다.'} 위의 '한 끼' 칸에서 바로 볼 수 있습니다.</p>
 <p><b>살이 쪘는지 어떻게 아나요?</b> 손으로 옆구리를 쓸었을 때 갈비뼈가 살짝 만져지고, 위에서 봤을 때 허리가 잘록하면 알맞은 체형입니다. 갈비뼈가 잘 안 만져지면 양을 줄일 때입니다.</p>
+${kind === 'cat' ? '<p><b>굶겨서 빼면 안 되나요?</b> 안 됩니다. 살찐 고양이가 며칠 먹지 않으면 목숨이 위험한 지방간이 올 수 있습니다. 감량은 수의사와 정해 천천히 하고, 밥을 끊으면 기다려 보지 말고 병원에 전화하세요.</p>' : ''}
+<p><b>주면 안 되는 음식은요?</b> 초콜릿, 포도·건포도, 양파·마늘, 마카다미아, 자일리톨(무설탕 껌·사탕), 술, 익히지 않은 빵 반죽입니다.${kind === 'cat' ? ' 고양이가 있는 집에는 백합도 두지 마세요.' : ''} 먹었다면 증상이 없어도 바로 동물병원에 전화하세요.</p>
 </div>`)}
 ${section('이어서', null, list([{ href: `/pet/${kind}-age/`, title: `${kindName(kind)} 나이 환산`, sub: '사람 나이로' }, { href: `/pet/${kind}-vaccine/`, title: `${kindName(kind)} 예방접종 일정`, sub: '생일로 날짜 · 캘린더 파일' }, { href: `/pet/${kind === 'dog' ? 'cat' : 'dog'}-food/`, title: `${kindName(kind === 'dog' ? 'cat' : 'dog')} 사료량`, sub: '몸무게·상태별' }]))}
 ${NOTE('RER = 70 × 몸무게(kg)^0.75 와 상태 계수는 세계소동물수의사회(WSAVA) 영양 가이드라인의 일반 공식입니다. 계수는 개체·품종·질환에 따라 수의사가 조정하며, 2~3주마다 몸무게를 재고 양을 맞추세요.')}` }));
@@ -169,7 +171,7 @@ ${crumb([['/pet/', '반려동물'], [null, `${kindName(kind)} 예방접종`]])}
 <p class="meta">생일로 · ${kind === 'dog' ? '6주부터 2주 간격 5회' : '8주부터 3주 간격 3회'} · 광견병 16주 · 연간 추가 접종 · 캘린더 파일</p>
 ${vacForm(kind, D.addDays(TODAY, -60))}
 ${lead(`생일을 넣으면 접종 날짜와 다음 접종, 심장사상충 예방 시작일이 나오고 캘린더 파일로 받을 수 있습니다. 최근 1년 안에 태어났다면 아래에서 생일을 눌러 전체 표를 보세요.`)}
-${section('표준 일정', null, table(['백신', '시기'], (kind === 'dog' ? P.DOG_VACCINES : P.CAT_VACCINES).map((v) => ({ cells: [v.name, v.weeks.map((w) => `${w}주`).join(' · ') + (v.yearly ? ' · 이후 매년' : '')] }))))}
+${section('표준 일정', null, table(['백신', '시기'], (kind === 'dog' ? P.DOG_VACCINES : P.CAT_VACCINES).map((v) => ({ cells: [v.name, v.weeks.map((w) => `${w}주`).join(' · ') + (v.yearly ? ' · 이후 매년' : '')] }))) + '<p class="note">세계소동물수의사회(WSAVA) 2024년 지침은 종합백신의 마지막 접종을 16주나 그 뒤에 하라고 권합니다. 어미에게 받은 항체가 남아 있으면 백신이 잘 듣지 않기 때문입니다. 표대로 14주에 끝난다면 16주 이후에 한 번 더 맞을지, 항체가 검사를 할지 병원에서 물어보세요.</p>')}
 ${Object.entries(byMonth).map(([k, l]) => section(k, null, `<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.map((dt) => `<a class="chip" style="min-width:0;padding:4px 8px" href="${vacUrl(kind, dt)}">${dt.getUTCDate()}일</a>`).join('')}</div>`)).join('\n')}
 ${ad()}` }));
   }
